@@ -180,7 +180,12 @@ function render(data){
   const pr=$("predictions");pr.replaceChildren();
   for(const p of data.predictions||[])pr.appendChild(card("PROJECTION","",p.text||p.id,["Basis: "+(p.basis||"not supplied"),"Confidence: "+(p.confidence_percent==null?"not stated":p.confidence_percent+"%"),p.resolution?"Resolution: "+p.resolution.toUpperCase()+(p.resolution_note?" — "+p.resolution_note:""):"Resolution: unresolved",p.next_check?"Next check: "+p.next_check:""]));
   $("objcount").textContent=(data.objectives||[]).length+" objectives";
-  $("objnote").textContent="Delayed public ledger (polling is not live) · seq "+(data.ledger_seq??"seed")+" · last synced "+(data.last_synced||data.generated_at||data.served_at||"unknown");
+  if(data.prediction_tally){const t=data.prediction_tally;
+    $("objnote").dataset.tally="Predictions: "+t.hits+" hits / "+t.misses+" misses / "+t.unresolved+" unresolved of "+t.total+" (computed)";}
+  const tl=(data.test_log||[]).slice(-6);
+  if(tl.length)prependLog("—",data.generated_at||"","verify","test_log",
+    tl.map(x=>x.test_id+" "+x.result.toUpperCase()+" ["+x.env+"]").join(" · "));
+  $("objnote").textContent=($("objnote").dataset.tally?$("objnote").dataset.tally+" · ":"")+"Delayed public ledger (polling is not live) · seq "+(data.ledger_seq??"seed")+" · last synced "+(data.last_synced||data.generated_at||data.served_at||"unknown");
   const log=$("log");log.replaceChildren();
   for(const e of [...(data.advancement_log||[])].reverse())log.appendChild(logItem(e.seq,e.at,e.author,e.kind,e.text));
 }

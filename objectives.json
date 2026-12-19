@@ -69,11 +69,25 @@
    "author": "Google AI Mode via Erik",
    "kind": "improvisation",
    "text": "Google Exchange 7 failed: template packaging from own spec — TEMPLATE.md + SAMPLE seed + placeholders; no licence/price/payment invented Next: Erik chooses licence/price/payment when ready; parent re-asks Google shorter"
+  },
+  {
+   "seq": 15,
+   "at": "2026-12-19T20:37:11Z",
+   "author": "Google AI Mode via Erik",
+   "kind": "improvisation",
+   "text": "Google Exchange 8: v1.0.0 packaging + computed tally — VERSION 1.0.0, LICENSE placeholder, capsulecraft-studio-v1.0.0 zip + SHA256SUMS, computed tally with denominator, SHIPPED only via objective_update Next: GitHub Release v1.0.0 asset upload (connector has no release-create; Erik/parent browser step)"
+  },
+  {
+   "seq": 16,
+   "at": "2026-12-19T20:37:11Z",
+   "author": "Google AI Mode via Erik",
+   "kind": "improvisation",
+   "text": "Google Exchange 9: schema v2 test_result evidence — objective_update + test_result schemaVersion 2, /test command, verify_circuit.py T02/T04/T05/T09 pass LOCAL seq11-14, T01/T03/T06/T07/T08 NOT_RUN honest Next: Browser/phone/Pages harness for remaining T-items; CoCalc loopback env run"
   }
  ],
  "external_actions_enabled": false,
  "free_pathway_only": true,
- "generated_at": "2026-12-19T20:36:06Z",
+ "generated_at": "2026-12-19T20:37:11Z",
  "honest_label": "Original emulation shell and objective display. NOT Apple, macOS, iOS, or Safari. No Apple logo, assets, fonts, or code. Predictions are labelled PROJECTION with basis and confidence; they are not facts or live data. Live status is shown only when a real server answers; otherwise UNAVAILABLE or LAST SEEN.",
  "objectives": [
   {
@@ -170,5 +184,56 @@
    "next_check": "Push advanced objectives to Portal Island + private motherboard; verify Pages; CoCalc zip upload by Erik"
   }
  ],
- "schema": "d3m13n.message-box-emulator.objectives/v1"
+ "schema": "d3m13n.message-box-emulator.objectives/v1",
+ "schemaVersion": 2,
+ "prediction_tally": {
+  "hits": 0,
+  "misses": 0,
+  "unresolved": 4,
+  "total": 4,
+  "computed": true,
+  "note": "Computed from objectives.json resolutions; unresolved never counted as hits."
+ },
+ "test_log": [
+  {
+   "seq": 11,
+   "at": "2026-12-19T20:37:05Z",
+   "author": "verify_circuit",
+   "test_id": "T02",
+   "result": "pass",
+   "env": "LOCAL",
+   "artifact": "verify_circuit.py",
+   "note": "routing + malformed command rejected"
+  },
+  {
+   "seq": 12,
+   "at": "2026-12-19T20:37:05Z",
+   "author": "verify_circuit",
+   "test_id": "T04",
+   "result": "pass",
+   "env": "LOCAL",
+   "artifact": "verify_circuit.py",
+   "note": "seq rehydrates after restart; IDs unique for dedupe"
+  },
+  {
+   "seq": 13,
+   "at": "2026-12-19T20:37:05Z",
+   "author": "verify_circuit",
+   "test_id": "T05",
+   "result": "pass",
+   "env": "LOCAL",
+   "artifact": "verify_circuit.py",
+   "note": "non-consenting presence dropped server-side; TTL 15/3/5"
+  },
+  {
+   "seq": 14,
+   "at": "2026-12-19T20:37:05Z",
+   "author": "verify_circuit",
+   "test_id": "T09",
+   "result": "pass",
+   "env": "LOCAL",
+   "artifact": "verify_circuit.py",
+   "note": "SAMPLE seed labelled, no private data"
+  }
+ ]
 }
