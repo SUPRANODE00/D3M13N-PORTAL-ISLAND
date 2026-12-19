@@ -1,291 +1,199 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>D3M13N 𖤐 CAPSULECRAFT — Message-Box Emulator</title>
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="accessibility.css">
-<meta name="theme-color" content="#150a33">
-<meta name="description" content="Original layered emulation shell by Erik Ivan Rivera, DBA D3M13N CAPSULECRAFT. Message box as OS command layer; live objective and projective prediction display. Not Apple, macOS, iOS, or Safari.">
+<meta name="description" content="Project objective image display by Erik Ivan Rivera, DBA D3M13N CAPSULECRAFT.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
-:root{--glass:rgba(18,16,32,.55);--glass2:rgba(255,255,255,.10);--line:rgba(255,255,255,.22);--text:#f4f1ff;--muted:#c9c2e8;--accent:#ff2e63;--accent2:#08d9d6;--ok:#2ee66b;--warn:#ffb020;--bad:#ff5c5c}
-*{box-sizing:border-box}html,body{height:100%}
-body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--text);overflow:hidden;background:#070512}
-#wallpaper{position:fixed;inset:0;z-index:0;background:radial-gradient(60% 50% at 20% 15%,rgba(255,46,99,.45),transparent 60%),radial-gradient(55% 45% at 85% 20%,rgba(8,217,214,.35),transparent 60%),radial-gradient(70% 60% at 50% 95%,rgba(88,28,135,.65),transparent 65%),linear-gradient(160deg,#0b0620,#150a33 55%,#05030f)}
-.glass{background:var(--glass);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.45)}
-#menubar{position:fixed;top:0;left:0;right:0;height:38px;z-index:50;display:flex;align-items:center;gap:14px;padding:0 14px;border-radius:0;border-left:0;border-right:0;border-top:0;font-size:13px}
-#menubar .brand{font-weight:700;letter-spacing:.04em}
-#menubar .spacer{flex:1}
-.chip{padding:2px 9px;border-radius:999px;border:1px solid var(--line);font-size:11px;font-weight:700;letter-spacing:.05em}
-.chip.live{color:var(--ok)}.chip.unavail{color:var(--bad)}.chip.lastseen{color:var(--warn)}
-#widgets{position:fixed;z-index:10;top:52px;left:14px;display:flex;flex-direction:column;gap:10px;max-width:270px}
-.widget{padding:12px 14px}.widget h3{margin:0 0 6px;font-size:12px;letter-spacing:.12em;color:var(--muted)}
-.widget .big{font-size:26px;font-weight:700}.widget p{margin:4px 0;font-size:12px;color:var(--muted)}
-.window{position:fixed;z-index:20;width:min(520px,92vw);max-height:calc(100vh - 190px);display:flex;flex-direction:column;overflow:hidden}
-.window header{display:flex;align-items:center;gap:8px;padding:9px 12px;cursor:move;background:var(--glass2);user-select:none;touch-action:none}
-.dot{width:12px;height:12px;border-radius:50%;border:0;cursor:pointer}
-.dot.r{background:#ff5f57}.dot.y{background:#febc2e}.dot.g{background:#28c840}
-.window header b{font-size:13px}
-.window .body{padding:12px 14px;overflow:auto;font-size:13px;line-height:1.45}
-#win-objectives{top:52px;right:14px}
-#win-predictions{top:52px;left:300px;width:min(460px,92vw)}
-#win-log{bottom:118px;right:14px;width:min(520px,92vw)}
-.card{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 10px;background:rgba(0,0,0,.25)}
-.card h4{margin:0 0 4px;font-size:13px}.card p{margin:3px 0;color:var(--muted)}
-.tag{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.1em;padding:2px 7px;border-radius:999px;background:var(--accent);color:#fff;margin-right:6px}
-.tag.obj{background:var(--accent2);color:#04202a}
-#log{list-style:none;margin:0;padding:0}#log li{padding:6px 0;border-bottom:1px solid rgba(255,255,255,.08)}
-#log .meta{color:var(--muted);font-size:11px}
-#dock{position:fixed;z-index:60;left:50%;transform:translateX(-50%);bottom:86px;display:flex;gap:8px;padding:8px 12px;align-items:flex-end}
-#dock button{background:var(--glass2);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:8px 10px;font-size:11px;cursor:pointer;transform-origin:bottom center;transition:transform .12s}
-#dock button:focus-visible,#messagebox button:focus-visible,input:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
-#locklayer{position:fixed;inset:0;z-index:90;pointer-events:none;display:none;align-items:center;justify-content:center;flex-direction:column;gap:8px;background:rgba(5,3,15,.55);backdrop-filter:blur(14px);text-align:center;padding:20px}
-body[data-layer="lock"] #locklayer{display:flex;pointer-events:auto}
-#locklayer .time{font-size:64px;font-weight:800}
-body[data-layer="home"] .window,body[data-layer="stage"] #win-predictions,body[data-layer="advisor"] #win-log{display:none}
-#homegrid{position:fixed;z-index:15;inset:70px 20px 170px;display:none;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:14px;align-content:start}
-body[data-layer="home"] #homegrid{display:grid}
-#homegrid a{color:var(--text);text-decoration:none;padding:18px 10px;text-align:center;font-size:12px}
-#messagebox{position:fixed;z-index:100;left:50%;transform:translateX(-50%);bottom:12px;width:min(860px,96vw);padding:10px 12px}
-#messagebox .row{display:flex;gap:8px}
-#author{width:130px}#msg{flex:1}
-#messagebox input{background:rgba(0,0,0,.4);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:11px 12px;font-size:14px}
-#messagebox button{background:var(--accent);border:0;color:#fff;border-radius:10px;padding:11px 18px;font-weight:700;cursor:pointer}
-#msghint{font-size:11px;color:var(--muted);margin-top:7px;display:flex;gap:10px;flex-wrap:wrap}
-#typing{color:var(--accent2);min-height:14px;font-size:11px;margin-top:4px}
-#privatebox{margin-top:8px;display:flex;gap:8px}#privatebox input{flex:1;font-size:12px;padding:8px 10px}
-@media(max-width:900px){#widgets{display:none}#win-predictions{left:14px;top:auto;bottom:300px}#win-objectives{top:48px}#win-log{display:none}body[data-layer="stage"] #win-log{display:flex}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
-</style>
-</head>
-<body data-layer="desktop">
-<div id="wallpaper" aria-hidden="true"></div>
-
-<nav id="menubar" class="glass" aria-label="Menu bar">
-  <span class="brand">𖤐 D3M13N CAPSULECRAFT</span>
-  <span id="activeapp">Message-Box Emulator</span>
-  <span class="spacer"></span>
-  <span id="presence" class="chip unavail" title="Presence only from real SSE events; identity self-asserted, loopback only">PRESENCE UNAVAILABLE</span><span id="syncgate" class="chip lastseen" title="Sanitized public-ledger sync gate">PUBLIC_SYNC_GATE QUEUED</span>
-  <span id="connchip" class="chip lastseen">UNPROBED</span>
-  <span id="clock">--:--</span>
-</nav>
-
-<section id="widgets" aria-label="Widgets">
-  <div class="widget glass"><h3>SELF-4179 · OBJECTIVE</h3><div class="big" id="objcount">—</div><p id="objnote">Loading objectives.json…</p></div>
-  <div class="widget glass"><h3>HONEST LABEL</h3><p>Original emulation shell by Erik Ivan Rivera. NOT Apple / macOS / iOS / Safari. No Apple assets. Predictions are PROJECTION, never fact. external_actions_enabled=false · $0 free pathway.</p></div>
-  <div class="widget glass"><h3>PRIVATE CIRCUIT</h3><p id="privatestatus">Private repo data: UNAVAILABLE (no token in tab)</p></div>
-</section>
-
-<nav id="homegrid" aria-label="Home layer apps"></nav>
-
-<section class="window glass" id="win-objectives" aria-label="Live objectives">
-  <header data-drag><button class="dot r" aria-label="Close objectives"></button><button class="dot y" aria-label="Minimize objectives"></button><button class="dot g" aria-label="Focus objectives"></button><b>Live Objectives</b></header>
-  <div class="body" id="objectives"><p>Loading…</p></div>
-</section>
-
-<section class="window glass" id="win-predictions" aria-label="Projective predictions">
-  <header data-drag><button class="dot r" aria-label="Close predictions"></button><button class="dot y" aria-label="Minimize predictions"></button><button class="dot g" aria-label="Focus predictions"></button><b>Projective Predictions</b></header>
-  <div class="body" id="predictions"><p>Loading…</p></div>
-</section>
-
-<section class="window glass" id="win-log" aria-label="Advancement and collaboration log">
-  <header data-drag><button class="dot r" aria-label="Close log"></button><button class="dot y" aria-label="Minimize log"></button><button class="dot g" aria-label="Focus log"></button><b>Advancement + Collaboration Log</b></header>
-  <div class="body"><ul id="log" aria-live="polite"></ul></div>
-</section>
-
-<div id="locklayer" role="dialog" aria-label="Lock layer">
-  <div class="time" id="locktime">--:--</div>
-  <div id="lockdate"></div>
-  <p>𖤐 D3M13N CAPSULECRAFT — visual lock layer only, not authentication. The message box (ON AIR) stays reachable above it: type <b>/layer desktop</b> to return.</p>
+:root{--bg:#070512;--panel:rgba(18,16,32,.72);--ink:#f4f1ff;--muted:#c9c2e8;--accent:#ff2e63;--accent2:#08d9d6;--line:rgba(255,255,255,.22);--ok:#2ee66b;--warn:#ffb020;--bad:#ff5c5c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif;min-height:100dvh;display:flex;flex-direction:column}
+header{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 14px}
+.brand{font-weight:700}.chip{border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700}
+.chip.ok{color:var(--ok)}.chip.warn{color:var(--warn)}.chip.bad{color:var(--bad)}
+main{flex:1;display:flex;flex-direction:column;align-items:center;gap:10px;padding:6px 14px}
+figure{margin:0;text-align:center}canvas{max-width:min(1100px,96vw);width:100%;height:auto;max-height:62dvh;border-radius:16px;border:1px solid var(--line);background:#05030f;touch-action:none;cursor:grab}img{max-width:min(1100px,96vw);max-height:62dvh;border-radius:16px;border:1px solid var(--line);object-fit:contain;background:#000}
+figcaption{color:var(--muted);font-size:13px;margin-top:6px}
+#stage{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+body[data-split="on"] #stage figure{flex:1 1 320px}body[data-split="on"] img{max-height:52dvh;width:100%}
+@media(max-width:700px){#stage{flex-direction:column;align-items:center}img{max-height:48dvh}}
+.controls{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.switch{display:inline-flex;gap:8px;align-items:center;cursor:pointer}
+.switch button{width:52px;height:28px;border-radius:999px;border:1px solid var(--line);background:#222;position:relative;cursor:pointer;padding:0}
+.switch button::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--muted);transition:transform .15s}
+.switch button[aria-checked="true"]{background:var(--accent2)}
+.switch button[aria-checked="true"]::after{transform:translateX(24px);background:#04202a}
+.layers{display:flex;gap:6px;flex-wrap:wrap}.layers button{background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:6px 10px;cursor:pointer}
+.layers button[aria-pressed="true"]{border-color:var(--accent2);color:var(--accent2)}
+#messagebox{position:sticky;bottom:0;z-index:100;background:var(--panel);backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+#messagebox .row{display:flex;gap:8px;max-width:900px;margin:auto}
+#msg{flex:1;background:rgba(0,0,0,.4);border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:11px 12px;font-size:14px}
+#messagebox button[type=submit]{background:var(--accent);border:0;color:#fff;border-radius:10px;padding:11px 18px;font-weight:700;cursor:pointer}
+#msgstatus{max-width:900px;margin:6px auto 0;font-size:12px;color:var(--muted)}
+:focus-visible{outline:3px solid var(--accent2);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head>
+<body data-layer="desktop" data-display="A" data-split="off">
+<header><span class="brand">𖤐 D3M13N CAPSULECRAFT</span>
+<span class="chip warn" id="statuschip" role="status" aria-live="polite">DELAYED — checking…</span>
+<span class="chip" id="displaychip">Display A · single · desktop</span>
+<span class="chip">Original · NOT Apple</span>
+<span class="chip" id="privatechip">Private: UNAVAILABLE (no token in tab)</span></header>
+<main>
+<div id="stage">
+<figure id="figA"><img id="imgA" src="assets/d3m13n-orbital-station.png" alt="Orbital station above Earth: central tower with glowing core and rings, spherical drone pods, docking ship, D3M13N CAPSULECRAFT signage and DBA plate.">
+<figcaption id="capA">D3M13N Orbital Station</figcaption></figure>
+<figure id="figB" hidden><canvas id="stage3d" width="960" height="600" tabindex="0" role="application" aria-label="3D ON AIR live advancing project screen. Drag or use arrow keys to rotate. Real-time status only from actual server connection."></canvas>
+<figcaption><span class="chip bad" id="onairchip">ON AIR UNAVAILABLE</span> 3D ON AIR — live advancing project · seq <span id="seqchip">—</span></figcaption></figure>
 </div>
-
-<nav id="dock" class="glass" aria-label="Dock"></nav>
-
-<form id="messagebox" class="glass" aria-label="Locked-in message box: OS command layer">
-  <div class="row">
-    <input id="author" aria-label="Your name" value="Erik" maxlength="64" autocomplete="off">
-    <input id="msg" aria-label="Message or command" placeholder="Message… or /objective … /predict 70% … :: basis /predict_resolve <id> hit|miss|unresolved /layer lock|home|desktop|stage|advisor /status" autocomplete="off" autofocus>
-    <button type="submit">Send</button>
-  </div>
-  <div id="typing" aria-live="polite"></div>
-  <div id="msghint"><span>Plain text = collaboration broadcast</span><span>/objective = ledger objective</span><span>/predict = PROJECTION</span><span>/layer = switch layer</span><span>/status = real /health probes</span></div>
-  <div id="privatebox">
-    <input id="token" type="password" aria-label="Fine-grained read-only GitHub token, memory only" placeholder="Optional: fine-grained READ-ONLY token for private D3M13N-OPERATOR-MOTHERBOARD emulator/objectives.json (memory only, cleared after read)">
-    <button type="button" id="readprivate" style="background:var(--accent2);color:#04202a">Read private</button>
-    <button type="button" id="clearprivate" style="background:#333;color:#fff">Clear</button>
-    <label style="font-size:11px;color:var(--muted)"><input type="checkbox" id="sharepresence"> Share presence (typing/pointer, default OFF)</label>
-  </div>
-</form>
-
+<div class="controls" aria-label="Display controls">
+<label class="switch"><button type="button" id="altswitch" role="switch" aria-checked="false" aria-label="Alternate screen display A or B"></button><span>Objective image ⇄ 3D ON AIR <b id="altlabel">Image</b></span></label>
+<label class="switch"><button type="button" id="splitswitch" role="switch" aria-checked="false" aria-label="Split view both displays"></button><span>Split view</span></label>
+<nav class="layers" aria-label="Layer">
+<button type="button" data-layerbtn="lock" aria-pressed="false">lock</button>
+<button type="button" data-layerbtn="home" aria-pressed="false">home</button>
+<button type="button" data-layerbtn="desktop" aria-pressed="true">desktop</button>
+<button type="button" data-layerbtn="stage" aria-pressed="false">stage</button>
+<button type="button" data-layerbtn="advisor" aria-pressed="false">advisor</button>
+</nav></div>
+</main>
+<form id="messagebox" aria-label="Locked-in message box">
+<div class="row"><input id="msg" aria-label="Message or command" placeholder="Message… or /layer lock|home|desktop|stage|advisor /status" autocomplete="off">
+<button type="submit">Send</button></div>
+<div id="msgstatus" role="status" aria-live="polite"></div></form>
 <script>
 "use strict";
-const $=id=>document.getElementById(id);
-const LAYERS=["lock","home","desktop","stage","advisor"];
-const APPS=[["Portal Island","https://supranode00.github.io/D3M13N-PORTAL-ISLAND/"],["Advisor","https://supranode00.github.io/D3M13N-PORTAL-ISLAND/advisor.html"],["Emulator","emulator.html"],["Workbench","workbench-ledger.html"],["Objectives","objectives.json"]];
-let lastSeen=null, serverBase=null, seenAuthors=new Set(), zTop=30, lastSeq=0, lastBeat=0;
-setInterval(()=>{const pill=$("presence");if(!lastBeat){pill.textContent="PRESENCE UNAVAILABLE";pill.className="chip unavail";return;}
-  const age=(Date.now()-lastBeat)/1000;
-  if(age<=15){pill.textContent="PRESENCE LIVE"+(seenAuthors.size?" · "+[...seenAuthors].join(", "):"");pill.className="chip live";}
-  else if(age<=45){pill.textContent="PRESENCE STALE";pill.className="chip lastseen";}
-  else{pill.textContent="PRESENCE UNAVAILABLE";pill.className="chip unavail";}},5000);
-function renderCursor(e){if(e.payload.kind!=="pointer"||e.payload.x==null)return;
-  let c=document.querySelector('[data-cursor="'+CSS.escape(e.author)+'"]');
-  if(!c){c=document.createElement("div");c.dataset.cursor=e.author;c.textContent="➤ "+e.author;
-    c.style.cssText="position:fixed;z-index:80;pointer-events:none;font-size:11px;color:var(--accent2);transition:transform .15s";document.body.appendChild(c);}
-  c.style.transform="translate("+(e.payload.x*innerWidth)+"px,"+(e.payload.y*innerHeight)+"px)";
-  clearTimeout(c._t);c._t=setTimeout(()=>c.remove(),5000);}
-async function sendPresence(kind,x,y){if(!$("sharepresence").checked||!serverBase)return;
-  try{await fetch(serverBase+"/presence",{method:"POST",headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({author:$("author").value.trim()||"anonymous",kind,x,y,consent:true})});}catch(_){}}
-let lastPointer=0;
-addEventListener("pointermove",e=>{const now=Date.now();if(now-lastPointer<200)return;lastPointer=now;
-  sendPresence("pointer",e.clientX/innerWidth,e.clientY/innerHeight);});
-function fallbackId(){return (crypto.randomUUID?crypto.randomUUID():"id-"+Date.now()+"-"+Math.random().toString(16).slice(2));}
-const COMMAND_BUS=/^\/(objective|predict|predict_resolve|resolve|layer|status|a11y|approve-sync)\b/i;
-function dispatch(text){const m=text.match(COMMAND_BUS);return{id:fallbackId(),ts:new Date().toISOString(),type:m?m[1].toLowerCase():"chat",raw:text};}
-
-/* clock: real time, America/Chicago */
-function tick(){const f=new Intl.DateTimeFormat("en-US",{timeZone:"America/Chicago",hour:"numeric",minute:"2-digit"});$("clock").textContent=f.format(new Date());$("locktime").textContent=f.format(new Date());$("lockdate").textContent=new Intl.DateTimeFormat("en-US",{timeZone:"America/Chicago",weekday:"long",month:"long",day:"numeric",year:"numeric"}).format(new Date());}
-tick();setInterval(tick,15000);
-
-/* home grid + dock */
-for(const [name,href] of APPS){const a=document.createElement("a");a.className="glass";a.href=href;a.textContent=name;$("homegrid").appendChild(a);}
-const dock=$("dock");
-for(const layer of LAYERS){const b=document.createElement("button");b.type="button";b.textContent=layer;b.onclick=()=>setLayer(layer);dock.appendChild(b);}
-dock.addEventListener("mousemove",e=>{if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;for(const b of dock.children){const r=b.getBoundingClientRect(),d=Math.abs(e.clientX-(r.left+r.width/2));b.style.transform="scale("+(1+0.55*Math.max(0,1-d/110)).toFixed(3)+")";}});
-dock.addEventListener("mouseleave",()=>{for(const b of dock.children)b.style.transform="";});
-dock.addEventListener("focusin",e=>{if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;e.target.style.transform="scale(1.35)";});
-dock.addEventListener("focusout",e=>{e.target.style.transform="";});
-function setLayer(layer){if(!LAYERS.includes(layer))return;document.body.dataset.layer=layer;$("activeapp").textContent="Layer: "+layer;$("msg").focus();}
-
-/* draggable windows, focus raises z-index */
-document.querySelectorAll(".window").forEach(win=>{
-  win.addEventListener("mousedown",()=>{win.style.zIndex=++zTop;$("activeapp").textContent=win.querySelector("header b").textContent;});
-  const head=win.querySelector("[data-drag]");let drag=null;
-  head.addEventListener("pointerdown",e=>{if(e.target.tagName==="BUTTON")return;const r=win.getBoundingClientRect();drag={x:e.clientX-r.left,y:e.clientY-r.top};head.setPointerCapture(e.pointerId);});
-  head.addEventListener("pointermove",e=>{if(!drag)return;win.style.left=Math.max(0,e.clientX-drag.x)+"px";win.style.top=Math.max(42,e.clientY-drag.y)+"px";win.style.right="auto";win.style.bottom="auto";});
-  head.addEventListener("pointerup",()=>drag=null);
-  win.querySelector(".dot.r").onclick=()=>win.style.display="none";
-  win.querySelector(".dot.y").onclick=()=>win.style.display="none";
-  win.querySelector(".dot.g").onclick=()=>{win.style.display="flex";win.style.zIndex=++zTop;};
+var $=function(id){return document.getElementById(id);};
+var LAYERS=["lock","home","desktop","stage","advisor"];
+var state={alt:false,split:false,layer:"desktop"};
+try{var saved=JSON.parse(localStorage.getItem("d3m13n-display")||"null");
+ if(saved){state.alt=!!saved.alt;state.split=!!saved.split;
+  if(LAYERS.indexOf(saved.layer)>=0)state.layer=saved.layer;}}catch(e){}
+function persist(){try{localStorage.setItem("d3m13n-display",JSON.stringify(state));}catch(e){}}
+function apply(){
+ document.body.dataset.display=state.alt?"3d-onair":"objective-image";
+ document.body.dataset.split=state.split?"on":"off";
+ document.body.dataset.layer=state.layer;
+ $("altswitch").setAttribute("aria-checked",String(state.alt));
+ $("splitswitch").setAttribute("aria-checked",String(state.split));
+ $("altlabel").textContent=state.alt?"3D ON AIR":"Image";
+ $("figA").hidden=state.alt&&!state.split;
+ $("figB").hidden=!state.alt&&!state.split;
+ document.querySelectorAll("[data-layerbtn]").forEach(function(b){
+   b.setAttribute("aria-pressed",String(b.dataset.layerbtn===state.layer));});
+ $("displaychip").textContent=(state.alt?"3D ON AIR":"Objective image")+" · "+
+   (state.split?"split":"single")+" · "+state.layer;
+ persist();
+}
+$("altswitch").addEventListener("click",function(){state.alt=!state.alt;apply();});
+$("splitswitch").addEventListener("click",function(){state.split=!state.split;apply();});
+document.querySelectorAll("[data-layerbtn]").forEach(function(b){
+ b.addEventListener("click",function(){state.layer=b.dataset.layerbtn;apply();$("msg").focus();});});
+function setStatus(cls,text){var c=$("statuschip");c.className="chip "+cls;c.textContent=text;}
+function poll(){
+ fetch("public-ledger.json",{cache:"no-store"}).then(function(r){
+  if(!r.ok)throw new Error(r.status);return r.json();}).then(function(o){
+  var t=Date.parse(o.last_synced||o.generated_at||"");
+  var mins=isNaN(t)?null:Math.max(0,Math.round((Date.now()-t)/60000));
+  var seq=(o.advancement_log&&o.advancement_log.length)?
+    o.advancement_log[o.advancement_log.length-1].seq:"—";
+  window.__seq=seq;var sc=$("seqchip");if(sc)sc.textContent=seq;
+  if(mins===null)setStatus("warn","DELAYED · seq "+seq);
+  else if(mins>15)setStatus("bad","STALE · seq "+seq+" · "+mins+" min ago");
+  else setStatus("warn","DELAYED · seq "+seq+" · "+mins+" min ago");
+ }).catch(function(){setStatus("bad","UNAVAILABLE");});
+}
+apply();poll();setInterval(poll,30000);
+$("messagebox").addEventListener("submit",function(e){
+ e.preventDefault();
+ var text=$("msg").value.trim();if(!text)return;
+ var m=text.match(/^\/layer\s+(lock|home|desktop|stage|advisor)$/i);
+ if(m){state.layer=m[1].toLowerCase();apply();
+   $("msgstatus").textContent="Layer: "+state.layer;$("msg").value="";return;}
+ if(/^\/status$/i.test(text)){poll();
+   $("msgstatus").textContent="Status: "+$("statuschip").textContent;$("msg").value="";return;}
+ var bases=[location.origin,"http://127.0.0.1:8095"];
+ var tried=0;
+ function attempt(){
+   if(tried>=bases.length){
+     $("msgstatus").textContent="UNAVAILABLE — not sent (kept in this tab only)";return;}
+   var base=bases[tried++];
+   fetch(base+"/message",{method:"POST",headers:{"Content-Type":"application/json"},
+     body:JSON.stringify({author:"Erik",text:text})}).then(function(r){
+     if(r.ok){$("msgstatus").textContent="Sent · seq recorded server-side";
+       $("msg").value="";poll();}
+     else attempt();
+   }).catch(attempt);
+ }
+ attempt();
 });
 
-/* rendering: textContent only (XSS-safe) */
-function card(tag,tagClass,title,lines){const d=document.createElement("div");d.className="card";const h=document.createElement("h4");const t=document.createElement("span");t.className="tag "+tagClass;t.textContent=tag;h.append(t,document.createTextNode(title));d.appendChild(h);for(const line of lines){if(!line)continue;const p=document.createElement("p");p.textContent=line;d.appendChild(p);}return d;}
-function render(data){
-  const ob=$("objectives");ob.replaceChildren();
-  for(const o of data.objectives||[])ob.appendChild(card("OBJECTIVE","obj",o.title||o.id,["Status: "+(o.status||"UNAVAILABLE"),o.next_check?"Next check: "+o.next_check:"",o.source?"Source: "+o.source:""]));
-  const pr=$("predictions");pr.replaceChildren();
-  for(const p of data.predictions||[])pr.appendChild(card("PROJECTION","",p.text||p.id,["Basis: "+(p.basis||"not supplied"),"Confidence: "+(p.confidence_percent==null?"not stated":p.confidence_percent+"%"),p.resolution?"Resolution: "+p.resolution.toUpperCase()+(p.resolution_note?" — "+p.resolution_note:""):"Resolution: unresolved",p.next_check?"Next check: "+p.next_check:""]));
-  $("objcount").textContent=(data.objectives||[]).length+" objectives";
-  if(data.prediction_tally){const t=data.prediction_tally;
-    $("objnote").dataset.tally="Predictions: "+t.hits+" hits / "+t.misses+" misses / "+t.unresolved+" unresolved of "+t.total+" (computed)";}
-  const tl=(data.test_log||[]).slice(-6);
-  if(tl.length)prependLog("—",data.generated_at||"","verify","test_log",
-    tl.map(x=>x.test_id+" "+x.result.toUpperCase()+" ["+x.env+"]").join(" · "));
-  $("objnote").textContent=($("objnote").dataset.tally?$("objnote").dataset.tally+" · ":"")+"Delayed public ledger (polling is not live) · seq "+(data.ledger_seq??"seed")+" · last synced "+(data.last_synced||data.generated_at||data.served_at||"unknown");
-  const log=$("log");log.replaceChildren();
-  for(const e of [...(data.advancement_log||[])].reverse())log.appendChild(logItem(e.seq,e.at,e.author,e.kind,e.text));
-}
-function logItem(seq,at,author,kind,text){const li=document.createElement("li");const m=document.createElement("div");m.className="meta";m.textContent="#"+seq+" · "+at+" · "+author+" · "+kind;const b=document.createElement("div");b.textContent=text;li.append(m,b);return li;}
-function prependLog(seq,at,author,kind,text){$("log").prepend(logItem(seq,at,author,kind,text));}
-function setChip(state,label){const c=$("connchip");c.className="chip "+state;c.textContent=label;}
-
-/* data: poll objectives.json (Pages) + SSE when a real server answers */
-async function poll(){
-  try{const r=await fetch("objectives.json",{cache:"no-store"});if(!r.ok)throw new Error(r.status);
-    const src=r.headers.get("X-Ledger-Source");render(await r.json());
-    if(src==="cache"){setChip("lastseen","OFFLINE — LAST SEEN "+(lastSeen?lastSeen.toLocaleTimeString():"unknown"));return;}
-    lastSeen=new Date();
-    if(!serverBase)setChip("lastseen","LAST SEEN "+lastSeen.toLocaleTimeString());
-  }catch(e){const age=lastSeen?(Date.now()-lastSeen.getTime())/1000:Infinity;
-    if(age<=90)setChip("lastseen","LAST SEEN "+lastSeen.toLocaleTimeString());
-    else if(age<=300)setChip("lastseen","STALE — last seen "+lastSeen.toLocaleTimeString());
-    else setChip("unavail","UNAVAILABLE");}
-}
-poll();setInterval(poll,20000);
-
-function connectSSE(base){
-  try{
-    const es=new EventSource(base+"/events?since="+lastSeq);
-    es.onopen=()=>{serverBase=base;setChip("live","LIVE "+base);lastBeat=Date.now();};
-    es.onmessage=ev=>{try{const e=JSON.parse(ev.data);if(e.seq)lastSeq=Math.max(lastSeq,e.seq);seenAuthors.add(e.author);
-      if(e.type==="presence"){renderCursor(e);return;}
-      if(e.type==="sync_ack"||e.kind==="sync_ack"){prependLog(e.seq,e.at,e.author,"sync_ack","Delayed public ledger queued; last synced "+(e.payload.last_synced||e.at));return;}
-      $("presence").textContent="presence: "+[...seenAuthors].join(", ");
-      prependLog(e.seq,e.at,e.author,e.kind,e.raw);
-      if(e.kind==="layer")setLayer(e.payload.layer);
-      if(e.kind==="status")prependLog(e.seq,e.at,"probe","status",Object.entries(e.payload.ports).map(([p,v])=>p+" "+v.name+": "+v.status).join(" · "));
-      if(e.kind==="objective"||e.kind==="prediction")poll();
+/* 3D ON AIR screen: canvas projection, real SSE only for LIVE */
+(function(){
+ var cv=$("stage3d");if(!cv)return;var ctx=cv.getContext("2d");
+ var rot=0.6,tilt=0.45,drag=null,pointer=null,lastBeat=0,lastSeqSeen=null,pulse=0;
+ var reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+ function pts(){var a=[];for(var i=0;i<72;i++){var t=i/72*Math.PI*2;
+   a.push([Math.cos(t)*2.2,Math.sin(t)*0.25,Math.sin(t)*2.2]);}
+  for(var j=0;j<24;j++){var u=j/24*Math.PI*2;
+   a.push([Math.cos(u)*1.1,-0.7-Math.abs(Math.sin(u))*0.5,Math.sin(u)*1.1]);}
+  a.push([0,1.5,0],[0,-1.6,0]);return a;}
+ var P=pts();
+ function draw(){
+  var W=cv.width,H=cv.height;ctx.fillStyle="#05030f";ctx.fillRect(0,0,W,H);
+  if(window.__seq!==lastSeqSeen){lastSeqSeen=window.__seq;pulse=1;}
+  pulse=Math.max(0,pulse-0.02);
+  var cr=Math.cos(rot),sr=Math.sin(rot),ct=Math.cos(tilt),st=Math.sin(tilt);
+  var proj=P.map(function(p){
+   var x=p[0]*cr-p[2]*sr,z=p[0]*sr+p[2]*cr,y=p[1]*ct-z*st;z=p[1]*st+z*ct;
+   var s=260/(z+5.2);return[W/2+x*s,H/2-y*s,z];});
+  ctx.strokeStyle="rgba(8,217,214,.55)";ctx.lineWidth=1.4;ctx.beginPath();
+  for(var i=0;i<72;i++){var a=proj[i],b=proj[(i+1)%72];ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);}
+  ctx.stroke();
+  ctx.strokeStyle="rgba(255,46,99,"+(0.35+pulse*0.6)+")";ctx.beginPath();
+  for(var j=72;j<96;j++){var c=proj[j],d=proj[72+(j-71)%24];ctx.moveTo(c[0],c[1]);ctx.lineTo(d[0],d[1]);}
+  ctx.stroke();
+  proj.forEach(function(p,i){ctx.fillStyle=i>=96?"#ffb020":"#c084fc";
+   ctx.beginPath();ctx.arc(p[0],p[1],i>=96?5:2.4,0,7);ctx.fill();});
+  ctx.fillStyle="#f4f1ff";ctx.font="700 22px system-ui";ctx.textAlign="center";
+  ctx.fillText("ON AIR · SELF-4179",W/2,42);
+  ctx.font="14px system-ui";ctx.fillStyle="#c9c2e8";
+  ctx.fillText("seq "+(window.__seq==null?"—":window.__seq),W/2,H-24);
+  if(pointer){ctx.fillStyle="#2ee66b";ctx.beginPath();
+   ctx.arc(pointer[0]*W,pointer[1]*H,7,0,7);ctx.fill();}
+  if(!reduced&&!document.hidden){rot+=0.004;requestAnimationFrame(draw);}
+ }
+ draw();
+ cv.addEventListener("pointerdown",function(e){drag={x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId);});
+ cv.addEventListener("pointermove",function(e){if(!drag)return;
+  rot+=(e.clientX-drag.x)*0.008;tilt=Math.max(-1.2,Math.min(1.2,tilt+(e.clientY-drag.y)*0.006));
+  drag={x:e.clientX,y:e.clientY};if(reduced)draw();});
+ cv.addEventListener("pointerup",function(){drag=null;});
+ cv.addEventListener("keydown",function(e){
+  if(e.key==="ArrowLeft")rot-=0.15;else if(e.key==="ArrowRight")rot+=0.15;
+  else if(e.key==="ArrowUp")tilt=Math.max(-1.2,tilt-0.1);
+  else if(e.key==="ArrowDown")tilt=Math.min(1.2,tilt+0.1);else return;
+  e.preventDefault();if(reduced)draw();});
+ function onair(cls,text){var c=$("onairchip");if(c){c.className="chip "+cls;c.textContent=text;}}
+ function connect(base){
+  try{var es=new EventSource(base+"/events");
+   es.onopen=function(){lastBeat=Date.now();onair("ok","ON AIR LIVE");};
+   es.onmessage=function(ev){lastBeat=Date.now();onair("ok","ON AIR LIVE");
+    try{var e=JSON.parse(ev.data);
+     if(e.seq)window.__seq=e.seq;
+     var pl=e.payload||{};
+     if(pl.x!=null&&pl.y!=null)pointer=[pl.x,pl.y];
     }catch(_){}};
-    es.onerror=()=>{if(serverBase===base){serverBase=null;$("presence").textContent="presence: UNAVAILABLE";setChip(lastSeen?"lastseen":"unavail",lastSeen?"LAST SEEN":"UNAVAILABLE");}};
+   es.onerror=function(){};
   }catch(_){}
-}
-connectSSE(location.origin.startsWith("http")?location.origin:"http://127.0.0.1:8095");
-if(!location.hostname.includes("127.0.0.1")&&location.hostname!=="localhost")connectSSE("http://127.0.0.1:8095");
-
-/* message box: locked-in command layer */
-$("msg").addEventListener("input",()=>{$("typing").textContent=$("msg").value?$("author").value+" is typing…":"";if($("msg").value)sendPresence("typing");});
-document.addEventListener("click",e=>{if(!e.target.closest("input,button,a"))$("msg").focus();});
-$("messagebox").addEventListener("submit",async e=>{
-  e.preventDefault();
-  const text=$("msg").value.trim(),author=$("author").value.trim()||"anonymous";
-  const typed=dispatch(text); /* command-bus: typed event, server seq is the replay cursor */
-  if(!text)return;
-  $("typing").textContent="";
-  if(text.toLowerCase().startsWith("/layer ")){setLayer(text.slice(7).trim().toLowerCase());}
-  if(text.toLowerCase().startsWith("/a11y ")){applyA11y(text.slice(6).trim().toLowerCase());}
-  const bases=[serverBase,location.origin,"http://127.0.0.1:8095"].filter(Boolean);
-  for(const base of [...new Set(bases)]){
-    try{const r=await fetch(base+"/message",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({author,text,client_id:typed.id,client_type:typed.type})});
-      if(r.ok){$("msg").value="";$("msg").focus();return;}
-    }catch(_){}
-  }
-  /* Honest failure: never fake a broadcast. Keep the text, label it. */
-  prependLog("—",new Date().toISOString(),author,"NOT SENT — server UNAVAILABLE",text+"  (kept in this tab only; start server.py on :8095 or run it in CoCalc Rescue Mao, then resend)");
-  setChip("unavail","UNAVAILABLE — message not sent");
-  $("msg").focus();
-});
-
-/* private repo: in-tab memory-only read-only token, cleared after read */
-let privateToken=""; /* memory variable only; never sessionStorage/localStorage */
-$("clearprivate").addEventListener("click",()=>{privateToken="";$("token").value="";
-  $("privatestatus").textContent="Private repo data: UNAVAILABLE (token cleared)";});
-$("readprivate").addEventListener("click",async()=>{
-  privateToken=$("token").value.trim();const token=privateToken;$("token").value="";privateToken="";
-  if(!token){$("privatestatus").textContent="Private repo data: UNAVAILABLE (no token in tab)";return;}
-  try{
-    const r=await fetch("https://api.github.com/repos/SUPRANODE00/D3M13N-OPERATOR-MOTHERBOARD/contents/emulator/objectives.json",{headers:{Authorization:"Bearer "+token,Accept:"application/vnd.github+json"}});
-    if(!r.ok)throw new Error("HTTP "+r.status);
-    const j=await r.json();
-    const data=JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g,"")))));
-    render(data);
-    $("privatestatus").textContent="Private repo data: LIVE read at "+new Date().toLocaleTimeString()+" (token cleared from tab)";
-  }catch(err){$("privatestatus").textContent="Private repo data: UNAVAILABLE ("+err.message+")";}
-});
-/* /a11y large|contrast|motion toggles root data-a11y-* (inherited by all layers) */
-function applyA11y(name){const root=document.documentElement;
-  if(name==="large")root.dataset.a11yLarge=root.dataset.a11yLarge==="on"?"off":"on";
-  if(name==="contrast")root.dataset.a11yContrast=root.dataset.a11yContrast==="on"?"off":"on";
-  if(name==="motion")root.dataset.a11yMotion=root.dataset.a11yMotion==="off"?"on":"off";}
-/* visualViewport: pin ON AIR message box above the phone keyboard */
-if(window.visualViewport){const vv=visualViewport;
-  const pin=()=>{const kb=Math.max(0,innerHeight-vv.height-vv.offsetTop);
-    $("messagebox").style.transform="translateX(-50%) translateY(-"+kb+"px)";
-    $("dock").style.display=kb>120?"none":"flex";};
-  vv.addEventListener("resize",pin);vv.addEventListener("scroll",pin);}
-/* service worker: relative scope (Pages subpath safe), honest update prompt */
-if("serviceWorker" in navigator){
-  navigator.serviceWorker.register("sw.js").then(reg=>{
-    reg.addEventListener("updatefound",()=>{const sw=reg.installing;if(!sw)return;
-      sw.addEventListener("statechange",()=>{if(sw.state==="installed"&&navigator.serviceWorker.controller){
-        prependLog("—",new Date().toISOString(),"shell","update","Update available — reload to use the new shell.");
-        if(confirm("Message-Box Emulator update available. Reload now?"))location.reload();}});});
-  }).catch(()=>{/* SW unavailable: page still works, chip stays honest */});
-}
-$("msg").focus();
-</script>
-</body>
-</html>
+ }
+ if(location.hostname==="127.0.0.1"||location.hostname==="localhost")connect(location.origin);
+ connect("http://127.0.0.1:8095");connect("http://127.0.0.1:8090");
+ setInterval(function(){
+  if(!lastBeat){onair("bad","ON AIR UNAVAILABLE");return;}
+  var age=(Date.now()-lastBeat)/1000;
+  if(age<=15)onair("ok","ON AIR LIVE");
+  else if(age<=45)onair("warn","ON AIR STALE");
+  else onair("bad","ON AIR UNAVAILABLE");
+ },5000);
+})();
+</script></body></html>

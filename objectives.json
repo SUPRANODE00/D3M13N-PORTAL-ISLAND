@@ -1,178 +1,166 @@
 {
  "advancement_log": [
   {
-   "at": "2026-12-19T20:30:43Z",
-   "author": "Erik Ivan Rivera",
-   "kind": "directive",
    "seq": 1,
-   "text": "Lock-in on message box. Suggest a better improvisation. Begin building this emulator thru the private repository wired with CoCalc and empowering collaboration and display a webpage that shows the updating live objective projective predictions as we advance it."
+   "at": "2026-12-19T20:30:43Z",
+   "kind": "directive",
+   "status": "recorded"
   },
   {
-   "at": "2026-12-19T20:31:46Z",
-   "author": "MUSE-4179",
-   "kind": "build-start",
    "seq": 2,
-   "text": "Better improvisation adopted: the message box is the OS command layer (chat / /objective / /predict / /layer / /status), one append-only seq ledger feeds every layer and the public display."
+   "at": "2026-12-19T20:31:46Z",
+   "kind": "build-start",
+   "status": "recorded"
   },
   {
    "seq": 3,
    "at": "2026-12-19T20:34:16Z",
-   "author": "Google AI Mode via Erik",
    "kind": "improvisation",
-   "text": "Google Exchange 1: command bus + split ledger + honest status — Adopted command-bus dispatcher, sanitized delayed public ledger, z-index sequence, latency-measured /status; rejected PAT-in-client and polling-as-live Next: Exchange 2 refinements: UNPROBED pills, DEGRADED threshold, SSE replay cursor"
+   "status": "recorded"
   },
   {
    "seq": 4,
    "at": "2026-12-19T20:34:16Z",
-   "author": "Google AI Mode via Erik",
    "kind": "improvisation",
-   "text": "Google Exchange 2: layer physics + telemetry honesty — Z-index 0/10/20-40/50/60/90/100 with pointer-events toggling, UNPROBED boot chip, DEGRADED >800ms, SSE ?since replay, sync_ack footer; lock labelled visual not authentication Next: Exchange 3: unified event schema and predict_resolve"
+   "status": "recorded"
   },
   {
    "seq": 5,
    "at": "2026-12-19T20:34:16Z",
-   "author": "Google AI Mode via Erik",
    "kind": "improvisation",
-   "text": "Google Exchange 3: unified event schema in Python stdlib — seq/id/ts/type/payload schema, predict_resolve hit/miss/unresolved without rewriting history, sanitized public-ledger.json, sync queued/disabled under external_actions_enabled=false Next: Push advanced objectives to Portal Island + private motherboard; verify Pages; CoCalc zip upload by Erik"
+   "status": "recorded"
   },
   {
    "seq": 6,
    "at": "2026-12-19T20:35:37Z",
-   "author": "Google AI Mode via Erik",
    "kind": "improvisation",
-   "text": "Google Exchange 4: three surfaces, ingest, sync gate — Public delayed ledger poll 20s, private reader token memory-only + Clear, /ingest + /resolve + /approve-sync QUEUED with PUBLIC_SYNC_GATE pill, outbound_net UNAVAILABLE, CoCalc proxy not claimed Next: Exchange 5 ephemeral presence; ship active pages"
+   "status": "recorded"
   },
   {
    "seq": 7,
    "at": "2026-12-19T20:35:37Z",
-   "author": "Google AI Mode via Erik",
    "kind": "improvisation",
-   "text": "Google Exchange 5: ephemeral consent-gated presence — Presence/typing/pointer TTL 15/3/5s excluded from ledger, server-side consent drop, 5Hz throttle, PRESENCE pill, share toggle default OFF, remote cursors transform-only Next: Push seq6-7 to GitHub surfaces, verify Pages, zip for CoCalc Rescue Mao"
+   "status": "recorded"
   },
   {
    "seq": 8,
    "at": "2026-12-19T20:35:37Z",
-   "author": "Erik Ivan Rivera",
    "kind": "improvisation",
-   "text": "Erik scoped consent: allow and accomplish — Consent recorded scoped to this build incl. sanitized public-ledger sync exception; no paid plans, deletions, credentials, third-party sends, or approval-card bypass Next: Accomplish GitHub + CoCalc active pages as far as real routes allow; queue approval taps"
+   "status": "recorded"
   },
   {
    "seq": 9,
    "at": "2026-12-19T20:36:06Z",
-   "author": "Google AI Mode via Erik",
    "kind": "improvisation",
-   "text": "Google Exchange 6: PWA install + accessibility — Manifest, versioned SW with X-Ledger-Source offline chip, accessibility.css + /a11y commands, 100dvh/safe-area/visualViewport keyboard pin, subpath-safe SW scope Next: Ship active pages; verify Pages installability on Erik phone"
+   "status": "recorded"
   },
   {
    "seq": 10,
    "at": "2026-12-19T20:36:06Z",
-   "author": "Google AI Mode via Erik",
    "kind": "improvisation",
-   "text": "Google Exchange 7 failed: template packaging from own spec — TEMPLATE.md + SAMPLE seed + placeholders; no licence/price/payment invented Next: Erik chooses licence/price/payment when ready; parent re-asks Google shorter"
+   "status": "recorded"
   },
   {
    "seq": 15,
    "at": "2026-12-19T20:37:11Z",
-   "author": "Google AI Mode via Erik",
    "kind": "improvisation",
-   "text": "Google Exchange 8: v1.0.0 packaging + computed tally — VERSION 1.0.0, LICENSE placeholder, capsulecraft-studio-v1.0.0 zip + SHA256SUMS, computed tally with denominator, SHIPPED only via objective_update Next: GitHub Release v1.0.0 asset upload (connector has no release-create; Erik/parent browser step)"
+   "status": "recorded"
   },
   {
    "seq": 16,
    "at": "2026-12-19T20:37:11Z",
-   "author": "Google AI Mode via Erik",
    "kind": "improvisation",
-   "text": "Google Exchange 9: schema v2 test_result evidence — objective_update + test_result schemaVersion 2, /test command, verify_circuit.py T02/T04/T05/T09 pass LOCAL seq11-14, T01/T03/T06/T07/T08 NOT_RUN honest Next: Browser/phone/Pages harness for remaining T-items; CoCalc loopback env run"
+   "status": "recorded"
   },
   {
    "seq": 17,
    "at": "2026-12-19T20:38:18Z",
-   "author": "Google AI Mode via Erik",
    "kind": "improvisation",
-   "text": "Google Exchange 10: licence options unchosen — LICENCE-OPTIONS.md informational comparison, brand/artwork reserved, placeholders kept Next: Erik chooses licence when ready; no licence invented"
+   "status": "recorded"
   },
   {
    "seq": 18,
    "at": "2026-12-19T20:38:18Z",
-   "author": "Google AI Mode via Erik",
    "kind": "improvisation",
-   "text": "Google Exchange 11: 3-minute demo script — DEMO-SCRIPT.md with accurate NOT YET SHIPPED labels; Google loop paused to ship/verify Next: Final pushes + live verification + report; resume exchanges after report"
+   "status": "recorded"
   },
   {
    "seq": 19,
    "at": "2026-12-19T20:44:15Z",
-   "author": "Gemini via Erik",
    "kind": "improvisation",
-   "text": "Gemini Top 3 selected — Top 3: (1) Message-Box Ledger & Command Workbench, (2) DICOM PS3.15 sandbox synthetic-only, (3) accessibility/symbolic separate surfaces; library UNAVAILABLE signed-out, created-email sign-in rejected pending Erik QR Next: Build workbench-ledger.html + ledger-schema-check.js public, circuit spec private, CoCalc replay pack; DICOM sandbox page"
+   "status": "recorded"
   },
   {
    "seq": 20,
    "at": "2026-12-19T20:44:16Z",
-   "author": "MUSE-4179",
    "kind": "improvisation",
-   "text": "Workbench build seq: ledger workbench + circuit + DICOM sandbox — workbench-ledger.html, ledger-schema-check.js, ledger_replay_check.py, circuit/command-bus-spec.json + verify_circuit_frames.py PRIVATE NOT PUBLIC NOT SYNCED, workbench-runner-notes PENDING SIGN-IN, DICOM sandbox.html synthetic-only Next: Run 40 existing + new tests, push public/private/DICOM, verify Pages, re-zip CoCalc pack"
+   "status": "recorded"
+  },
+  {
+   "seq": 22,
+   "at": "2026-12-19T20:46:33Z",
+   "kind": "improvisation",
+   "status": "recorded"
+  },
+  {
+   "seq": 23,
+   "at": "2026-12-19T20:46:48Z",
+   "kind": "test_result",
+   "status": "pass"
   }
  ],
  "external_actions_enabled": false,
  "free_pathway_only": true,
- "generated_at": "2026-12-19T20:44:28Z",
+ "generated_at": "2026-12-19T20:46:48Z",
  "honest_label": "Original emulation shell and objective display. NOT Apple, macOS, iOS, or Safari. No Apple logo, assets, fonts, or code. Predictions are labelled PROJECTION with basis and confidence; they are not facts or live data. Live status is shown only when a real server answers; otherwise UNAVAILABLE or LAST SEEN.",
  "objectives": [
   {
    "id": "obj-portal-island-storefront",
    "next_check": "Erik approves one clear offer and supplies a payment route",
-   "source": "advisor ranking 2026-12-19",
    "status": "LIVE on GitHub Pages; offer, prices, and payment link pending Erik approval (never guessed)",
    "title": "Portal Island storefront + profile/resume + gallery/blog/services"
   },
   {
    "id": "obj-glassmac-shared-display-template",
    "next_check": "Upload updated seed into Rescue Mao; verify loopback servers answer",
-   "source": "memory 2026-12-19",
    "status": "Built and tested locally and seeded in CoCalc Rescue Mao; Dock magnification + Menu Bar added 2026-12-19, updated seed upload into CoCalc pending Erik",
    "title": "GlassMac Studio + Shared Accessibility Display template"
   },
   {
    "id": "obj-message-box-emulator",
    "next_check": "Verify public emulator.html on Pages and private emulator/ in D3M13N-OPERATOR-MOTHERBOARD",
-   "source": "Erik directive 2026-12-19 14:30 CST",
    "status": "Building 2026-12-19: locked-in message box routes chat / /objective / /predict / /layer / /status into one append-only ledger",
    "title": "Message-Box Emulator: message box as OS command layer"
   },
   {
    "id": "obj-dicom-wedge",
    "next_check": "Outreach only to exact addresses Erik approves",
-   "source": "advisor ranking 2026-12-19",
    "status": "Live Pages site and release; no PHI, no certification or clinical claim without qualified review",
    "title": "DICOM PS3.15 de-identification academy (synthetic data only)"
   },
   {
    "id": "obj-fleet-batch",
    "next_check": "Erik dry-runs, pastes COUNT line, then approves apply",
-   "source": "memory 2026-12-19",
    "status": "Scripts built and dry-run verified; apply runs under Erik's own gh auth in Termux, private repos excluded unless explicitly included",
    "title": "GitHub fleet standardization (public repos; private boards per repo)"
   },
   {
    "id": "obj-exhaustion-resume",
    "next_check": "Erik pastes log tail; verify counts before any further mass change",
-   "source": "memory 2026-12-19",
    "status": "Apply started by Erik in Termux 2026-12-18; completion/log-tail verification pending",
    "title": "GitHub exhaustion batch resume/verification"
   },
   {
    "id": "obj-ionos-cancel",
    "next_check": "Erik signs in, cancels only that add-on, reports confirmation",
-   "source": "memory 2026-12-19",
    "status": "Pending Erik signing in himself; nothing cancelled yet, effect on balance unconfirmed",
    "title": "IONOS: cancel AI Email Assistant only; hosting/domains/mail untouched"
   },
   {
    "id": "obj-ledger-workbench",
-   "title": "Message-Box Ledger & Command Workbench (Gemini #1)",
+   "title": "Message-Box Ledger & Command Workbench",
    "status": "Built 2026-12-19: workbench-ledger.html + ledger-schema-check.js public, circuit spec private, CoCalc replay pack PENDING SIGN-IN",
-   "next_check": "Verify Pages live; CoCalc activation after Erik sign-in",
-   "source": "Gemini Top 3 2026-12-19"
+   "next_check": "Verify Pages live; CoCalc activation after Erik sign-in"
   }
  ],
  "owner": "Erik Ivan Rivera, DBA D3M13N 𖤐 CAPSULECRAFT",
@@ -287,6 +275,17 @@
    "env": "LOCAL",
    "artifact": "test_workbench.py + test_emulator.py",
    "note": "53/53 (40 existing + 13 new schema/replay/tamper/js/dicom); T07 Pages-subpath browser harness NOT_RUN kept"
+  },
+  {
+   "seq": 23,
+   "at": "2026-12-19T20:46:48Z",
+   "author": "test_workbench",
+   "test_id": "T11",
+   "result": "pass",
+   "env": "LOCAL",
+   "artifact": "test_emulator.py + test_workbench.py",
+   "note": "55/55 (40+15) toggle/split/aria/persistence, image+3D ON AIR, no AI text public; Pages browser harness NOT_RUN"
   }
- ]
+ ],
+ "display_rule": "Public pages show project objective image + 3D ON AIR screen only; no AI chatbox messages rendered."
 }
