@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Services — D3M13N CAPSULECRAFT · Erik Ivan Rivera</title>
+<meta name="description" content="Public display cards for D3M13N CAPSULECRAFT emulators and services by Erik Ivan Rivera. Backend circuit is a private repository: raw data requires Erik's read-only token, in-tab only.">
+<style>:root{color-scheme:dark;--bg:#05060f;--panel:rgba(10,14,34,.92);--ink:#e8ecff;--mut:#a9b4e6;--acc:#7dd7ff;--vio:#b388ff;--on:#5cff9d;--warn:#ffd166;--red:#ff4d6d;--line:#2a3566}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(1000px 500px at 50% -10%,#1b1040,var(--bg));color:var(--ink);font:16px/1.55 system-ui,Segoe UI,Roboto,sans-serif}
+a{color:var(--acc)}a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:#000;padding:8px;z-index:9}
+header{padding:12px 16px;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+h1{font-size:1.25rem;margin:0;letter-spacing:.04em}nav{display:flex;gap:14px;flex-wrap:wrap}nav a{text-decoration:none;font-weight:600}nav a[aria-current]{color:var(--on);text-decoration:underline}
+main{max-width:1180px;margin:0 auto;padding:20px 16px 40px}.lede{color:var(--mut);max-width:78ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;margin-top:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card h2{font-size:1.05rem;margin:0 0 6px;color:var(--vio)}.card p{margin:0 0 8px}
+small{color:var(--mut)}.tag{color:var(--warn);font-size:.85em;text-transform:uppercase;letter-spacing:.06em}
+.status{font-weight:700}.status.live{color:var(--on)}.status.unavail{color:var(--red)}.status.local{color:var(--warn)}
+.panel{background:var(--panel);border:1px solid var(--vio);border-radius:14px;padding:18px;margin-top:26px}
+.panel h2{margin-top:0;color:var(--vio)}
+label{display:block;margin:10px 0 4px;font-weight:600}
+input{font:inherit;color:var(--ink);background:#101736;border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:44px;width:min(480px,100%)}
+button{font:inherit;color:var(--ink);background:#101736;border:1px solid var(--line);border-radius:999px;padding:8px 16px;min-height:44px;cursor:pointer;margin:12px 8px 0 0}
+button:hover{border-color:var(--acc)}
+#backendModules{list-style:none;padding:0;margin:12px 0}#backendModules li{padding:6px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+footer{padding:14px 16px;color:var(--mut);border-top:1px solid var(--line);font-size:.9em}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(prefers-contrast:more){:root{--panel:#000;--mut:#dfe6ff;--line:#8fa2ff}}</style></head><body>
+<a class="skip" href="#main">Skip to services</a>
+<header><h1>D3M13N 𖤐 CAPSULECRAFT</h1><nav aria-label="Site"><a href="index.html">Portal Island</a><a href="gallery.html">Gallery</a><a href="blog.html">Blog</a><a href="services.html" aria-current="page">Services</a><a href="https://github.com/SUPRANODE00">GitHub</a><a href="https://cocalc.ai/projects">CoCalc</a></nav></header>
+<main id="main"><h2>Services — public display, private circuit</h2>
+<p class="lede">Every emulator and service below <b>projects into this public page</b> as a display card: name, description, and a real status probe where one exists. The empowering circuit behind them is a <b>private repository</b> (plus Erik's CoCalc account) — <b>raw data is not public and cannot be retrieved from this page</b>. Reading the backend requires Erik's fine-grained read-only token in the locked panel below. Status is honest: <b>LIVE</b> only when a probe answers, <b>UNAVAILABLE</b> when a gate is closed.</p>
+
+<div class="grid" id="cards">
+<article class="card"><span class="tag">Display · :8092</span><h2>Portal Island</h2><p>3D virtual window plane portal to a floating island; walk through, real presence bridge.</p><p class="status" data-probe="index.html">Status: checking…</p><p><a href="index.html">Open portal</a></p></article>
+<article class="card"><span class="tag">Display</span><h2>Gallery + Blog</h2><p>Artwork gallery and dated blog entries with navigation and descriptions.</p><p class="status" data-probe="gallery.html">Status: checking…</p><p><a href="gallery.html">Gallery</a> · <a href="blog.html">Blog</a></p></article>
+<article class="card"><span class="tag">Emulator · :8090</span><h2>Shared Accessibility Display</h2><p>ON AIR stage, bottom real-time message box, toggle/swap screens, mouse-touch pointer projection. Hybrid SSE + long-poll transport.</p><p class="status" data-probe="http://127.0.0.1:8090/health">Status: checking loopback…</p><small>Loopback service; LIVE only when Erik's display server answers.</small></article>
+<article class="card"><span class="tag">Emulator · :8080</span><h2>GlassMac Studio + CoCalc Continuity</h2><p>Liquid Glass emulation shell with tabs, Reader Mode, terminal; continuity checkup and ledger mirrored in CoCalc Rescue Mao.</p><p class="status" data-probe="http://127.0.0.1:8080/">Status: checking loopback…</p><small>Loopback / CoCalc account; raw ledger stays private.</small></article>
+<article class="card"><span class="tag">Console</span><h2>Temple Head</h2><p>Trade-Craft / Alife / State-Craft dual-state console, backbone circuitry, signal-format converter.</p><p class="status live">Status: REAL — public console</p><p><a href="https://supranode00.github.io/D3M13N-CAPSULECRAFT-TEMPLE-HEAD/">Open Temple Head</a></p></article>
+<article class="card"><span class="tag">Emulator</span><h2>Live Phone Emulator / AIRLINK</h2><p>Phone-call emulator v2.9.0: tele-registry, antenna and discovery models, daemon processes. Emulator surface only, no live carrier claim.</p><p class="status live">Status: REAL — health endpoint public</p><p><a href="https://airlink.houstonsataniccouncil.com/">airlink.houstonsataniccouncil.com</a></p></article>
+<article class="card"><span class="tag">Service</span><h2>RF External Discovery</h2><p>External RF source discovery addon for the rf-network: sources registry and discovery workflow.</p><p class="status unavail">Status: UNAVAILABLE — not deployed; runs only under Erik's auth</p></article>
+<article class="card"><span class="tag">Service</span><h2>GitHub Services Exhaustion</h2><p>Exhausted custom GitHub services across public repositories: services matrix plus resumable, add-only batch. Private repositories excluded by construction.</p><p class="status local">Status: REAL — Erik-run under his own GitHub auth</p><p><a href="https://github.com/SUPRANODE00">github.com/SUPRANODE00</a></p></article>
+<article class="card"><span class="tag">Registry · locked</span><h2>Magenta Pass</h2><p>Pass registry node. Name and status display only; pass values are private and never copied to a public surface.</p><p class="status unavail">Status: UNAVAILABLE — locked backend</p></article>
+<article class="card"><span class="tag">Reference</span><h2>Ripple Neuromed APIs</h2><p>Vendor API documentation reference for neurotechnology interfaces. No credentials, no device connection.</p><p class="status unavail">Status: UNAVAILABLE — reference only</p><p><a href="https://rippleneuromed.com/support/software-downloads-updates/apis/">Vendor API docs</a></p></article>
+<article class="card"><span class="tag">Artifact</span><h2>MIDI Instrument</h2><p>Instrument_2 MIDI artifact (format 1, 2 tracks) — musical node in the circuit.</p><p class="status unavail">Status: UNAVAILABLE — file held by Erik</p></article>
+<article class="card"><span class="tag">Circuit · account</span><h2>CoCalc Circuit</h2><p>Same private backend mirrored in Erik's CoCalc account (Rescue Mao): continuity ledger, GlassMac, shared display.</p><p class="status unavail">Status: UNAVAILABLE — CLI approval + 2FA gates pending Erik</p><p><a href="https://cocalc.ai/projects">cocalc.ai/projects</a></p></article>
+</div>
+
+<section class="panel" aria-labelledby="backendH">
+<h2 id="backendH">Backend circuit — private repository</h2>
+<p><b>Backend circuit: private repository — raw data requires Erik's token.</b> Without a token this panel is <b>LOCKED / UNAVAILABLE</b> and no backend data exists on this page. Erik pastes a fine-grained <b>read-only</b> GitHub token; it stays in this tab's memory only, is sent only to <code>api.github.com</code>, and is <b>cleared from the field after the read</b>. Only module names and status render — never raw values.</p>
+<label for="owner">GitHub owner</label>
+<input id="owner" value="SUPRANODE00" autocomplete="off">
+<label for="repo">Private motherboard repo</label>
+<input id="repo" value="D3M13N-OPERATOR-MOTHERBOARD" autocomplete="off">
+<label for="token">Fine-grained read-only token (memory only)</label>
+<input id="token" type="password" autocomplete="off" placeholder="Token required — locked without it">
+<div>
+<button id="readBtn" type="button">Read backend registry</button>
+<button id="clearBtn" type="button">Clear</button>
+</div>
+<p id="backendStatus" aria-live="polite">Backend: LOCKED / UNAVAILABLE. No token entered, no connection made.</p>
+<ul id="backendModules" aria-label="Backend modules (names and status only)"></ul>
+</section>
+</main>
+<footer>Erik Ivan Rivera, DBA D3M13N CAPSULECRAFT · public display surface · private motherboard circuit, raw data token-gated · CoCalc mirror in Erik's account · external_actions_enabled=false</footer>
+<script>
+"use strict";
+// Real status probes: LIVE only when the target answers.
+document.querySelectorAll("[data-probe]").forEach(function(el){
+  var url=el.getAttribute("data-probe");
+  var ctl=("AbortController" in window)?new AbortController():null;
+  var timer=ctl?setTimeout(function(){ctl.abort();},2500):null;
+  fetch(url,{method:"GET",cache:"no-store",mode:url.indexOf("127.0.0.1")>-1?"no-cors":"same-origin",signal:ctl?ctl.signal:undefined})
+    .then(function(res){
+      if(timer)clearTimeout(timer);
+      if(res.type==="opaque"||res.ok){el.textContent="Status: LIVE (probe answered)";el.className="status live";}
+      else{el.textContent="Status: UNAVAILABLE (HTTP "+res.status+")";el.className="status unavail";}
+    })
+    .catch(function(){
+      if(timer)clearTimeout(timer);
+      el.textContent="Status: UNAVAILABLE (probe did not answer)";el.className="status unavail";
+    });
+});
+// Private backend read. Token: memory only, cleared after read.
+var tokenEl=document.getElementById("token"),
+    statusEl=document.getElementById("backendStatus"),
+    listEl=document.getElementById("backendModules");
+function renderModules(modules){
+  listEl.textContent="";
+  (modules||[]).forEach(function(m){
+    if(!m||!m.name)return;
+    var li=document.createElement("li");
+    var name=document.createElement("span");name.textContent=String(m.name);
+    var st=document.createElement("span");st.className="status";
+    st.textContent=String(m.status||m.state||"READ");
+    li.appendChild(name);li.appendChild(st);listEl.appendChild(li);
+  });
+}
+document.getElementById("clearBtn").addEventListener("click",function(){
+  tokenEl.value="";renderModules([]);
+  statusEl.textContent="Backend: LOCKED / UNAVAILABLE. Token cleared.";
+});
+document.getElementById("readBtn").addEventListener("click",function(){
+  var owner=document.getElementById("owner").value.trim(),
+      repo=document.getElementById("repo").value.trim(),
+      token=tokenEl.value.trim();
+  tokenEl.value=""; // cleared after read begins; held only in this closure
+  if(!owner||!repo||!token){
+    renderModules([]);
+    statusEl.textContent="Backend: LOCKED / UNAVAILABLE — owner, private repo and Erik's read-only token are required.";
+    return;
+  }
+  statusEl.textContent="Reading private services registry via api.github.com …";
+  var path="backend/circuit-board/services-registry.json";
+  fetch("https://api.github.com/repos/"+encodeURIComponent(owner)+"/"+encodeURIComponent(repo)+"/contents/"+path,
+    {headers:{Authorization:"Bearer "+token,Accept:"application/vnd.github+json"},cache:"no-store"})
+    .then(function(res){if(!res.ok)throw new Error("HTTP "+res.status);return res.json();})
+    .then(function(data){
+      var json=JSON.parse(decodeURIComponent(escape(atob(String(data.content||"").replace(/\n/g,"")))));
+      renderModules(Array.isArray(json.modules)?json.modules:[]);
+      statusEl.textContent="Backend: LIVE read OK ("+owner+"/"+repo+"). Module names/status only; token cleared from field, memory only.";
+    })
+    .catch(function(err){
+      renderModules([]);
+      statusEl.textContent="Backend: UNAVAILABLE — GitHub API read failed ("+err.message+"). Check repo, network, read-only token scope.";
+    });
+});
+</script>
+</body></html>
