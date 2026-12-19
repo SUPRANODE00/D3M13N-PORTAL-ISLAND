@@ -1,0 +1,63 @@
+{
+ "schema": "d3m13n.status-manifest/v1",
+ "schemaVersion": 1,
+ "seq": 26,
+ "generated_at": "2026-12-19T20:54:31Z",
+ "status": "DELAYED",
+ "display_rule": "Public pages show project objective image + 3D ON AIR screen only; no AI chatbox messages rendered.",
+ "external_actions_enabled": false,
+ "free_pathway_only": true,
+ "offer": {
+  "price": {
+   "status": "UNAVAILABLE",
+   "value": null,
+   "display": "UNAVAILABLE"
+  },
+  "payment": {
+   "status": "UNAVAILABLE",
+   "value": null,
+   "display": "UNAVAILABLE"
+  },
+  "licence": {
+   "status": "UNAVAILABLE",
+   "value": null,
+   "display": "UNAVAILABLE"
+  }
+ },
+ "surfaces": {
+  "emulator": {
+   "page": "emulator.html",
+   "seq": 26,
+   "status": "DELAYED"
+  },
+  "workbench": {
+   "page": "workbench-ledger.html",
+   "seq": 26,
+   "status": "DELAYED"
+  },
+  "objectives": {
+   "page": "objectives.json",
+   "seq": 26,
+   "status": "DELAYED"
+  },
+  "public_ledger": {
+   "page": "public-ledger.json",
+   "seq": 26,
+   "status": "DELAYED"
+  },
+  "private_circuit": {
+   "page": "circuit/command-bus-spec.json",
+   "seq": 26,
+   "status": "UNAVAILABLE",
+   "label": "PRIVATE NOT PUBLIC NOT SYNCED"
+  },
+  "proposition": {
+   "page": "proposition.html",
+   "seq": 53,
+   "status": "DELAYED",
+   "own_seq": true
+  }
+ },
+ "owner": "Erik Ivan Rivera, DBA D3M13N CAPSULECRAFT",
+ "manifest_sha256": "816e5479e57c6560018bb8a8b20044ac808fb37651ff544bfe75483f2c87d32b"
+}

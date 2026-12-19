@@ -107,11 +107,23 @@
    "at": "2026-12-19T20:46:48Z",
    "kind": "test_result",
    "status": "pass"
+  },
+  {
+   "seq": 25,
+   "at": "2026-12-19T20:54:22Z",
+   "kind": "status_manifest",
+   "status": "recorded"
+  },
+  {
+   "seq": 26,
+   "at": "2026-12-19T20:54:31Z",
+   "kind": "test_result",
+   "status": "pass"
   }
  ],
  "external_actions_enabled": false,
  "free_pathway_only": true,
- "generated_at": "2026-12-19T20:46:48Z",
+ "generated_at": "2026-12-19T20:54:31Z",
  "honest_label": "Original emulation shell and objective display. NOT Apple, macOS, iOS, or Safari. No Apple logo, assets, fonts, or code. Predictions are labelled PROJECTION with basis and confidence; they are not facts or live data. Live status is shown only when a real server answers; otherwise UNAVAILABLE or LAST SEEN.",
  "objectives": [
   {
@@ -285,14 +297,44 @@
    "env": "LOCAL",
    "artifact": "test_emulator.py + test_workbench.py",
    "note": "55/55 (40+15) toggle/split/aria/persistence, image+3D ON AIR, no AI text public; Pages browser harness NOT_RUN"
+  },
+  {
+   "seq": 26,
+   "at": "2026-12-19T20:54:31Z",
+   "test_id": "T12",
+   "result": "pass",
+   "env": "LOCAL",
+   "artifact": "test_status_manifest.py + parity_check.py",
+   "note": "66/66 manifest gate + parity"
   }
  ],
  "display_rule": "Public pages show project objective image + 3D ON AIR screen only; no AI chatbox messages rendered.",
  "ledger_kind": "delayed public ledger (polling is not live)",
- "last_synced": "2026-12-19T20:46:48Z",
+ "last_synced": "2026-12-19T20:54:31Z",
  "sync": {
   "automated_external_writes": false,
   "state": "queued/disabled pending Erik explicit approval",
   "route": "approved GitHub snapshot pushes"
+ },
+ "offer": {
+  "price": {
+   "status": "UNAVAILABLE",
+   "value": null,
+   "display": "UNAVAILABLE"
+  },
+  "payment": {
+   "status": "UNAVAILABLE",
+   "value": null,
+   "display": "UNAVAILABLE"
+  },
+  "licence": {
+   "status": "UNAVAILABLE",
+   "value": null,
+   "display": "UNAVAILABLE"
+  }
+ },
+ "status_manifest": {
+  "schema": "d3m13n.status-manifest/v1",
+  "page": "status-manifest.json"
  }
 }

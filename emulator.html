@@ -37,6 +37,7 @@ body[data-split="on"] #stage figure{flex:1 1 320px}body[data-split="on"] img{max
 <span class="chip warn" id="statuschip" role="status" aria-live="polite">DELAYED — checking…</span>
 <span class="chip" id="displaychip">Display A · single · desktop</span>
 <span class="chip">Original · NOT Apple</span>
+<span class="chip" id="offerchip">Price UNAVAILABLE · Payment UNAVAILABLE · Licence UNAVAILABLE</span>
 <span class="chip" id="privatechip">Private: UNAVAILABLE (no token in tab)</span></header>
 <main>
 <div id="stage">
@@ -91,13 +92,13 @@ document.querySelectorAll("[data-layerbtn]").forEach(function(b){
  b.addEventListener("click",function(){state.layer=b.dataset.layerbtn;apply();$("msg").focus();});});
 function setStatus(cls,text){var c=$("statuschip");c.className="chip "+cls;c.textContent=text;}
 function poll(){
- fetch("public-ledger.json",{cache:"no-store"}).then(function(r){
-  if(!r.ok)throw new Error(r.status);return r.json();}).then(function(o){
+ fetch("status-manifest.json",{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json();}).catch(function(){return fetch("public-ledger.json",{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();});}).then(function(o){
   var t=Date.parse(o.last_synced||o.generated_at||"");
   var mins=isNaN(t)?null:Math.max(0,Math.round((Date.now()-t)/60000));
-  var seq=(o.advancement_log&&o.advancement_log.length)?
-    o.advancement_log[o.advancement_log.length-1].seq:"—";
+  var seq=(o.seq!==undefined)?o.seq:((o.advancement_log&&o.advancement_log.length)?
+    o.advancement_log[o.advancement_log.length-1].seq:"—");
   window.__seq=seq;var sc=$("seqchip");if(sc)sc.textContent=seq;
+  var oc=$("offerchip");if(oc){var of=o.offer||{};function gv(v){if(!v||typeof v!=="object"||v.status==="UNAVAILABLE"||v.value==null)return "UNAVAILABLE";return String(v.display||v.value);}oc.textContent="Price "+gv(of.price)+" · Payment "+gv(of.payment)+" · Licence "+gv(of.licence);}
   if(mins===null)setStatus("warn","DELAYED · seq "+seq);
   else if(mins>15)setStatus("bad","STALE · seq "+seq+" · "+mins+" min ago");
   else setStatus("warn","DELAYED · seq "+seq+" · "+mins+" min ago");
