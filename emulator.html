@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>D3M13N 𖤐 CAPSULECRAFT — Message-Box Emulator</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="accessibility.css">
+<meta name="theme-color" content="#150a33">
 <meta name="description" content="Original layered emulation shell by Erik Ivan Rivera, DBA D3M13N CAPSULECRAFT. Message box as OS command layer; live objective and projective prediction display. Not Apple, macOS, iOS, or Safari.">
 <style>
 :root{--glass:rgba(18,16,32,.55);--glass2:rgba(255,255,255,.10);--line:rgba(255,255,255,.22);--text:#f4f1ff;--muted:#c9c2e8;--accent:#ff2e63;--accent2:#08d9d6;--ok:#2ee66b;--warn:#ffb020;--bad:#ff5c5c}
@@ -63,7 +67,7 @@ body[data-layer="home"] #homegrid{display:grid}
   <span class="brand">𖤐 D3M13N CAPSULECRAFT</span>
   <span id="activeapp">Message-Box Emulator</span>
   <span class="spacer"></span>
-  <span id="presence" title="Presence only from real SSE events">presence: UNAVAILABLE</span>
+  <span id="presence" class="chip unavail" title="Presence only from real SSE events; identity self-asserted, loopback only">PRESENCE UNAVAILABLE</span><span id="syncgate" class="chip lastseen" title="Sanitized public-ledger sync gate">PUBLIC_SYNC_GATE QUEUED</span>
   <span id="connchip" class="chip lastseen">UNPROBED</span>
   <span id="clock">--:--</span>
 </nav>
@@ -110,6 +114,8 @@ body[data-layer="home"] #homegrid{display:grid}
   <div id="privatebox">
     <input id="token" type="password" aria-label="Fine-grained read-only GitHub token, memory only" placeholder="Optional: fine-grained READ-ONLY token for private D3M13N-OPERATOR-MOTHERBOARD emulator/objectives.json (memory only, cleared after read)">
     <button type="button" id="readprivate" style="background:var(--accent2);color:#04202a">Read private</button>
+    <button type="button" id="clearprivate" style="background:#333;color:#fff">Clear</button>
+    <label style="font-size:11px;color:var(--muted)"><input type="checkbox" id="sharepresence"> Share presence (typing/pointer, default OFF)</label>
   </div>
 </form>
 
@@ -118,9 +124,26 @@ body[data-layer="home"] #homegrid{display:grid}
 const $=id=>document.getElementById(id);
 const LAYERS=["lock","home","desktop","stage","advisor"];
 const APPS=[["Portal Island","https://supranode00.github.io/D3M13N-PORTAL-ISLAND/"],["Advisor","https://supranode00.github.io/D3M13N-PORTAL-ISLAND/advisor.html"],["Emulator","emulator.html"],["Objectives","objectives.json"]];
-let lastSeen=null, serverBase=null, seenAuthors=new Set(), zTop=30, lastSeq=0;
+let lastSeen=null, serverBase=null, seenAuthors=new Set(), zTop=30, lastSeq=0, lastBeat=0;
+setInterval(()=>{const pill=$("presence");if(!lastBeat){pill.textContent="PRESENCE UNAVAILABLE";pill.className="chip unavail";return;}
+  const age=(Date.now()-lastBeat)/1000;
+  if(age<=15){pill.textContent="PRESENCE LIVE"+(seenAuthors.size?" · "+[...seenAuthors].join(", "):"");pill.className="chip live";}
+  else if(age<=45){pill.textContent="PRESENCE STALE";pill.className="chip lastseen";}
+  else{pill.textContent="PRESENCE UNAVAILABLE";pill.className="chip unavail";}},5000);
+function renderCursor(e){if(e.payload.kind!=="pointer"||e.payload.x==null)return;
+  let c=document.querySelector('[data-cursor="'+CSS.escape(e.author)+'"]');
+  if(!c){c=document.createElement("div");c.dataset.cursor=e.author;c.textContent="➤ "+e.author;
+    c.style.cssText="position:fixed;z-index:80;pointer-events:none;font-size:11px;color:var(--accent2);transition:transform .15s";document.body.appendChild(c);}
+  c.style.transform="translate("+(e.payload.x*innerWidth)+"px,"+(e.payload.y*innerHeight)+"px)";
+  clearTimeout(c._t);c._t=setTimeout(()=>c.remove(),5000);}
+async function sendPresence(kind,x,y){if(!$("sharepresence").checked||!serverBase)return;
+  try{await fetch(serverBase+"/presence",{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({author:$("author").value.trim()||"anonymous",kind,x,y,consent:true})});}catch(_){}}
+let lastPointer=0;
+addEventListener("pointermove",e=>{const now=Date.now();if(now-lastPointer<200)return;lastPointer=now;
+  sendPresence("pointer",e.clientX/innerWidth,e.clientY/innerHeight);});
 function fallbackId(){return (crypto.randomUUID?crypto.randomUUID():"id-"+Date.now()+"-"+Math.random().toString(16).slice(2));}
-const COMMAND_BUS=/^\/(objective|predict|predict_resolve|layer|status)\b/i;
+const COMMAND_BUS=/^\/(objective|predict|predict_resolve|resolve|layer|status|a11y|approve-sync)\b/i;
 function dispatch(text){const m=text.match(COMMAND_BUS);return{id:fallbackId(),ts:new Date().toISOString(),type:m?m[1].toLowerCase():"chat",raw:text};}
 
 /* clock: real time, America/Chicago */
@@ -167,20 +190,24 @@ function setChip(state,label){const c=$("connchip");c.className="chip "+state;c.
 
 /* data: poll objectives.json (Pages) + SSE when a real server answers */
 async function poll(){
-  try{const r=await fetch("objectives.json",{cache:"no-store"});if(!r.ok)throw new Error(r.status);render(await r.json());lastSeen=new Date();
+  try{const r=await fetch("objectives.json",{cache:"no-store"});if(!r.ok)throw new Error(r.status);
+    const src=r.headers.get("X-Ledger-Source");render(await r.json());
+    if(src==="cache"){setChip("lastseen","OFFLINE — LAST SEEN "+(lastSeen?lastSeen.toLocaleTimeString():"unknown"));return;}
+    lastSeen=new Date();
     if(!serverBase)setChip("lastseen","LAST SEEN "+lastSeen.toLocaleTimeString());
   }catch(e){const age=lastSeen?(Date.now()-lastSeen.getTime())/1000:Infinity;
     if(age<=90)setChip("lastseen","LAST SEEN "+lastSeen.toLocaleTimeString());
     else if(age<=300)setChip("lastseen","STALE — last seen "+lastSeen.toLocaleTimeString());
     else setChip("unavail","UNAVAILABLE");}
 }
-poll();setInterval(poll,30000);
+poll();setInterval(poll,20000);
 
 function connectSSE(base){
   try{
     const es=new EventSource(base+"/events?since="+lastSeq);
-    es.onopen=()=>{serverBase=base;setChip("live","LIVE "+base);};
+    es.onopen=()=>{serverBase=base;setChip("live","LIVE "+base);lastBeat=Date.now();};
     es.onmessage=ev=>{try{const e=JSON.parse(ev.data);if(e.seq)lastSeq=Math.max(lastSeq,e.seq);seenAuthors.add(e.author);
+      if(e.type==="presence"){renderCursor(e);return;}
       if(e.type==="sync_ack"||e.kind==="sync_ack"){prependLog(e.seq,e.at,e.author,"sync_ack","Delayed public ledger queued; last synced "+(e.payload.last_synced||e.at));return;}
       $("presence").textContent="presence: "+[...seenAuthors].join(", ");
       prependLog(e.seq,e.at,e.author,e.kind,e.raw);
@@ -195,7 +222,7 @@ connectSSE(location.origin.startsWith("http")?location.origin:"http://127.0.0.1:
 if(!location.hostname.includes("127.0.0.1")&&location.hostname!=="localhost")connectSSE("http://127.0.0.1:8095");
 
 /* message box: locked-in command layer */
-$("msg").addEventListener("input",()=>{$("typing").textContent=$("msg").value?$("author").value+" is typing… (local indicator)":"";});
+$("msg").addEventListener("input",()=>{$("typing").textContent=$("msg").value?$("author").value+" is typing…":"";if($("msg").value)sendPresence("typing");});
 document.addEventListener("click",e=>{if(!e.target.closest("input,button,a"))$("msg").focus();});
 $("messagebox").addEventListener("submit",async e=>{
   e.preventDefault();
@@ -204,6 +231,7 @@ $("messagebox").addEventListener("submit",async e=>{
   if(!text)return;
   $("typing").textContent="";
   if(text.toLowerCase().startsWith("/layer ")){setLayer(text.slice(7).trim().toLowerCase());}
+  if(text.toLowerCase().startsWith("/a11y ")){applyA11y(text.slice(6).trim().toLowerCase());}
   const bases=[serverBase,location.origin,"http://127.0.0.1:8095"].filter(Boolean);
   for(const base of [...new Set(bases)]){
     try{const r=await fetch(base+"/message",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({author,text,client_id:typed.id,client_type:typed.type})});
@@ -217,8 +245,11 @@ $("messagebox").addEventListener("submit",async e=>{
 });
 
 /* private repo: in-tab memory-only read-only token, cleared after read */
+let privateToken=""; /* memory variable only; never sessionStorage/localStorage */
+$("clearprivate").addEventListener("click",()=>{privateToken="";$("token").value="";
+  $("privatestatus").textContent="Private repo data: UNAVAILABLE (token cleared)";});
 $("readprivate").addEventListener("click",async()=>{
-  const token=$("token").value.trim();$("token").value="";
+  privateToken=$("token").value.trim();const token=privateToken;$("token").value="";privateToken="";
   if(!token){$("privatestatus").textContent="Private repo data: UNAVAILABLE (no token in tab)";return;}
   try{
     const r=await fetch("https://api.github.com/repos/SUPRANODE00/D3M13N-OPERATOR-MOTHERBOARD/contents/emulator/objectives.json",{headers:{Authorization:"Bearer "+token,Accept:"application/vnd.github+json"}});
@@ -229,6 +260,26 @@ $("readprivate").addEventListener("click",async()=>{
     $("privatestatus").textContent="Private repo data: LIVE read at "+new Date().toLocaleTimeString()+" (token cleared from tab)";
   }catch(err){$("privatestatus").textContent="Private repo data: UNAVAILABLE ("+err.message+")";}
 });
+/* /a11y large|contrast|motion toggles root data-a11y-* (inherited by all layers) */
+function applyA11y(name){const root=document.documentElement;
+  if(name==="large")root.dataset.a11yLarge=root.dataset.a11yLarge==="on"?"off":"on";
+  if(name==="contrast")root.dataset.a11yContrast=root.dataset.a11yContrast==="on"?"off":"on";
+  if(name==="motion")root.dataset.a11yMotion=root.dataset.a11yMotion==="off"?"on":"off";}
+/* visualViewport: pin ON AIR message box above the phone keyboard */
+if(window.visualViewport){const vv=visualViewport;
+  const pin=()=>{const kb=Math.max(0,innerHeight-vv.height-vv.offsetTop);
+    $("messagebox").style.transform="translateX(-50%) translateY(-"+kb+"px)";
+    $("dock").style.display=kb>120?"none":"flex";};
+  vv.addEventListener("resize",pin);vv.addEventListener("scroll",pin);}
+/* service worker: relative scope (Pages subpath safe), honest update prompt */
+if("serviceWorker" in navigator){
+  navigator.serviceWorker.register("sw.js").then(reg=>{
+    reg.addEventListener("updatefound",()=>{const sw=reg.installing;if(!sw)return;
+      sw.addEventListener("statechange",()=>{if(sw.state==="installed"&&navigator.serviceWorker.controller){
+        prependLog("—",new Date().toISOString(),"shell","update","Update available — reload to use the new shell.");
+        if(confirm("Message-Box Emulator update available. Reload now?"))location.reload();}});});
+  }).catch(()=>{/* SW unavailable: page still works, chip stays honest */});
+}
 $("msg").focus();
 </script>
 </body>

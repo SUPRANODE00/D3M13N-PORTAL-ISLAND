@@ -1,0 +1,16 @@
+/* Accessibility layer: inherited by lock/home/desktop/stage/advisor via
+   root data-a11y-* attributes; /a11y large|contrast|motion toggles them. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+@media (prefers-contrast: more) {
+  :root { --glass: rgba(0,0,0,.88); --line: rgba(255,255,255,.75); --muted: #ffffff; }
+}
+html[data-a11y-large="on"] { font-size: 19px; }
+html[data-a11y-contrast="on"] { --glass: rgba(0,0,0,.92); --line: rgba(255,255,255,.85); --muted: #ffffff; }
+html[data-a11y-motion="off"] *, html[data-a11y-motion="off"] *::before,
+html[data-a11y-motion="off"] *::after { transition: none !important; animation: none !important; }
+body { height: 100dvh; }
+#messagebox { bottom: calc(12px + env(safe-area-inset-bottom)); }
+#menubar { padding-top: env(safe-area-inset-top); }
+@media (max-width: 700px) { #dock { bottom: calc(150px + env(safe-area-inset-bottom)); } }

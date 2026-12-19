@@ -34,11 +34,46 @@
    "author": "Google AI Mode via Erik",
    "kind": "improvisation",
    "text": "Google Exchange 3: unified event schema in Python stdlib — seq/id/ts/type/payload schema, predict_resolve hit/miss/unresolved without rewriting history, sanitized public-ledger.json, sync queued/disabled under external_actions_enabled=false Next: Push advanced objectives to Portal Island + private motherboard; verify Pages; CoCalc zip upload by Erik"
+  },
+  {
+   "seq": 6,
+   "at": "2026-12-19T20:35:37Z",
+   "author": "Google AI Mode via Erik",
+   "kind": "improvisation",
+   "text": "Google Exchange 4: three surfaces, ingest, sync gate — Public delayed ledger poll 20s, private reader token memory-only + Clear, /ingest + /resolve + /approve-sync QUEUED with PUBLIC_SYNC_GATE pill, outbound_net UNAVAILABLE, CoCalc proxy not claimed Next: Exchange 5 ephemeral presence; ship active pages"
+  },
+  {
+   "seq": 7,
+   "at": "2026-12-19T20:35:37Z",
+   "author": "Google AI Mode via Erik",
+   "kind": "improvisation",
+   "text": "Google Exchange 5: ephemeral consent-gated presence — Presence/typing/pointer TTL 15/3/5s excluded from ledger, server-side consent drop, 5Hz throttle, PRESENCE pill, share toggle default OFF, remote cursors transform-only Next: Push seq6-7 to GitHub surfaces, verify Pages, zip for CoCalc Rescue Mao"
+  },
+  {
+   "seq": 8,
+   "at": "2026-12-19T20:35:37Z",
+   "author": "Erik Ivan Rivera",
+   "kind": "improvisation",
+   "text": "Erik scoped consent: allow and accomplish — Consent recorded scoped to this build incl. sanitized public-ledger sync exception; no paid plans, deletions, credentials, third-party sends, or approval-card bypass Next: Accomplish GitHub + CoCalc active pages as far as real routes allow; queue approval taps"
+  },
+  {
+   "seq": 9,
+   "at": "2026-12-19T20:36:06Z",
+   "author": "Google AI Mode via Erik",
+   "kind": "improvisation",
+   "text": "Google Exchange 6: PWA install + accessibility — Manifest, versioned SW with X-Ledger-Source offline chip, accessibility.css + /a11y commands, 100dvh/safe-area/visualViewport keyboard pin, subpath-safe SW scope Next: Ship active pages; verify Pages installability on Erik phone"
+  },
+  {
+   "seq": 10,
+   "at": "2026-12-19T20:36:06Z",
+   "author": "Google AI Mode via Erik",
+   "kind": "improvisation",
+   "text": "Google Exchange 7 failed: template packaging from own spec — TEMPLATE.md + SAMPLE seed + placeholders; no licence/price/payment invented Next: Erik chooses licence/price/payment when ready; parent re-asks Google shorter"
   }
  ],
  "external_actions_enabled": false,
  "free_pathway_only": true,
- "generated_at": "2026-12-19T20:34:16Z",
+ "generated_at": "2026-12-19T20:36:06Z",
  "honest_label": "Original emulation shell and objective display. NOT Apple, macOS, iOS, or Safari. No Apple logo, assets, fonts, or code. Predictions are labelled PROJECTION with basis and confidence; they are not facts or live data. Live status is shown only when a real server answers; otherwise UNAVAILABLE or LAST SEEN.",
  "objectives": [
   {
@@ -137,7 +172,7 @@
  ],
  "schema": "d3m13n.message-box-emulator.objectives/v1",
  "ledger_kind": "delayed public ledger (polling is not live)",
- "last_synced": "2026-12-19T20:34:16Z",
+ "last_synced": "2026-12-19T20:36:06Z",
  "sync": {
   "automated_external_writes": false,
   "state": "queued/disabled pending Erik explicit approval",
