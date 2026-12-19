@@ -83,11 +83,25 @@
    "author": "Google AI Mode via Erik",
    "kind": "improvisation",
    "text": "Google Exchange 9: schema v2 test_result evidence — objective_update + test_result schemaVersion 2, /test command, verify_circuit.py T02/T04/T05/T09 pass LOCAL seq11-14, T01/T03/T06/T07/T08 NOT_RUN honest Next: Browser/phone/Pages harness for remaining T-items; CoCalc loopback env run"
+  },
+  {
+   "seq": 17,
+   "at": "2026-12-19T20:38:18Z",
+   "author": "Google AI Mode via Erik",
+   "kind": "improvisation",
+   "text": "Google Exchange 10: licence options unchosen — LICENCE-OPTIONS.md informational comparison, brand/artwork reserved, placeholders kept Next: Erik chooses licence when ready; no licence invented"
+  },
+  {
+   "seq": 18,
+   "at": "2026-12-19T20:38:18Z",
+   "author": "Google AI Mode via Erik",
+   "kind": "improvisation",
+   "text": "Google Exchange 11: 3-minute demo script — DEMO-SCRIPT.md with accurate NOT YET SHIPPED labels; Google loop paused to ship/verify Next: Final pushes + live verification + report; resume exchanges after report"
   }
  ],
  "external_actions_enabled": false,
  "free_pathway_only": true,
- "generated_at": "2026-12-19T20:37:11Z",
+ "generated_at": "2026-12-19T20:38:18Z",
  "honest_label": "Original emulation shell and objective display. NOT Apple, macOS, iOS, or Safari. No Apple logo, assets, fonts, or code. Predictions are labelled PROJECTION with basis and confidence; they are not facts or live data. Live status is shown only when a real server answers; otherwise UNAVAILABLE or LAST SEEN.",
  "objectives": [
   {
@@ -237,7 +251,7 @@
   }
  ],
  "ledger_kind": "delayed public ledger (polling is not live)",
- "last_synced": "2026-12-19T20:37:11Z",
+ "last_synced": "2026-12-19T20:38:18Z",
  "sync": {
   "automated_external_writes": false,
   "state": "queued/disabled pending Erik explicit approval",
