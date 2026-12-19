@@ -1,0 +1,33 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>D3M13N Telemetry Bot — Intelligence Internet Module Builder</title>
+<style>body{background:#030208;color:#e8e6ff;font-family:system-ui;margin:0;padding:20px}h1{color:#c9a227}.card{background:#120a24;border:1px solid #6d28d9;border-radius:14px;padding:16px;margin:14px 0}label{display:block;margin:10px 0}input,select,textarea{width:100%;padding:10px;background:#0a0618;color:#fff;border:1px solid #444;border-radius:8px}button{background:#6d28d9;color:#fff;border:0;padding:12px 18px;border-radius:10px;margin:6px;cursor:pointer}.badge{color:#fbbf24;font-weight:700}pre{white-space:pre-wrap;background:#000;padding:12px;border-radius:10px}</style></head>
+<body><h1>𖤐 Telemetry Bot Module Builder</h1>
+<p>Erik Ivan Rivera DBA D3M13N 𖤐 CAPSULECRAFT — build your own intelligence internet + physical telemetry as one module.</p>
+<p class="badge">Ports: UNAVAILABLE unless you enter your own endpoint · Consent-gated · external_actions_enabled=false · No fake live</p>
+<div class="card"><h2>1. Module</h2>
+<label>Bot name <input id="name" value="Telemetry Bot"></label>
+<label>Node ID <input id="node" placeholder="SELF-4179"></label>
+<label>Role <select id="role"><option>intelligence internet node + physical telemetry</option><option>telemetry only</option><option>intelligence relay only</option></select></label></div>
+<div class="card"><h2>2. Intelligence Internet</h2>
+<label>Your endpoint (blank = UNAVAILABLE) <input id="net" placeholder="https://your-own-host.example/telemetry"></label>
+<label>Peer nodes (one per line, labels only) <textarea id="peers" rows="3"></textarea></label></div>
+<div class="card"><h2>3. Physical Telemetry</h2>
+<label><input type="checkbox" id="consent" style="width:auto"> I consent to my own physical telemetry</label>
+<label>Sensors (comma list) <input id="sensors" placeholder="heart_rate, temperature, battery"></label>
+<label>Your telemetry endpoint (blank = UNAVAILABLE) <input id="tel" placeholder="ws://127.0.0.1:4179 or your own"></label>
+<label>Ports you own (blank = UNAVAILABLE) <input id="ports" placeholder="http:8080, ws:4179"></label></div>
+<button onclick="build()">Build config</button><button onclick="download()">Export JSON</button><button onclick="copy()">Copy JSON</button>
+<pre id="out">Not built yet. State: UNAVAILABLE</pre>
+<script>
+let cfg=null;
+function build(){const net=document.getElementById('net').value.trim(),tel=document.getElementById('tel').value.trim(),consent=document.getElementById('consent').checked;
+if(tel&&!consent){alert('Consent required for physical telemetry');return}
+cfg={schema:'d3m13n.intelligence-internet.telemetry-bot/1.0',owner:'Erik Ivan Rivera',dba:'D3M13N 𖤐 CAPSULECRAFT',
+module:{name:document.getElementById('name').value,node_id:document.getElementById('node').value||null,role:document.getElementById('role').value,consent_required:true,external_actions_enabled:false},
+intelligence_internet:{endpoint:net||null,state:net?'CONFIGURED_NOT_VERIFIED':'UNAVAILABLE',peers:document.getElementById('peers').value.split('\n').filter(Boolean)},
+physical_telemetry:{endpoint:tel||null,state:tel?'CONFIGURED_NOT_VERIFIED':'UNAVAILABLE',consent,sensors:document.getElementById('sensors').value.split(',').map(s=>s.trim()).filter(Boolean)},
+ports:{declared:document.getElementById('ports').value||null,state:document.getElementById('ports').value?'CONFIGURED_NOT_VERIFIED':'UNAVAILABLE'}};
+document.getElementById('out').textContent=JSON.stringify(cfg,null,2)}
+function download(){if(!cfg)build();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(cfg,null,2)],{type:'application/json'}));a.download='telemetry-bot-module.json';a.click()}
+function copy(){if(!cfg)build();navigator.clipboard.writeText(JSON.stringify(cfg,null,2))}
+</script></body></html>
