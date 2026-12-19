@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>D3M13N 𖤐 CAPSULECRAFT — Message-Box Emulator</title>
+<meta name="description" content="Original layered emulation shell by Erik Ivan Rivera, DBA D3M13N CAPSULECRAFT. Message box as OS command layer; live objective and projective prediction display. Not Apple, macOS, iOS, or Safari.">
+<style>
+:root{--glass:rgba(18,16,32,.55);--glass2:rgba(255,255,255,.10);--line:rgba(255,255,255,.22);--text:#f4f1ff;--muted:#c9c2e8;--accent:#ff2e63;--accent2:#08d9d6;--ok:#2ee66b;--warn:#ffb020;--bad:#ff5c5c}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--text);overflow:hidden;background:#070512}
+#wallpaper{position:fixed;inset:0;z-index:0;background:radial-gradient(60% 50% at 20% 15%,rgba(255,46,99,.45),transparent 60%),radial-gradient(55% 45% at 85% 20%,rgba(8,217,214,.35),transparent 60%),radial-gradient(70% 60% at 50% 95%,rgba(88,28,135,.65),transparent 65%),linear-gradient(160deg,#0b0620,#150a33 55%,#05030f)}
+.glass{background:var(--glass);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.45)}
+#menubar{position:fixed;top:0;left:0;right:0;height:38px;z-index:50;display:flex;align-items:center;gap:14px;padding:0 14px;border-radius:0;border-left:0;border-right:0;border-top:0;font-size:13px}
+#menubar .brand{font-weight:700;letter-spacing:.04em}
+#menubar .spacer{flex:1}
+.chip{padding:2px 9px;border-radius:999px;border:1px solid var(--line);font-size:11px;font-weight:700;letter-spacing:.05em}
+.chip.live{color:var(--ok)}.chip.unavail{color:var(--bad)}.chip.lastseen{color:var(--warn)}
+#widgets{position:fixed;z-index:10;top:52px;left:14px;display:flex;flex-direction:column;gap:10px;max-width:270px}
+.widget{padding:12px 14px}.widget h3{margin:0 0 6px;font-size:12px;letter-spacing:.12em;color:var(--muted)}
+.widget .big{font-size:26px;font-weight:700}.widget p{margin:4px 0;font-size:12px;color:var(--muted)}
+.window{position:fixed;z-index:20;width:min(520px,92vw);max-height:calc(100vh - 190px);display:flex;flex-direction:column;overflow:hidden}
+.window header{display:flex;align-items:center;gap:8px;padding:9px 12px;cursor:move;background:var(--glass2);user-select:none;touch-action:none}
+.dot{width:12px;height:12px;border-radius:50%;border:0;cursor:pointer}
+.dot.r{background:#ff5f57}.dot.y{background:#febc2e}.dot.g{background:#28c840}
+.window header b{font-size:13px}
+.window .body{padding:12px 14px;overflow:auto;font-size:13px;line-height:1.45}
+#win-objectives{top:52px;right:14px}
+#win-predictions{top:52px;left:300px;width:min(460px,92vw)}
+#win-log{bottom:118px;right:14px;width:min(520px,92vw)}
+.card{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 10px;background:rgba(0,0,0,.25)}
+.card h4{margin:0 0 4px;font-size:13px}.card p{margin:3px 0;color:var(--muted)}
+.tag{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.1em;padding:2px 7px;border-radius:999px;background:var(--accent);color:#fff;margin-right:6px}
+.tag.obj{background:var(--accent2);color:#04202a}
+#log{list-style:none;margin:0;padding:0}#log li{padding:6px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+#log .meta{color:var(--muted);font-size:11px}
+#dock{position:fixed;z-index:40;left:50%;transform:translateX(-50%);bottom:86px;display:flex;gap:8px;padding:8px 12px;align-items:flex-end}
+#dock button{background:var(--glass2);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:8px 10px;font-size:11px;cursor:pointer;transform-origin:bottom center;transition:transform .12s}
+#dock button:focus-visible,#messagebox button:focus-visible,input:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+#locklayer{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;flex-direction:column;gap:8px;background:rgba(5,3,15,.55);backdrop-filter:blur(14px);text-align:center;padding:20px}
+body[data-layer="lock"] #locklayer{display:flex}
+#locklayer .time{font-size:64px;font-weight:800}
+body[data-layer="home"] .window,body[data-layer="stage"] #win-predictions,body[data-layer="advisor"] #win-log{display:none}
+#homegrid{position:fixed;z-index:15;inset:70px 20px 170px;display:none;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:14px;align-content:start}
+body[data-layer="home"] #homegrid{display:grid}
+#homegrid a{color:var(--text);text-decoration:none;padding:18px 10px;text-align:center;font-size:12px}
+#messagebox{position:fixed;z-index:70;left:50%;transform:translateX(-50%);bottom:12px;width:min(860px,96vw);padding:10px 12px}
+#messagebox .row{display:flex;gap:8px}
+#author{width:130px}#msg{flex:1}
+#messagebox input{background:rgba(0,0,0,.4);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:11px 12px;font-size:14px}
+#messagebox button{background:var(--accent);border:0;color:#fff;border-radius:10px;padding:11px 18px;font-weight:700;cursor:pointer}
+#msghint{font-size:11px;color:var(--muted);margin-top:7px;display:flex;gap:10px;flex-wrap:wrap}
+#typing{color:var(--accent2);min-height:14px;font-size:11px;margin-top:4px}
+#privatebox{margin-top:8px;display:flex;gap:8px}#privatebox input{flex:1;font-size:12px;padding:8px 10px}
+@media(max-width:900px){#widgets{display:none}#win-predictions{left:14px;top:auto;bottom:300px}#win-objectives{top:48px}#win-log{display:none}body[data-layer="stage"] #win-log{display:flex}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body data-layer="desktop">
+<div id="wallpaper" aria-hidden="true"></div>
+
+<nav id="menubar" class="glass" aria-label="Menu bar">
+  <span class="brand">𖤐 D3M13N CAPSULECRAFT</span>
+  <span id="activeapp">Message-Box Emulator</span>
+  <span class="spacer"></span>
+  <span id="presence" title="Presence only from real SSE events">presence: UNAVAILABLE</span>
+  <span id="connchip" class="chip unavail">UNAVAILABLE</span>
+  <span id="clock">--:--</span>
+</nav>
+
+<section id="widgets" aria-label="Widgets">
+  <div class="widget glass"><h3>SELF-4179 · OBJECTIVE</h3><div class="big" id="objcount">—</div><p id="objnote">Loading objectives.json…</p></div>
+  <div class="widget glass"><h3>HONEST LABEL</h3><p>Original emulation shell by Erik Ivan Rivera. NOT Apple / macOS / iOS / Safari. No Apple assets. Predictions are PROJECTION, never fact. external_actions_enabled=false · $0 free pathway.</p></div>
+  <div class="widget glass"><h3>PRIVATE CIRCUIT</h3><p id="privatestatus">Private repo data: UNAVAILABLE (no token in tab)</p></div>
+</section>
+
+<nav id="homegrid" aria-label="Home layer apps"></nav>
+
+<section class="window glass" id="win-objectives" aria-label="Live objectives">
+  <header data-drag><button class="dot r" aria-label="Close objectives"></button><button class="dot y" aria-label="Minimize objectives"></button><button class="dot g" aria-label="Focus objectives"></button><b>Live Objectives</b></header>
+  <div class="body" id="objectives"><p>Loading…</p></div>
+</section>
+
+<section class="window glass" id="win-predictions" aria-label="Projective predictions">
+  <header data-drag><button class="dot r" aria-label="Close predictions"></button><button class="dot y" aria-label="Minimize predictions"></button><button class="dot g" aria-label="Focus predictions"></button><b>Projective Predictions</b></header>
+  <div class="body" id="predictions"><p>Loading…</p></div>
+</section>
+
+<section class="window glass" id="win-log" aria-label="Advancement and collaboration log">
+  <header data-drag><button class="dot r" aria-label="Close log"></button><button class="dot y" aria-label="Minimize log"></button><button class="dot g" aria-label="Focus log"></button><b>Advancement + Collaboration Log</b></header>
+  <div class="body"><ul id="log" aria-live="polite"></ul></div>
+</section>
+
+<div id="locklayer" role="dialog" aria-label="Lock layer">
+  <div class="time" id="locktime">--:--</div>
+  <div id="lockdate"></div>
+  <p>𖤐 D3M13N CAPSULECRAFT — type <b>/layer desktop</b> in the message box to unlock.</p>
+</div>
+
+<nav id="dock" class="glass" aria-label="Dock"></nav>
+
+<form id="messagebox" class="glass" aria-label="Locked-in message box: OS command layer">
+  <div class="row">
+    <input id="author" aria-label="Your name" value="Erik" maxlength="64" autocomplete="off">
+    <input id="msg" aria-label="Message or command" placeholder="Message… or /objective … /predict 70% … :: basis /layer lock|home|desktop|stage|advisor /status" autocomplete="off" autofocus>
+    <button type="submit">Send</button>
+  </div>
+  <div id="typing" aria-live="polite"></div>
+  <div id="msghint"><span>Plain text = collaboration broadcast</span><span>/objective = ledger objective</span><span>/predict = PROJECTION</span><span>/layer = switch layer</span><span>/status = real /health probes</span></div>
+  <div id="privatebox">
+    <input id="token" type="password" aria-label="Fine-grained read-only GitHub token, memory only" placeholder="Optional: fine-grained READ-ONLY token for private D3M13N-OPERATOR-MOTHERBOARD emulator/objectives.json (memory only, cleared after read)">
+    <button type="button" id="readprivate" style="background:var(--accent2);color:#04202a">Read private</button>
+  </div>
+</form>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const LAYERS=["lock","home","desktop","stage","advisor"];
+const APPS=[["Portal Island","https://supranode00.github.io/D3M13N-PORTAL-ISLAND/"],["Advisor","https://supranode00.github.io/D3M13N-PORTAL-ISLAND/advisor.html"],["Emulator","emulator.html"],["Objectives","objectives.json"]];
+let lastSeen=null, serverBase=null, seenAuthors=new Set(), zTop=30;
+
+/* clock: real time, America/Chicago */
+function tick(){const f=new Intl.DateTimeFormat("en-US",{timeZone:"America/Chicago",hour:"numeric",minute:"2-digit"});$("clock").textContent=f.format(new Date());$("locktime").textContent=f.format(new Date());$("lockdate").textContent=new Intl.DateTimeFormat("en-US",{timeZone:"America/Chicago",weekday:"long",month:"long",day:"numeric",year:"numeric"}).format(new Date());}
+tick();setInterval(tick,15000);
+
+/* home grid + dock */
+for(const [name,href] of APPS){const a=document.createElement("a");a.className="glass";a.href=href;a.textContent=name;$("homegrid").appendChild(a);}
+const dock=$("dock");
+for(const layer of LAYERS){const b=document.createElement("button");b.type="button";b.textContent=layer;b.onclick=()=>setLayer(layer);dock.appendChild(b);}
+dock.addEventListener("mousemove",e=>{if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;for(const b of dock.children){const r=b.getBoundingClientRect(),d=Math.abs(e.clientX-(r.left+r.width/2));b.style.transform="scale("+(1+0.55*Math.max(0,1-d/110)).toFixed(3)+")";}});
+dock.addEventListener("mouseleave",()=>{for(const b of dock.children)b.style.transform="";});
+function setLayer(layer){if(!LAYERS.includes(layer))return;document.body.dataset.layer=layer;$("activeapp").textContent="Layer: "+layer;$("msg").focus();}
+
+/* draggable windows, focus raises z-index */
+document.querySelectorAll(".window").forEach(win=>{
+  win.addEventListener("mousedown",()=>{win.style.zIndex=++zTop;$("activeapp").textContent=win.querySelector("header b").textContent;});
+  const head=win.querySelector("[data-drag]");let drag=null;
+  head.addEventListener("pointerdown",e=>{if(e.target.tagName==="BUTTON")return;const r=win.getBoundingClientRect();drag={x:e.clientX-r.left,y:e.clientY-r.top};head.setPointerCapture(e.pointerId);});
+  head.addEventListener("pointermove",e=>{if(!drag)return;win.style.left=Math.max(0,e.clientX-drag.x)+"px";win.style.top=Math.max(42,e.clientY-drag.y)+"px";win.style.right="auto";win.style.bottom="auto";});
+  head.addEventListener("pointerup",()=>drag=null);
+  win.querySelector(".dot.r").onclick=()=>win.style.display="none";
+  win.querySelector(".dot.y").onclick=()=>win.style.display="none";
+  win.querySelector(".dot.g").onclick=()=>{win.style.display="flex";win.style.zIndex=++zTop;};
+});
+
+/* rendering: textContent only (XSS-safe) */
+function card(tag,tagClass,title,lines){const d=document.createElement("div");d.className="card";const h=document.createElement("h4");const t=document.createElement("span");t.className="tag "+tagClass;t.textContent=tag;h.append(t,document.createTextNode(title));d.appendChild(h);for(const line of lines){if(!line)continue;const p=document.createElement("p");p.textContent=line;d.appendChild(p);}return d;}
+function render(data){
+  const ob=$("objectives");ob.replaceChildren();
+  for(const o of data.objectives||[])ob.appendChild(card("OBJECTIVE","obj",o.title||o.id,["Status: "+(o.status||"UNAVAILABLE"),o.next_check?"Next check: "+o.next_check:"",o.source?"Source: "+o.source:""]));
+  const pr=$("predictions");pr.replaceChildren();
+  for(const p of data.predictions||[])pr.appendChild(card("PROJECTION","",p.text||p.id,["Basis: "+(p.basis||"not supplied"),"Confidence: "+(p.confidence_percent==null?"not stated":p.confidence_percent+"%"),p.next_check?"Next check: "+p.next_check:""]));
+  $("objcount").textContent=(data.objectives||[]).length+" objectives";
+  $("objnote").textContent="Ledger seq "+(data.ledger_seq??"seed")+" · generated "+(data.generated_at||data.served_at||"unknown");
+  const log=$("log");log.replaceChildren();
+  for(const e of [...(data.advancement_log||[])].reverse())log.appendChild(logItem(e.seq,e.at,e.author,e.kind,e.text));
+}
+function logItem(seq,at,author,kind,text){const li=document.createElement("li");const m=document.createElement("div");m.className="meta";m.textContent="#"+seq+" · "+at+" · "+author+" · "+kind;const b=document.createElement("div");b.textContent=text;li.append(m,b);return li;}
+function prependLog(seq,at,author,kind,text){$("log").prepend(logItem(seq,at,author,kind,text));}
+function setChip(state,label){const c=$("connchip");c.className="chip "+state;c.textContent=label;}
+
+/* data: poll objectives.json (Pages) + SSE when a real server answers */
+async function poll(){
+  try{const r=await fetch("objectives.json",{cache:"no-store"});if(!r.ok)throw new Error(r.status);render(await r.json());lastSeen=new Date();
+    if(!serverBase)setChip("lastseen","LAST SEEN "+lastSeen.toLocaleTimeString());
+  }catch(e){setChip(lastSeen?"lastseen":"unavail",lastSeen?"LAST SEEN "+lastSeen.toLocaleTimeString():"UNAVAILABLE");}
+}
+poll();setInterval(poll,30000);
+
+function connectSSE(base){
+  try{
+    const es=new EventSource(base+"/events");
+    es.onopen=()=>{serverBase=base;setChip("live","LIVE "+base);};
+    es.onmessage=ev=>{try{const e=JSON.parse(ev.data);seenAuthors.add(e.author);
+      $("presence").textContent="presence: "+[...seenAuthors].join(", ");
+      prependLog(e.seq,e.at,e.author,e.kind,e.raw);
+      if(e.kind==="layer")setLayer(e.payload.layer);
+      if(e.kind==="status")prependLog(e.seq,e.at,"probe","status",Object.entries(e.payload.ports).map(([p,v])=>p+" "+v.name+": "+v.status).join(" · "));
+      if(e.kind==="objective"||e.kind==="prediction")poll();
+    }catch(_){}};
+    es.onerror=()=>{if(serverBase===base){serverBase=null;$("presence").textContent="presence: UNAVAILABLE";setChip(lastSeen?"lastseen":"unavail",lastSeen?"LAST SEEN":"UNAVAILABLE");}};
+  }catch(_){}
+}
+connectSSE(location.origin.startsWith("http")?location.origin:"http://127.0.0.1:8095");
+if(!location.hostname.includes("127.0.0.1")&&location.hostname!=="localhost")connectSSE("http://127.0.0.1:8095");
+
+/* message box: locked-in command layer */
+$("msg").addEventListener("input",()=>{$("typing").textContent=$("msg").value?$("author").value+" is typing… (local indicator)":"";});
+document.addEventListener("click",e=>{if(!e.target.closest("input,button,a"))$("msg").focus();});
+$("messagebox").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const text=$("msg").value.trim(),author=$("author").value.trim()||"anonymous";
+  if(!text)return;
+  $("typing").textContent="";
+  if(text.toLowerCase().startsWith("/layer ")){setLayer(text.slice(7).trim().toLowerCase());}
+  const bases=[serverBase,location.origin,"http://127.0.0.1:8095"].filter(Boolean);
+  for(const base of [...new Set(bases)]){
+    try{const r=await fetch(base+"/message",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({author,text})});
+      if(r.ok){$("msg").value="";$("msg").focus();return;}
+    }catch(_){}
+  }
+  /* Honest failure: never fake a broadcast. Keep the text, label it. */
+  prependLog("—",new Date().toISOString(),author,"NOT SENT — server UNAVAILABLE",text+"  (kept in this tab only; start server.py on :8095 or run it in CoCalc Rescue Mao, then resend)");
+  setChip("unavail","UNAVAILABLE — message not sent");
+  $("msg").focus();
+});
+
+/* private repo: in-tab memory-only read-only token, cleared after read */
+$("readprivate").addEventListener("click",async()=>{
+  const token=$("token").value.trim();$("token").value="";
+  if(!token){$("privatestatus").textContent="Private repo data: UNAVAILABLE (no token in tab)";return;}
+  try{
+    const r=await fetch("https://api.github.com/repos/SUPRANODE00/D3M13N-OPERATOR-MOTHERBOARD/contents/emulator/objectives.json",{headers:{Authorization:"Bearer "+token,Accept:"application/vnd.github+json"}});
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    const j=await r.json();
+    const data=JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g,"")))));
+    render(data);
+    $("privatestatus").textContent="Private repo data: LIVE read at "+new Date().toLocaleTimeString()+" (token cleared from tab)";
+  }catch(err){$("privatestatus").textContent="Private repo data: UNAVAILABLE ("+err.message+")";}
+});
+$("msg").focus();
+</script>
+</body>
+</html>
