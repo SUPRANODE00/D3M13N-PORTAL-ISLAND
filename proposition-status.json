@@ -1,7 +1,7 @@
 {
  "schema": "d3m13n.proposition-status/v1",
- "seq": 51,
- "at": "2026-12-19T20:50:10Z",
+ "seq": 53,
+ "at": "2026-12-19T20:51:51Z",
  "kind": "proposition",
  "status": "DELAYED",
  "advancement": [
@@ -171,6 +171,18 @@
    "seq": 51,
    "at": "2026-12-19T20:50:10Z",
    "kind": "cocalc",
+   "status": "retained-private"
+  },
+  {
+   "seq": 52,
+   "at": "2026-12-19T20:51:26Z",
+   "kind": "advisory",
+   "status": "retained-private"
+  },
+  {
+   "seq": 53,
+   "at": "2026-12-19T20:51:26Z",
+   "kind": "fleet",
    "status": "retained-private"
   }
  ],

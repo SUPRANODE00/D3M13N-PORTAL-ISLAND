@@ -84,7 +84,8 @@ function apply(){
    (state.split?"split":"single")+" · "+state.layer;
  persist();
 }
-$("altswitch").addEventListener("click",function(){state.alt=!state.alt;apply();});
+function onAirBridge(){fetch("http://127.0.0.1:8095/api/on-air",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({state:state.alt?"on":"off",display:state.split?"split":(state.alt?"3d-onair":"objective-image"),layer:state.layer,author:"local-display"})}).then(function(r){if(!r.ok)throw 0;$("onairchip").textContent="ON AIR LIVE (local ledger)";}).catch(function(){$("onairchip").textContent="ON AIR UNAVAILABLE (static page, no server)";});}
+$("altswitch").addEventListener("click",function(){state.alt=!state.alt;apply();onAirBridge();});
 $("splitswitch").addEventListener("click",function(){state.split=!state.split;apply();});
 document.querySelectorAll("[data-layerbtn]").forEach(function(b){
  b.addEventListener("click",function(){state.layer=b.dataset.layerbtn;apply();$("msg").focus();});});
