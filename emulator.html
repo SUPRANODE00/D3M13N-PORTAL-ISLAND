@@ -34,17 +34,17 @@ body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;c
 .tag.obj{background:var(--accent2);color:#04202a}
 #log{list-style:none;margin:0;padding:0}#log li{padding:6px 0;border-bottom:1px solid rgba(255,255,255,.08)}
 #log .meta{color:var(--muted);font-size:11px}
-#dock{position:fixed;z-index:40;left:50%;transform:translateX(-50%);bottom:86px;display:flex;gap:8px;padding:8px 12px;align-items:flex-end}
+#dock{position:fixed;z-index:60;left:50%;transform:translateX(-50%);bottom:86px;display:flex;gap:8px;padding:8px 12px;align-items:flex-end}
 #dock button{background:var(--glass2);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:8px 10px;font-size:11px;cursor:pointer;transform-origin:bottom center;transition:transform .12s}
 #dock button:focus-visible,#messagebox button:focus-visible,input:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
-#locklayer{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;flex-direction:column;gap:8px;background:rgba(5,3,15,.55);backdrop-filter:blur(14px);text-align:center;padding:20px}
-body[data-layer="lock"] #locklayer{display:flex}
+#locklayer{position:fixed;inset:0;z-index:90;pointer-events:none;display:none;align-items:center;justify-content:center;flex-direction:column;gap:8px;background:rgba(5,3,15,.55);backdrop-filter:blur(14px);text-align:center;padding:20px}
+body[data-layer="lock"] #locklayer{display:flex;pointer-events:auto}
 #locklayer .time{font-size:64px;font-weight:800}
 body[data-layer="home"] .window,body[data-layer="stage"] #win-predictions,body[data-layer="advisor"] #win-log{display:none}
 #homegrid{position:fixed;z-index:15;inset:70px 20px 170px;display:none;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:14px;align-content:start}
 body[data-layer="home"] #homegrid{display:grid}
 #homegrid a{color:var(--text);text-decoration:none;padding:18px 10px;text-align:center;font-size:12px}
-#messagebox{position:fixed;z-index:70;left:50%;transform:translateX(-50%);bottom:12px;width:min(860px,96vw);padding:10px 12px}
+#messagebox{position:fixed;z-index:100;left:50%;transform:translateX(-50%);bottom:12px;width:min(860px,96vw);padding:10px 12px}
 #messagebox .row{display:flex;gap:8px}
 #author{width:130px}#msg{flex:1}
 #messagebox input{background:rgba(0,0,0,.4);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:11px 12px;font-size:14px}
@@ -64,7 +64,7 @@ body[data-layer="home"] #homegrid{display:grid}
   <span id="activeapp">Message-Box Emulator</span>
   <span class="spacer"></span>
   <span id="presence" title="Presence only from real SSE events">presence: UNAVAILABLE</span>
-  <span id="connchip" class="chip unavail">UNAVAILABLE</span>
+  <span id="connchip" class="chip lastseen">UNPROBED</span>
   <span id="clock">--:--</span>
 </nav>
 
@@ -94,7 +94,7 @@ body[data-layer="home"] #homegrid{display:grid}
 <div id="locklayer" role="dialog" aria-label="Lock layer">
   <div class="time" id="locktime">--:--</div>
   <div id="lockdate"></div>
-  <p>𖤐 D3M13N CAPSULECRAFT — type <b>/layer desktop</b> in the message box to unlock.</p>
+  <p>𖤐 D3M13N CAPSULECRAFT — visual lock layer only, not authentication. The message box (ON AIR) stays reachable above it: type <b>/layer desktop</b> to return.</p>
 </div>
 
 <nav id="dock" class="glass" aria-label="Dock"></nav>
@@ -102,7 +102,7 @@ body[data-layer="home"] #homegrid{display:grid}
 <form id="messagebox" class="glass" aria-label="Locked-in message box: OS command layer">
   <div class="row">
     <input id="author" aria-label="Your name" value="Erik" maxlength="64" autocomplete="off">
-    <input id="msg" aria-label="Message or command" placeholder="Message… or /objective … /predict 70% … :: basis /layer lock|home|desktop|stage|advisor /status" autocomplete="off" autofocus>
+    <input id="msg" aria-label="Message or command" placeholder="Message… or /objective … /predict 70% … :: basis /predict_resolve <id> hit|miss|unresolved /layer lock|home|desktop|stage|advisor /status" autocomplete="off" autofocus>
     <button type="submit">Send</button>
   </div>
   <div id="typing" aria-live="polite"></div>
@@ -118,7 +118,10 @@ body[data-layer="home"] #homegrid{display:grid}
 const $=id=>document.getElementById(id);
 const LAYERS=["lock","home","desktop","stage","advisor"];
 const APPS=[["Portal Island","https://supranode00.github.io/D3M13N-PORTAL-ISLAND/"],["Advisor","https://supranode00.github.io/D3M13N-PORTAL-ISLAND/advisor.html"],["Emulator","emulator.html"],["Objectives","objectives.json"]];
-let lastSeen=null, serverBase=null, seenAuthors=new Set(), zTop=30;
+let lastSeen=null, serverBase=null, seenAuthors=new Set(), zTop=30, lastSeq=0;
+function fallbackId(){return (crypto.randomUUID?crypto.randomUUID():"id-"+Date.now()+"-"+Math.random().toString(16).slice(2));}
+const COMMAND_BUS=/^\/(objective|predict|predict_resolve|layer|status)\b/i;
+function dispatch(text){const m=text.match(COMMAND_BUS);return{id:fallbackId(),ts:new Date().toISOString(),type:m?m[1].toLowerCase():"chat",raw:text};}
 
 /* clock: real time, America/Chicago */
 function tick(){const f=new Intl.DateTimeFormat("en-US",{timeZone:"America/Chicago",hour:"numeric",minute:"2-digit"});$("clock").textContent=f.format(new Date());$("locktime").textContent=f.format(new Date());$("lockdate").textContent=new Intl.DateTimeFormat("en-US",{timeZone:"America/Chicago",weekday:"long",month:"long",day:"numeric",year:"numeric"}).format(new Date());}
@@ -130,6 +133,8 @@ const dock=$("dock");
 for(const layer of LAYERS){const b=document.createElement("button");b.type="button";b.textContent=layer;b.onclick=()=>setLayer(layer);dock.appendChild(b);}
 dock.addEventListener("mousemove",e=>{if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;for(const b of dock.children){const r=b.getBoundingClientRect(),d=Math.abs(e.clientX-(r.left+r.width/2));b.style.transform="scale("+(1+0.55*Math.max(0,1-d/110)).toFixed(3)+")";}});
 dock.addEventListener("mouseleave",()=>{for(const b of dock.children)b.style.transform="";});
+dock.addEventListener("focusin",e=>{if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;e.target.style.transform="scale(1.35)";});
+dock.addEventListener("focusout",e=>{e.target.style.transform="";});
 function setLayer(layer){if(!LAYERS.includes(layer))return;document.body.dataset.layer=layer;$("activeapp").textContent="Layer: "+layer;$("msg").focus();}
 
 /* draggable windows, focus raises z-index */
@@ -150,9 +155,9 @@ function render(data){
   const ob=$("objectives");ob.replaceChildren();
   for(const o of data.objectives||[])ob.appendChild(card("OBJECTIVE","obj",o.title||o.id,["Status: "+(o.status||"UNAVAILABLE"),o.next_check?"Next check: "+o.next_check:"",o.source?"Source: "+o.source:""]));
   const pr=$("predictions");pr.replaceChildren();
-  for(const p of data.predictions||[])pr.appendChild(card("PROJECTION","",p.text||p.id,["Basis: "+(p.basis||"not supplied"),"Confidence: "+(p.confidence_percent==null?"not stated":p.confidence_percent+"%"),p.next_check?"Next check: "+p.next_check:""]));
+  for(const p of data.predictions||[])pr.appendChild(card("PROJECTION","",p.text||p.id,["Basis: "+(p.basis||"not supplied"),"Confidence: "+(p.confidence_percent==null?"not stated":p.confidence_percent+"%"),p.resolution?"Resolution: "+p.resolution.toUpperCase()+(p.resolution_note?" — "+p.resolution_note:""):"Resolution: unresolved",p.next_check?"Next check: "+p.next_check:""]));
   $("objcount").textContent=(data.objectives||[]).length+" objectives";
-  $("objnote").textContent="Ledger seq "+(data.ledger_seq??"seed")+" · generated "+(data.generated_at||data.served_at||"unknown");
+  $("objnote").textContent="Delayed public ledger (polling is not live) · seq "+(data.ledger_seq??"seed")+" · last synced "+(data.last_synced||data.generated_at||data.served_at||"unknown");
   const log=$("log");log.replaceChildren();
   for(const e of [...(data.advancement_log||[])].reverse())log.appendChild(logItem(e.seq,e.at,e.author,e.kind,e.text));
 }
@@ -164,15 +169,19 @@ function setChip(state,label){const c=$("connchip");c.className="chip "+state;c.
 async function poll(){
   try{const r=await fetch("objectives.json",{cache:"no-store"});if(!r.ok)throw new Error(r.status);render(await r.json());lastSeen=new Date();
     if(!serverBase)setChip("lastseen","LAST SEEN "+lastSeen.toLocaleTimeString());
-  }catch(e){setChip(lastSeen?"lastseen":"unavail",lastSeen?"LAST SEEN "+lastSeen.toLocaleTimeString():"UNAVAILABLE");}
+  }catch(e){const age=lastSeen?(Date.now()-lastSeen.getTime())/1000:Infinity;
+    if(age<=90)setChip("lastseen","LAST SEEN "+lastSeen.toLocaleTimeString());
+    else if(age<=300)setChip("lastseen","STALE — last seen "+lastSeen.toLocaleTimeString());
+    else setChip("unavail","UNAVAILABLE");}
 }
 poll();setInterval(poll,30000);
 
 function connectSSE(base){
   try{
-    const es=new EventSource(base+"/events");
+    const es=new EventSource(base+"/events?since="+lastSeq);
     es.onopen=()=>{serverBase=base;setChip("live","LIVE "+base);};
-    es.onmessage=ev=>{try{const e=JSON.parse(ev.data);seenAuthors.add(e.author);
+    es.onmessage=ev=>{try{const e=JSON.parse(ev.data);if(e.seq)lastSeq=Math.max(lastSeq,e.seq);seenAuthors.add(e.author);
+      if(e.type==="sync_ack"||e.kind==="sync_ack"){prependLog(e.seq,e.at,e.author,"sync_ack","Delayed public ledger queued; last synced "+(e.payload.last_synced||e.at));return;}
       $("presence").textContent="presence: "+[...seenAuthors].join(", ");
       prependLog(e.seq,e.at,e.author,e.kind,e.raw);
       if(e.kind==="layer")setLayer(e.payload.layer);
@@ -191,12 +200,13 @@ document.addEventListener("click",e=>{if(!e.target.closest("input,button,a"))$("
 $("messagebox").addEventListener("submit",async e=>{
   e.preventDefault();
   const text=$("msg").value.trim(),author=$("author").value.trim()||"anonymous";
+  const typed=dispatch(text); /* command-bus: typed event, server seq is the replay cursor */
   if(!text)return;
   $("typing").textContent="";
   if(text.toLowerCase().startsWith("/layer ")){setLayer(text.slice(7).trim().toLowerCase());}
   const bases=[serverBase,location.origin,"http://127.0.0.1:8095"].filter(Boolean);
   for(const base of [...new Set(bases)]){
-    try{const r=await fetch(base+"/message",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({author,text})});
+    try{const r=await fetch(base+"/message",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({author,text,client_id:typed.id,client_type:typed.type})});
       if(r.ok){$("msg").value="";$("msg").focus();return;}
     }catch(_){}
   }
