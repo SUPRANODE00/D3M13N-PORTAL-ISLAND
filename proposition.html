@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>D3M13N 𖤐 CAPSULECRAFT — Project Proposition</title>
+<meta name="description" content="Project objective image display by Erik Ivan Rivera, DBA D3M13N CAPSULECRAFT.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#070512;--panel:rgba(18,16,32,.72);--ink:#f4f1ff;--muted:#c9c2e8;--accent:#ff2e63;--accent2:#08d9d6;--line:rgba(255,255,255,.22);--ok:#2ee66b;--warn:#ffb020;--bad:#ff5c5c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif;min-height:100dvh;display:flex;flex-direction:column}
+header{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 14px}
+.brand{font-weight:700}.chip{border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700}
+.chip.ok{color:var(--ok)}.chip.warn{color:var(--warn)}.chip.bad{color:var(--bad)}
+main{flex:1;display:flex;flex-direction:column;align-items:center;gap:10px;padding:6px 14px}
+figure{margin:0;text-align:center}canvas{max-width:min(1100px,96vw);width:100%;height:auto;max-height:62dvh;border-radius:16px;border:1px solid var(--line);background:#05030f;touch-action:none;cursor:grab}img{max-width:min(1100px,96vw);max-height:62dvh;border-radius:16px;border:1px solid var(--line);object-fit:contain;background:#000}
+figcaption{color:var(--muted);font-size:13px;margin-top:6px}
+#stage{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+body[data-split="on"] #stage figure{flex:1 1 320px}body[data-split="on"] img{max-height:52dvh;width:100%}
+@media(max-width:700px){#stage{flex-direction:column;align-items:center}img{max-height:48dvh}}
+.controls{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.switch{display:inline-flex;gap:8px;align-items:center;cursor:pointer}
+.switch button{width:52px;height:28px;border-radius:999px;border:1px solid var(--line);background:#222;position:relative;cursor:pointer;padding:0}
+.switch button::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--muted);transition:transform .15s}
+.switch button[aria-checked="true"]{background:var(--accent2)}
+.switch button[aria-checked="true"]::after{transform:translateX(24px);background:#04202a}
+.layers{display:flex;gap:6px;flex-wrap:wrap}.layers button{background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:6px 10px;cursor:pointer}
+.layers button[aria-pressed="true"]{border-color:var(--accent2);color:var(--accent2)}
+#messagebox{position:sticky;bottom:0;z-index:100;background:var(--panel);backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+#messagebox .row{display:flex;gap:8px;max-width:900px;margin:auto}
+#msg{flex:1;background:rgba(0,0,0,.4);border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:11px 12px;font-size:14px}
+#messagebox button[type=submit]{background:var(--accent);border:0;color:#fff;border-radius:10px;padding:11px 18px;font-weight:700;cursor:pointer}
+#msgstatus{max-width:900px;margin:6px auto 0;font-size:12px;color:var(--muted)}
+:focus-visible{outline:3px solid var(--accent2);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head>
+<body data-layer="desktop" data-display="A" data-split="off">
+<header><span class="brand">𖤐 D3M13N CAPSULECRAFT</span>
+<span class="chip warn" id="statuschip" role="status" aria-live="polite">DELAYED — checking…</span>
+<span class="chip" id="displaychip">Display A · single · desktop</span>
+<span class="chip">Original · NOT Apple</span>
+<span class="chip" id="privatechip">Private: UNAVAILABLE (no token in tab)</span></header>
+<main>
+<div id="stage">
+<figure id="figA"><img id="imgA" src="assets/d3m13n-orbital-station.png" alt="Orbital station above Earth: central tower with glowing core and rings, spherical drone pods, docking ship, D3M13N CAPSULECRAFT signage and DBA plate.">
+<figcaption id="capA">D3M13N Orbital Station</figcaption></figure>
+<figure id="figB" hidden><canvas id="stage3d" width="960" height="600" tabindex="0" role="application" aria-label="3D ON AIR live advancing project screen. Drag or use arrow keys to rotate. Real-time status only from actual server connection."></canvas>
+<figcaption><span class="chip bad" id="onairchip">ON AIR UNAVAILABLE</span> 3D ON AIR — live advancing project · seq <span id="seqchip">—</span></figcaption></figure>
+</div>
+<div class="controls" aria-label="Display controls">
+<label class="switch"><button type="button" id="altswitch" role="switch" aria-checked="false" aria-label="Alternate screen display A or B"></button><span>Objective image ⇄ 3D ON AIR <b id="altlabel">Image</b></span></label>
+<label class="switch"><button type="button" id="splitswitch" role="switch" aria-checked="false" aria-label="Split view both displays"></button><span>Split view</span></label>
+<nav class="layers" aria-label="Layer">
+<button type="button" data-layerbtn="lock" aria-pressed="false">lock</button>
+<button type="button" data-layerbtn="home" aria-pressed="false">home</button>
+<button type="button" data-layerbtn="desktop" aria-pressed="true">desktop</button>
+<button type="button" data-layerbtn="stage" aria-pressed="false">stage</button>
+<button type="button" data-layerbtn="advisor" aria-pressed="false">advisor</button>
+</nav></div>
+</main>
+<form id="messagebox" aria-label="Locked-in message box">
+<div class="row"><input id="msg" aria-label="Message or command" placeholder="Message… or /layer lock|home|desktop|stage|advisor /status" autocomplete="off">
+<button type="submit">Send</button></div>
+<div id="msgstatus" role="status" aria-live="polite"></div></form>
+<script>
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var LAYERS=["lock","home","desktop","stage","advisor"];
+var state={alt:false,split:false,layer:"desktop"};
+try{var saved=JSON.parse(localStorage.getItem("d3m13n-display")||"null");
+ if(saved){state.alt=!!saved.alt;state.split=!!saved.split;
+  if(LAYERS.indexOf(saved.layer)>=0)state.layer=saved.layer;}}catch(e){}
+function persist(){try{localStorage.setItem("d3m13n-display",JSON.stringify(state));}catch(e){}}
+function apply(){
+ document.body.dataset.display=state.alt?"3d-onair":"objective-image";
+ document.body.dataset.split=state.split?"on":"off";
+ document.body.dataset.layer=state.layer;
+ $("altswitch").setAttribute("aria-checked",String(state.alt));
+ $("splitswitch").setAttribute("aria-checked",String(state.split));
+ $("altlabel").textContent=state.alt?"3D ON AIR":"Image";
+ $("figA").hidden=state.alt&&!state.split;
+ $("figB").hidden=!state.alt&&!state.split;
+ document.querySelectorAll("[data-layerbtn]").forEach(function(b){
+   b.setAttribute("aria-pressed",String(b.dataset.layerbtn===state.layer));});
+ $("displaychip").textContent=(state.alt?"3D ON AIR":"Objective image")+" · "+
+   (state.split?"split":"single")+" · "+state.layer;
+ persist();
+}
+$("altswitch").addEventListener("click",function(){state.alt=!state.alt;apply();});
+$("splitswitch").addEventListener("click",function(){state.split=!state.split;apply();});
+document.querySelectorAll("[data-layerbtn]").forEach(function(b){
+ b.addEventListener("click",function(){state.layer=b.dataset.layerbtn;apply();$("msg").focus();});});
+function setStatus(cls,text){var c=$("statuschip");c.className="chip "+cls;c.textContent=text;}
+function poll(){
+ fetch("proposition-status.json",{cache:"no-store"}).then(function(r){
+  if(!r.ok)throw new Error(r.status);return r.json();}).then(function(o){
+  var t=Date.parse(o.at||o.last_synced||o.generated_at||"");
+  var mins=isNaN(t)?null:Math.max(0,Math.round((Date.now()-t)/60000));
+  var seq=(o.seq!==undefined)?o.seq:"—";
+  window.__seq=seq;var sc=$("seqchip");if(sc)sc.textContent=seq;
+  if(mins===null)setStatus("warn","DELAYED · seq "+seq);
+  else if(mins>15)setStatus("bad","STALE · seq "+seq+" · "+mins+" min ago");
+  else setStatus("warn","DELAYED · seq "+seq+" · "+mins+" min ago");
+ }).catch(function(){setStatus("bad","UNAVAILABLE");});
+}
+apply();poll();setInterval(poll,30000);
+$("messagebox").addEventListener("submit",function(e){
+ e.preventDefault();
+ var text=$("msg").value.trim();if(!text)return;
+ var m=text.match(/^\/layer\s+(lock|home|desktop|stage|advisor)$/i);
+ if(m){state.layer=m[1].toLowerCase();apply();
+   $("msgstatus").textContent="Layer: "+state.layer;$("msg").value="";return;}
+ if(/^\/status$/i.test(text)){poll();
+   $("msgstatus").textContent="Status: "+$("statuschip").textContent;$("msg").value="";return;}
+ var bases=[location.origin,"http://127.0.0.1:8095"];
+ var tried=0;
+ function attempt(){
+   if(tried>=bases.length){
+     $("msgstatus").textContent="UNAVAILABLE — not sent (kept in this tab only)";return;}
+   var base=bases[tried++];
+   fetch(base+"/message",{method:"POST",headers:{"Content-Type":"application/json"},
+     body:JSON.stringify({author:"Erik",text:text})}).then(function(r){
+     if(r.ok){$("msgstatus").textContent="Sent · seq recorded server-side";
+       $("msg").value="";poll();}
+     else attempt();
+   }).catch(attempt);
+ }
+ attempt();
+});
+
+/* 3D ON AIR screen: canvas projection, real SSE only for LIVE */
+(function(){
+ var cv=$("stage3d");if(!cv)return;var ctx=cv.getContext("2d");
+ var rot=0.6,tilt=0.45,drag=null,pointer=null,lastBeat=0,lastSeqSeen=null,pulse=0;
+ var reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+ function pts(){var a=[];for(var i=0;i<72;i++){var t=i/72*Math.PI*2;
+   a.push([Math.cos(t)*2.2,Math.sin(t)*0.25,Math.sin(t)*2.2]);}
+  for(var j=0;j<24;j++){var u=j/24*Math.PI*2;
+   a.push([Math.cos(u)*1.1,-0.7-Math.abs(Math.sin(u))*0.5,Math.sin(u)*1.1]);}
+  a.push([0,1.5,0],[0,-1.6,0]);return a;}
+ var P=pts();
+ function draw(){
+  var W=cv.width,H=cv.height;ctx.fillStyle="#05030f";ctx.fillRect(0,0,W,H);
+  if(window.__seq!==lastSeqSeen){lastSeqSeen=window.__seq;pulse=1;}
+  pulse=Math.max(0,pulse-0.02);
+  var cr=Math.cos(rot),sr=Math.sin(rot),ct=Math.cos(tilt),st=Math.sin(tilt);
+  var proj=P.map(function(p){
+   var x=p[0]*cr-p[2]*sr,z=p[0]*sr+p[2]*cr,y=p[1]*ct-z*st;z=p[1]*st+z*ct;
+   var s=260/(z+5.2);return[W/2+x*s,H/2-y*s,z];});
+  ctx.strokeStyle="rgba(8,217,214,.55)";ctx.lineWidth=1.4;ctx.beginPath();
+  for(var i=0;i<72;i++){var a=proj[i],b=proj[(i+1)%72];ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);}
+  ctx.stroke();
+  ctx.strokeStyle="rgba(255,46,99,"+(0.35+pulse*0.6)+")";ctx.beginPath();
+  for(var j=72;j<96;j++){var c=proj[j],d=proj[72+(j-71)%24];ctx.moveTo(c[0],c[1]);ctx.lineTo(d[0],d[1]);}
+  ctx.stroke();
+  proj.forEach(function(p,i){ctx.fillStyle=i>=96?"#ffb020":"#c084fc";
+   ctx.beginPath();ctx.arc(p[0],p[1],i>=96?5:2.4,0,7);ctx.fill();});
+  ctx.fillStyle="#f4f1ff";ctx.font="700 22px system-ui";ctx.textAlign="center";
+  ctx.fillText("ON AIR · SELF-4179",W/2,42);
+  ctx.font="14px system-ui";ctx.fillStyle="#c9c2e8";
+  ctx.fillText("seq "+(window.__seq==null?"—":window.__seq),W/2,H-24);
+  if(pointer){ctx.fillStyle="#2ee66b";ctx.beginPath();
+   ctx.arc(pointer[0]*W,pointer[1]*H,7,0,7);ctx.fill();}
+  if(!reduced&&!document.hidden){rot+=0.004;requestAnimationFrame(draw);}
+ }
+ draw();
+ cv.addEventListener("pointerdown",function(e){drag={x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId);});
+ cv.addEventListener("pointermove",function(e){if(!drag)return;
+  rot+=(e.clientX-drag.x)*0.008;tilt=Math.max(-1.2,Math.min(1.2,tilt+(e.clientY-drag.y)*0.006));
+  drag={x:e.clientX,y:e.clientY};if(reduced)draw();});
+ cv.addEventListener("pointerup",function(){drag=null;});
+ cv.addEventListener("keydown",function(e){
+  if(e.key==="ArrowLeft")rot-=0.15;else if(e.key==="ArrowRight")rot+=0.15;
+  else if(e.key==="ArrowUp")tilt=Math.max(-1.2,tilt-0.1);
+  else if(e.key==="ArrowDown")tilt=Math.min(1.2,tilt+0.1);else return;
+  e.preventDefault();if(reduced)draw();});
+ function onair(cls,text){var c=$("onairchip");if(c){c.className="chip "+cls;c.textContent=text;}}
+ function connect(base){
+  try{var es=new EventSource(base+"/events");
+   es.onopen=function(){lastBeat=Date.now();onair("ok","ON AIR LIVE");};
+   es.onmessage=function(ev){lastBeat=Date.now();onair("ok","ON AIR LIVE");
+    try{var e=JSON.parse(ev.data);
+     if(e.seq)window.__seq=e.seq;
+     var pl=e.payload||{};
+     if(pl.x!=null&&pl.y!=null)pointer=[pl.x,pl.y];
+    }catch(_){}};
+   es.onerror=function(){};
+  }catch(_){}
+ }
+ if(location.hostname==="127.0.0.1"||location.hostname==="localhost")connect(location.origin);
+ connect("http://127.0.0.1:8095");connect("http://127.0.0.1:8090");
+ setInterval(function(){
+  if(!lastBeat){onair("bad","ON AIR UNAVAILABLE");return;}
+  var age=(Date.now()-lastBeat)/1000;
+  if(age<=15)onair("ok","ON AIR LIVE");
+  else if(age<=45)onair("warn","ON AIR STALE");
+  else onair("bad","ON AIR UNAVAILABLE");
+ },5000);
+})();
+</script></body></html>
