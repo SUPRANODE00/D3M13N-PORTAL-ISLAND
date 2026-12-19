@@ -123,7 +123,7 @@ body[data-layer="home"] #homegrid{display:grid}
 "use strict";
 const $=id=>document.getElementById(id);
 const LAYERS=["lock","home","desktop","stage","advisor"];
-const APPS=[["Portal Island","https://supranode00.github.io/D3M13N-PORTAL-ISLAND/"],["Advisor","https://supranode00.github.io/D3M13N-PORTAL-ISLAND/advisor.html"],["Emulator","emulator.html"],["Objectives","objectives.json"]];
+const APPS=[["Portal Island","https://supranode00.github.io/D3M13N-PORTAL-ISLAND/"],["Advisor","https://supranode00.github.io/D3M13N-PORTAL-ISLAND/advisor.html"],["Emulator","emulator.html"],["Workbench","workbench-ledger.html"],["Objectives","objectives.json"]];
 let lastSeen=null, serverBase=null, seenAuthors=new Set(), zTop=30, lastSeq=0, lastBeat=0;
 setInterval(()=>{const pill=$("presence");if(!lastBeat){pill.textContent="PRESENCE UNAVAILABLE";pill.className="chip unavail";return;}
   const age=(Date.now()-lastBeat)/1000;
