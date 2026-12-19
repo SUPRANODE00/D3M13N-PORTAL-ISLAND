@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>D3M13N Portal Island — Erik Ivan Rivera, DBA D3M13N CAPSULECRAFT</title>
+<meta name="description" content="3D virtual window plane portal to a floating island. GitHub Pages front page; empowering circuit is a private operator-motherboard repository, read in-tab only. Real presence bridge to the shared-display server; UNAVAILABLE when not connected.">
+<style>
+:root{color-scheme:dark;--bg:#05060f;--panel:rgba(10,14,34,.88);--ink:#e8ecff;--mut:#a9b4e6;--acc:#7dd7ff;--vio:#b388ff;--on:#5cff9d;--warn:#ffd166;--line:#2a3566}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,Segoe UI,Roboto,sans-serif}
+body.large{font-size:20px}
+a{color:var(--acc)} a:focus-visible,button:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:#000;padding:8px;z-index:9}
+header{padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;background:var(--panel);border-bottom:1px solid var(--line)}
+h1{font-size:1.25rem;margin:0;letter-spacing:.04em}
+.badge{border:1px solid var(--line);border-radius:999px;padding:2px 10px;color:var(--mut);font-size:.85em}
+.badge b{color:var(--on)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:0;min-height:calc(100vh - 120px)}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+#stageWrap{position:relative;background:#03040c}
+canvas{display:block;width:100%;height:min(78vh,760px);touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+#flash{position:absolute;inset:0;background:radial-gradient(circle,#cfefff 0,transparent 65%);opacity:0;pointer-events:none;transition:opacity .45s}
+#hud{position:absolute;left:10px;bottom:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:.9em}
+#hud b{color:var(--acc)}
+aside{background:var(--panel);border-left:1px solid var(--line);padding:14px;overflow:auto}
+aside h2{font-size:1rem;margin:14px 0 6px;color:var(--vio)}
+aside h2:first-child{margin-top:0}
+button,input{font:inherit;color:var(--ink);background:#101736;border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-height:44px}
+button{cursor:pointer}button:hover{border-color:var(--acc)}
+label{display:block;margin:8px 0 2px;color:var(--mut);font-size:.9em}
+input{width:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.module{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin:6px 0}
+.module small{color:var(--mut)}
+.switch{min-width:64px}
+.switch[aria-pressed="true"]{border-color:var(--on);color:var(--on)}
+#touch{display:none;gap:8px;padding:10px;background:var(--panel);justify-content:center}
+#touch button{width:64px;height:56px;font-size:1.2rem}
+@media(pointer:coarse){#touch{display:flex}}
+footer{padding:10px 16px;color:var(--mut);border-top:1px solid var(--line);font-size:.9em}
+figure{margin:10px 0}figure img{width:100%;border-radius:12px;border:1px solid var(--line)}
+figcaption{color:var(--mut);font-size:.85em}
+@media(prefers-reduced-motion:reduce){#flash{transition:none}}
+@media(prefers-contrast:more){:root{--panel:#000;--mut:#dfe6ff;--line:#8fa2ff}}
+</style>
+</head>
+<body>
+<a class="skip" href="#stage">Skip to portal stage</a>
+<header>
+  <h1>D3M13N 𖤐 Portal Island</h1>
+  <span class="badge">Operator <b>SELF-4179</b></span>
+  <span class="badge" id="portalBadge">Portal: <b>AT WINDOW</b></span>
+  <span class="badge" id="visitorBadge">Presence: <b>UNAVAILABLE</b></span>
+  <span class="badge" id="chatBadge">Chat messages: <b>0</b></span>
+  <span class="badge">external_actions_enabled=false</span>
+  <button id="largeBtn" aria-pressed="false">Large text</button>
+  <button id="resetBtn">Reset to window</button>
+</header>
+<main>
+  <section id="stageWrap" aria-label="3D portal island stage">
+    <canvas id="stage" tabindex="0" role="application"
+      aria-label="3D virtual window plane. Walk with W A S D or arrow keys, drag mouse to look, walk through the glowing portal plane onto the floating island."></canvas>
+    <div id="flash" aria-hidden="true"></div>
+    <div id="hud" aria-hidden="true">Pos <b id="pos">0, -14</b> · <b id="zone">AT WINDOW</b> · WASD/arrows walk · drag look</div>
+    <div id="touch" aria-label="Touch movement controls">
+      <button data-k="left" aria-label="Turn left">◀</button>
+      <button data-k="fwd" aria-label="Walk forward">▲</button>
+      <button data-k="back" aria-label="Walk back">▼</button>
+      <button data-k="right" aria-label="Turn right">▶</button>
+    </div>
+  </section>
+  <aside aria-label="Portal controls and motherboard circuit">
+    <h2>How to visit</h2>
+    <p>Walk forward (<b>W</b> / ▲) through the glowing <b>window plane</b>. Crossing it flashes and lands you <b>ON ISLAND</b>; walk back through to return. Drag to look around. Other glowing figures appear only from <b>real pointer events</b> received over the presence bridge below (<b>LIVE</b> over SSE, <b>DEGRADED</b> over the poll fallback). With no connection there are no visitors — status reads <b>UNAVAILABLE</b>.</p>
+    <p id="status" aria-live="polite">At the window plane. Island ahead through the portal.</p>
+
+    <h2>Real presence bridge</h2>
+    <p><small>Hybrid transport to the shared-display server (port 8090): Server-Sent Events first (<code>/events</code>); on error it closes and falls back to long-polling <code>/poll?since=&lt;seq&gt;</code> (derived from the endpoint below), with exponential reconnect backoff (1s doubling to a 30s cap, jittered) and a 40s heartbeat watchdog. Status: <b>LIVE</b> while SSE is open, <b>DEGRADED</b> while the poll fallback is active or the watchdog is stale, <b>UNAVAILABLE</b> when both transports fail. Visitor avatars are drawn only from actual <code>pointer</code> events; presence and chat counts come only from actual <code>presence</code> / <code>chat</code> events, deduplicated by sequence number. Nothing is invented when disconnected.</small></p>
+    <label for="sseEndpoint">Shared-display events endpoint</label>
+    <input id="sseEndpoint" value="http://127.0.0.1:8090/events" autocomplete="off" spellcheck="false">
+    <div class="row">
+      <button id="sseConnectBtn">Connect presence</button>
+      <button id="sseDisconnectBtn" disabled>Disconnect</button>
+    </div>
+    <p id="presenceStatus" aria-live="polite">Presence: UNAVAILABLE (not connected).</p>
+    <p id="presenceDetail"><small>Connected clients: — · Chat messages seen: 0 · Typing: — · Screen: — · Avatars on island: 0 · Transport: none · Last seq: 0</small></p>
+
+    <h2>Bridge links</h2>
+    <ul>
+      <li><a href="https://github.com/SUPRANODE00">GitHub — SUPRANODE00</a></li>
+      <li><a href="https://cocalc.ai/projects">CoCalc projects</a></li>
+      <li>muse.houstonsataniccouncil.com <small>(PLANNED)</small></li>
+      <li>display.houstonsataniccouncil.com <small>(PLANNED)</small></li>
+      <li>glassmac.houstonsataniccouncil.com <small>(PLANNED)</small></li>
+      <li>cocalc.houstonsataniccouncil.com <small>(PLANNED)</small></li>
+    </ul>
+
+    <h2>Empowering circuit — operator motherboard</h2>
+    <p><small>Private repository circuit, read live from the real GitHub API only. Without a token or on any failure every module reads <b>UNAVAILABLE</b>. Erik pastes a fine-grained <b>read-only</b> token; it stays in this tab's memory only, is never stored or logged, and Clear wipes it. Each module's Connect button is a real connection attempt (a fresh GitHub API read), not a state toggle.</small></p>
+    <div id="modules" aria-label="Motherboard modules"></div>
+    <label for="owner">GitHub owner</label>
+    <input id="owner" value="SUPRANODE00" autocomplete="off">
+    <label for="repo">Private motherboard repo</label>
+    <input id="repo" value="D3M13N-OPERATOR-MOTHERBOARD" autocomplete="off">
+    <label for="token">Fine-grained read-only token (memory only)</label>
+    <input id="token" type="password" autocomplete="off" placeholder="github_pat_…">
+    <div class="row">
+      <button id="readBtn">Read motherboard.json</button>
+      <button id="clearBtn">Clear token</button>
+    </div>
+    <p id="boardStatus" aria-live="polite">Motherboard: UNAVAILABLE. No token entered, no GitHub connection made.</p>
+
+    <figure>
+      <img src="projective-objective.webp" alt="Generated illustration: Continuity, GlassMac and Shared Display ON AIR modules around the SELF-4179 ring node in a Houston construction workshop.">
+      <figcaption>Projective objective — generated illustration.</figcaption>
+    </figure>
+  </aside>
+</main>
+<footer>Erik Ivan Rivera, DBA D3M13N CAPSULECRAFT · GitHub Pages front page · private motherboard circuit read in-tab only · CoCalc bridge · real presence bridge to the shared-display server, UNAVAILABLE when disconnected · external_actions_enabled=false</footer>
+
+<script>
+"use strict";
+const cv=document.getElementById("stage"),ctx=cv.getContext("2d");
+const statusEl=document.getElementById("status"),posEl=document.getElementById("pos"),
+zoneEl=document.getElementById("zone"),badge=document.getElementById("portalBadge"),
+flash=document.getElementById("flash");
+const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// Player + world constants. Portal plane: z=0, |x|<=3.2, height 0..6.
+const player={x:0,z:-14,yaw:0,pitch:0};
+let zone="AT WINDOW",prevZ=player.z;
+const keys={};
+// Real visitors only: populated exclusively from shared-display SSE
+// pointer events (see presence bridge below). Empty when disconnected.
+const realVisitors=new Map(); // key (event.from) -> {name,x,z,c,lastSeen}
+const VISITOR_COLORS=["#7dd7ff","#b388ff","#5cff9d","#ffd166","#ff8fb2","#8affd1"];
+function visitorColor(key){let h=0;for(const ch of String(key))h=(h*31+ch.charCodeAt(0))>>>0;
+ return VISITOR_COLORS[h%VISITOR_COLORS.length];}
+const ISLAND={x:0,z:27,r:15};
+
+function resize(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);
+ cv.width=r.width*d;cv.height=r.height*d;}
+addEventListener("resize",resize);resize();
+
+// Project world point -> screen. Camera at player, eye height 2.2.
+function project(x,y,z){
+ const dx=x-player.x,dz=z-player.z;
+ const s=Math.sin(-player.yaw),c=Math.cos(-player.yaw);
+ const cx=dx*c-dz*s,cz=dx*s+dz*c;           // camera space, +z forward
+ if(cz<0.4)return null;
+ const f=cv.height*0.9;
+ return {x:cv.width/2+cx*f/cz,
+         y:cv.height/2-(y-2.2+player.pitch*cz)*f/cz,
+         s:f/cz,z:cz};
+}
+function poly(pts,fill,stroke){
+ const p=pts.map(q=>project(q[0],q[1],q[2]));
+ if(p.some(q=>!q))return;
+ ctx.beginPath();ctx.moveTo(p[0].x,p[0].y);
+ for(let i=1;i<p.length;i++)ctx.lineTo(p[i].x,p[i].y);
+ ctx.closePath();
+ if(fill){ctx.fillStyle=fill;ctx.fill();}
+ if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=Math.max(1,p[0].s*0.03);ctx.stroke();}
+}
+function line(a,b,style,w){
+ const p=project(a[0],a[1],a[2]),q=project(b[0],b[1],b[2]);
+ if(!p||!q)return;
+ ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);
+ ctx.strokeStyle=style;ctx.lineWidth=w||Math.max(1,p.s*0.03);ctx.stroke();
+}
+function disc(cx,cy,cz,r,fill,stroke,n){
+ n=n||40;const pts=[];
+ for(let i=0;i<n;i++){const a=i/n*Math.PI*2;pts.push([cx+Math.cos(a)*r,cy,cz+Math.sin(a)*r]);}
+ poly(pts,fill,stroke);
+}
+function label(x,y,z,text,color){
+ const p=project(x,y,z);if(!p)return;
+ ctx.font="600 "+Math.max(10,p.s*0.42)+"px system-ui";
+ ctx.textAlign="center";ctx.fillStyle=color;
+ ctx.fillText(text,p.x,p.y);
+}
+
+let t0=performance.now();
+function draw(now){
+ const t=(now-t0)/1000;
+ // sky
+ const g=ctx.createLinearGradient(0,0,0,cv.height);
+ g.addColorStop(0,"#05060f");g.addColorStop(.55,"#0b1030");g.addColorStop(1,"#160b33");
+ ctx.fillStyle=g;ctx.fillRect(0,0,cv.width,cv.height);
+ // stars (fixed pseudo-random)
+ ctx.fillStyle="rgba(200,220,255,.8)";
+ for(let i=0;i<90;i++){const sx=(i*137.5)%cv.width,sy=(i*89.3)%(cv.height*.6);
+  ctx.fillRect(sx,sy,2,2);}
+ // window-side floor grid
+ for(let i=-6;i<=6;i++){
+  line([i*3,0,-20],[i*3,0,0],"rgba(80,110,255,.35)");
+  line([-18,0,-20+i*3.4],[18,0,-20+i*3.4],"rgba(80,110,255,.25)");}
+ // island terraces (far to near)
+ const bob=reduced?0:Math.sin(t*.6)*.25;
+ disc(ISLAND.x,-2.6+bob,ISLAND.z,ISLAND.r*.55,"#101a44","#3d5bff");
+ disc(ISLAND.x,-1.2+bob,ISLAND.z,ISLAND.r*.8,"#14215c","#4d6fff");
+ disc(ISLAND.x,0+bob,ISLAND.z,ISLAND.r,"#182a70","#7dd7ff");
+ disc(ISLAND.x,.7+bob,ISLAND.z,ISLAND.r*.62,"#1d347f","#b388ff");
+ disc(ISLAND.x,1.3+bob,ISLAND.z,ISLAND.r*.34,"#243d8f","#5cff9d");
+ // underside cone lines
+ for(let i=0;i<12;i++){const a=i/12*Math.PI*2;
+  line([ISLAND.x+Math.cos(a)*ISLAND.r*.8,-1.2+bob,ISLAND.z+Math.sin(a)*ISLAND.r*.8],
+       [ISLAND.x,-7+bob,ISLAND.z],"rgba(90,120,255,.5)");}
+ // spires
+ [[-9,20,7],[9,21,9],[-6,34,6],[7,35,8],[0,40,11]].forEach(sp=>{
+  const[x,z,h]=sp;
+  poly([[x-1.1,0+bob,z],[x+1.1,0+bob,z],[x,h+bob,z]],"rgba(30,45,110,.9)","#7dd7ff");
+  label(x,h+.8+bob,z,"◆","#cfefff");});
+ // SELF-4179 ring node
+ const rc=project(ISLAND.x,8.6+bob,ISLAND.z);
+ if(rc){ctx.beginPath();ctx.arc(rc.x,rc.y,rc.s*2.6,0,Math.PI*2);
+  ctx.strokeStyle="#b388ff";ctx.lineWidth=Math.max(2,rc.s*.14);ctx.stroke();
+  ctx.beginPath();ctx.arc(rc.x,rc.y,rc.s*2.1,0,Math.PI*2);
+  ctx.strokeStyle="#7dd7ff";ctx.lineWidth=Math.max(1,rc.s*.07);ctx.stroke();}
+ label(ISLAND.x,5.6+bob,ISLAND.z,"SELF-4179","#e8ecff");
+ // real visitors: avatars only from actual SSE pointer events,
+ // expired after 30 s without a fresh pointer event from that client.
+ const nowMs=Date.now();
+ realVisitors.forEach((v,key)=>{
+  if(nowMs-v.lastSeen>30000){realVisitors.delete(key);return;}
+  const y=.4+bob;
+  line([v.x,y,v.z],[v.x,y+1.7,v.z],v.c,3);
+  const hp=project(v.x,y+2,v.z);
+  if(hp){ctx.beginPath();ctx.arc(hp.x,hp.y,Math.max(3,hp.s*.3),0,Math.PI*2);
+   ctx.fillStyle=v.c;ctx.fill();}
+  label(v.x,y+2.7,v.z,v.name,v.c);}); // portal window plane (foreground)
+ const pulse=reduced?.75:.65+.3*Math.sin(t*2.4);
+ poly([[-3.2,0,0],[3.2,0,0],[3.2,6,0],[-3.2,6,0]],
+      "rgba(90,200,255,"+(.10*pulse)+")","rgba(160,230,255,"+pulse+")");
+ line([-3.2,0,0],[-3.2,6,0],"#cfefff",4);line([3.2,0,0],[3.2,6,0],"#cfefff",4);
+ line([-3.2,6,0],[3.2,6,0],"#cfefff",4);line([-3.2,0,0],[3.2,0,0],"#5cff9d",3);
+ label(0,6.7,0,"WINDOW PLANE — WALK THROUGH","#cfefff");
+ requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+
+// Movement + portal crossing
+function step(){
+ const sp=.16,turn=.045;
+ if(keys.left)player.yaw-=turn;
+ if(keys.right)player.yaw+=turn;
+ let mx=0,mz=0;
+ if(keys.fwd){mx+=Math.sin(player.yaw)*sp;mz+=Math.cos(player.yaw)*sp;}
+ if(keys.back){mx-=Math.sin(player.yaw)*sp;mz-=Math.cos(player.yaw)*sp;}
+ if(keys.strafeL){mx-=Math.cos(player.yaw)*sp;mz+=Math.sin(player.yaw)*sp;}
+ if(keys.strafeR){mx+=Math.cos(player.yaw)*sp;mz-=Math.sin(player.yaw)*sp;}
+ prevZ=player.z;player.x+=mx;player.z+=mz;
+ player.x=Math.max(-17,Math.min(17,player.x));
+ player.z=Math.max(-19,Math.min(43,player.z));
+ // portal crossing: z sign change inside plane width
+ if(prevZ<0&&player.z>=0&&Math.abs(player.x)<=3.2)setZone("ON ISLAND");
+ else if(prevZ>0&&player.z<=0&&Math.abs(player.x)<=3.2)setZone("AT WINDOW");
+ posEl.textContent=player.x.toFixed(1)+", "+player.z.toFixed(1);
+ requestAnimationFrame(step);
+}
+requestAnimationFrame(step);
+function setZone(z){
+ if(zone===z)return;zone=z;zoneEl.textContent=z;
+ badge.textContent="Portal: ";
+ const bb=document.createElement("b");bb.textContent=z;badge.appendChild(bb);
+ flash.style.opacity=reduced?"0":"1";
+ setTimeout(()=>flash.style.opacity="0",reduced?0:180);
+ statusEl.textContent=z==="ON ISLAND"
+  ?"Crossed the window plane — ON ISLAND. Real visitors appear only while the presence bridge is LIVE."
+  :"Back AT WINDOW. Walk forward through the plane to return to the island.";
+}
+const KEYMAP={KeyW:"fwd",ArrowUp:"fwd",KeyS:"back",ArrowDown:"back",
+ KeyA:"strafeL",KeyD:"strafeR",ArrowLeft:"left",ArrowRight:"right"};
+addEventListener("keydown",e=>{
+ if(e.target.tagName==="INPUT")return;
+ const k=KEYMAP[e.code];if(k){keys[k]=true;e.preventDefault();}});
+addEventListener("keyup",e=>{const k=KEYMAP[e.code];if(k)keys[k]=false;});
+document.querySelectorAll("#touch button").forEach(b=>{
+ const k=b.dataset.k;
+ const on=e=>{e.preventDefault();keys[k]=true;};
+ const off=()=>{keys[k]=false;};
+ b.addEventListener("pointerdown",on);b.addEventListener("pointerup",off);
+ b.addEventListener("pointerleave",off);});
+// mouse / touch drag look
+let drag=null;
+cv.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId);});
+cv.addEventListener("pointermove",e=>{
+ if(!drag)return;
+ player.yaw+=(e.clientX-drag.x)*.005;
+ player.pitch=Math.max(-.5,Math.min(.5,player.pitch+(e.clientY-drag.y)*.002));
+ drag={x:e.clientX,y:e.clientY};});
+cv.addEventListener("pointerup",()=>drag=null);
+document.getElementById("resetBtn").addEventListener("click",()=>{
+ player.x=0;player.z=-14;player.yaw=0;player.pitch=0;setZone("AT WINDOW");
+ statusEl.textContent="Reset to the window plane.";});
+const largeBtn=document.getElementById("largeBtn");
+largeBtn.addEventListener("click",()=>{
+ const on=document.body.classList.toggle("large");
+ largeBtn.setAttribute("aria-pressed",String(on));});
+
+// Real presence bridge: hybrid transport state machine to the
+// shared-display server. Real events only; nothing is invented.
+// Server contract:
+//   SSE  GET /events            events carry a monotonic seq
+//   Poll GET /poll?since=<seq>  {ok, seq, events:[{seq, type, data}]}
+//   heartbeat comments every 15s (EventSource does not expose comment
+//   frames to JS, so the watchdog keys off any received event; a stream
+//   silent for 40s is treated as stale and reconnected via fallback)
+//   CORS: loopback origins only
+// Transport states:
+//   LIVE        SSE open (poll success under fallback reads DEGRADED)
+//   DEGRADED    poll fallback active, or watchdog stale / reconnecting
+//   UNAVAILABLE both transports failing, or not connected
+// Event shapes (shared-display/server.py):
+//   hello    {type, client_id, screen, history:[chat,...]}
+//   presence {type, count}
+//   chat     {type, name, text, ts, from}
+//   typing   {type, name, from}
+//   pointer  {type, x:0..1, y:0..1, label, from}
+//   screen   {type, screen, from}
+const sseEndpointEl=document.getElementById("sseEndpoint"),
+sseConnectBtn=document.getElementById("sseConnectBtn"),
+sseDisconnectBtn=document.getElementById("sseDisconnectBtn"),
+presenceStatus=document.getElementById("presenceStatus"),
+presenceDetail=document.getElementById("presenceDetail"),
+visitorBadge=document.getElementById("visitorBadge"),
+chatBadge=document.getElementById("chatBadge");
+const BACKOFF_MIN_MS=1000,BACKOFF_MAX_MS=30000,WATCHDOG_MS=40000,
+POLL_TIMEOUT_MS=40000,POLL_PACE_MS=500;
+let eventSource=null,presenceCount=null,chatCount=0,typingName=null,currentScreen=null;
+let transportState="UNAVAILABLE",transportKind="none",transportActive=false,
+lastSeq=0,lastActivityAt=0,backoffMs=BACKOFF_MIN_MS,reconnectTimer=null,
+watchdogTimer=null,pollController=null,transportGeneration=0,
+currentEndpoint="",pollBase="",lastStatusMessage="";
+function renderPresence(){
+ visitorBadge.textContent="Presence: ";
+ const b=document.createElement("b");
+ b.textContent=transportState+(transportState!=="UNAVAILABLE"&&presenceCount!==null
+  ?" · "+presenceCount+" connected":"");
+ visitorBadge.appendChild(b);
+ chatBadge.textContent="Chat messages: ";
+ const cb=document.createElement("b");cb.textContent=String(chatCount);
+ chatBadge.appendChild(cb);
+ presenceDetail.textContent="";
+ const small=document.createElement("small");
+ small.textContent="Connected clients: "+(transportState!=="UNAVAILABLE"&&presenceCount!==null?presenceCount:"—")+
+  " · Chat messages seen: "+chatCount+
+  " · Typing: "+(typingName||"—")+
+  " · Screen: "+(currentScreen||"—")+
+  " · Avatars on island: "+realVisitors.size+
+  " · Transport: "+transportKind+
+  " · Last seq: "+lastSeq;
+ presenceDetail.appendChild(small);
+ sseConnectBtn.disabled=transportActive;
+ sseDisconnectBtn.disabled=!transportActive;
+}
+function setTransportState(state,kind,message){
+ transportState=state;transportKind=kind;
+ if(message&&message!==lastStatusMessage){
+  lastStatusMessage=message;presenceStatus.textContent=message;}
+ renderPresence();
+}
+function clearPresenceData(){
+ realVisitors.clear();presenceCount=null;typingName=null;
+}
+function noteActivity(){lastActivityAt=Date.now();}
+function resetBackoff(){backoffMs=BACKOFF_MIN_MS;}
+function nextBackoffDelay(){
+ // Exponential reconnect backoff: 1s doubling to a 30s cap, with jitter.
+ const delay=Math.round(backoffMs*(0.75+Math.random()*0.5));
+ backoffMs=Math.min(BACKOFF_MAX_MS,backoffMs*2);
+ return delay;
+}
+function scheduleReconnect(gen,retry){
+ const delay=nextBackoffDelay();
+ setTransportState("UNAVAILABLE","none",
+  "Presence: UNAVAILABLE (SSE and poll fallback both failing). "+
+  "Reconnecting in "+Math.round(delay/100)/10+"s (backoff, cap 30s). No visitors shown.");
+ reconnectTimer=setTimeout(()=>{
+  reconnectTimer=null;
+  if(transportActive&&gen===transportGeneration)retry();
+ },delay);
+}
+function stopWatchdog(){
+ if(watchdogTimer){clearInterval(watchdogTimer);watchdogTimer=null;}
+}
+function startWatchdog(gen){
+ stopWatchdog();noteActivity();
+ watchdogTimer=setInterval(()=>{
+  if(!transportActive||gen!==transportGeneration||transportKind!=="sse")return;
+  if(Date.now()-lastActivityAt>=WATCHDOG_MS){
+   // Heartbeat watchdog: no event/heartbeat for 40s => DEGRADED, reconnect.
+   stopWatchdog();
+   if(eventSource){eventSource.close();eventSource=null;}
+   startPollFallback(gen,"watchdog stale: no event/heartbeat for 40s");
+  }
+ },1000);
+}
+function handlePresenceEvent(ev){
+ if(!ev||typeof ev!=="object")return;
+ if(ev.type==="hello"){
+  currentScreen=typeof ev.screen==="string"?ev.screen:null;
+  if(Array.isArray(ev.history))chatCount=ev.history.length;
+ }else if(ev.type==="presence"){
+  presenceCount=Number.isFinite(ev.count)?ev.count:null;
+ }else if(ev.type==="chat"){
+  chatCount+=1;
+ }else if(ev.type==="typing"){
+  typingName=typeof ev.name==="string"?ev.name:null;
+ }else if(ev.type==="screen"){
+  currentScreen=typeof ev.screen==="string"?ev.screen:null;
+ }else if(ev.type==="pointer"){
+  const x=Number(ev.x),y=Number(ev.y);
+  if(!(x>=0&&x<=1&&y>=0&&y<=1))return;
+  const key=String(ev.from||ev.label||"guest");
+  realVisitors.set(key,{
+   name:String(ev.label||"Guest").slice(0,40),
+   x:ISLAND.x+(x-.5)*24,          // real pointer x 0..1 -> island span
+   z:ISLAND.z+(y-.5)*20,          // real pointer y 0..1 -> island depth
+   c:visitorColor(key),lastSeen:Date.now()});
+ }
+ renderPresence();
+}
+function dispatchPresenceEvent(ev,seqHint){
+ if(!ev||typeof ev!=="object")return false;
+ const seq=Number.isFinite(ev.seq)?ev.seq
+  :(Number.isFinite(seqHint)?seqHint:null);
+ if(seq!==null){
+  if(seq<lastSeq&&ev.type==="hello")lastSeq=0; // server restarted: new seq epoch
+  if(seq<=lastSeq)return false;                // dedupe by lastSeq
+  lastSeq=seq;
+ }
+ noteActivity();
+ handlePresenceEvent(ev);
+ return true;
+}
+function derivePollBase(endpoint){
+ // Derive /poll from the /events base of the entered endpoint.
+ try{
+  const url=new URL(endpoint);
+  url.pathname=/\/events\/?$/.test(url.pathname)
+   ?url.pathname.replace(/\/events\/?$/,"/poll")
+   :url.pathname.replace(/\/?$/,"/poll");
+  url.search="";url.hash="";
+  return url.toString();
+ }catch(_){return "";}
+}
+function sleep(ms){return new Promise(resolve=>setTimeout(resolve,ms));}
+async function pollLoop(gen){
+ while(transportActive&&gen===transportGeneration){
+  pollController=("AbortController" in window)?new AbortController():null;
+  const timer=pollController
+   ?setTimeout(()=>pollController.abort(),POLL_TIMEOUT_MS):null;
+  try{
+   const opts={cache:"no-store"};
+   if(pollController)opts.signal=pollController.signal;
+   const res=await fetch(pollBase+"?since="+lastSeq,opts);
+   if(timer)clearTimeout(timer);
+   if(!res.ok)throw new Error("poll HTTP "+res.status);
+   const data=await res.json();
+   if(!data||data.ok!==true)throw new Error("poll response not ok");
+   if(!transportActive||gen!==transportGeneration)return;
+   if(Number.isFinite(data.seq)&&data.seq<lastSeq)lastSeq=0; // new seq epoch
+   resetBackoff();noteActivity();
+   setTransportState("DEGRADED","poll fallback",
+    "Presence: DEGRADED — poll fallback active, poll succeeding via "+
+    pollBase+"?since="+lastSeq+".");
+   if(Array.isArray(data.events)){
+    data.events.forEach(item=>{
+     if(!item||typeof item!=="object")return;
+     const payload=(item.data&&typeof item.data==="object")?item.data:{};
+     const ev=Object.assign({},payload,
+      {type:item.type||payload.type,seq:item.seq});
+     dispatchPresenceEvent(ev,item.seq);
+    });
+   }
+   if(Number.isFinite(data.seq))lastSeq=Math.max(lastSeq,data.seq);
+   renderPresence();
+   await sleep(POLL_PACE_MS); // pace the long-poll loop; never spin
+  }catch(err){
+   if(timer)clearTimeout(timer);
+   if(!transportActive||gen!==transportGeneration)return;
+   clearPresenceData();
+   scheduleReconnect(gen,()=>startSSE(gen));
+   return;
+  }
+ }
+}
+function startPollFallback(gen,reason){
+ if(!transportActive||gen!==transportGeneration)return;
+ setTransportState("DEGRADED","poll fallback",
+  "Presence: DEGRADED — "+reason+"; reconnecting via poll fallback "+
+  pollBase+"?since="+lastSeq+" …");
+ pollLoop(gen);
+}
+function startSSE(gen){
+ if(!transportActive||gen!==transportGeneration)return;
+ if(eventSource){eventSource.close();eventSource=null;}
+ setTransportState("UNAVAILABLE","sse",
+  "Presence: connecting (SSE) to "+currentEndpoint+" …");
+ let source;
+ try{source=new EventSource(currentEndpoint);}
+ catch(err){
+  startPollFallback(gen,"SSE endpoint invalid");
+  return;
+ }
+ eventSource=source;
+ source.onopen=()=>{
+  if(gen!==transportGeneration||eventSource!==source){source.close();return;}
+  resetBackoff();noteActivity();startWatchdog(gen);
+  setTransportState("LIVE","sse",
+   "Presence: LIVE — SSE connected to "+currentEndpoint+".");
+ };
+ source.onmessage=e=>{
+  if(gen!==transportGeneration||eventSource!==source)return;
+  let ev=null;try{ev=JSON.parse(e.data);}catch(_){return;}
+  const hint=e.lastEventId===""?null:Number(e.lastEventId);
+  dispatchPresenceEvent(ev,Number.isFinite(hint)?hint:null);
+ };
+ source.onerror=()=>{
+  if(gen!==transportGeneration||eventSource!==source)return;
+  // SSE failed or dropped: close it (stop native auto-reconnect) and
+  // fall back to the long-poll loop from the last seen seq.
+  source.close();eventSource=null;stopWatchdog();
+  startPollFallback(gen,"SSE connection failed or dropped");
+ };
+}
+function disconnectPresence(reason){
+ transportGeneration+=1;transportActive=false;
+ if(eventSource){eventSource.close();eventSource=null;}
+ if(pollController){pollController.abort();pollController=null;}
+ if(reconnectTimer){clearTimeout(reconnectTimer);reconnectTimer=null;}
+ stopWatchdog();clearPresenceData();resetBackoff();
+ setTransportState("UNAVAILABLE","none",
+  "Presence: UNAVAILABLE ("+reason+"). No visitors shown.");
+}
+sseConnectBtn.addEventListener("click",()=>{
+ const endpoint=sseEndpointEl.value.trim();
+ if(!endpoint){disconnectPresence("no endpoint entered");return;}
+ const derived=derivePollBase(endpoint);
+ if(!derived){disconnectPresence("invalid endpoint");return;}
+ transportGeneration+=1;
+ const gen=transportGeneration;
+ if(eventSource){eventSource.close();eventSource=null;}
+ if(pollController){pollController.abort();pollController=null;}
+ if(reconnectTimer){clearTimeout(reconnectTimer);reconnectTimer=null;}
+ stopWatchdog();resetBackoff();
+ currentEndpoint=endpoint;pollBase=derived;transportActive=true;
+ startSSE(gen); // SSE first; poll is the fallback transport
+});
+sseDisconnectBtn.addEventListener("click",()=>disconnectPresence("disconnected by operator"));
+renderPresence();
+// Motherboard circuit: real GitHub API read only. No token / no
+// connection / any failure -> every module UNAVAILABLE.
+const MODULES=["continuity","glassmac","shared-display","cocalc","github","android-node"];
+const modWrap=document.getElementById("modules");
+function renderModules(states){
+ modWrap.textContent="";
+ MODULES.forEach(name=>{
+  const st=(states&&states[name])||"UNAVAILABLE";
+  const row=document.createElement("div");row.className="module";
+  const left=document.createElement("span");
+  left.textContent=name+" ";
+  const small=document.createElement("small");small.textContent=st;
+  left.appendChild(small);
+  const btn=document.createElement("button");
+  btn.className="switch";btn.textContent="Connect";
+  btn.setAttribute("aria-label","Connect: attempt a real GitHub API read for the "+name+" module status");
+  btn.addEventListener("click",()=>readMotherboard());
+  row.appendChild(left);row.appendChild(btn);modWrap.appendChild(row);});
+}
+renderModules(null);
+
+// Private-repo read. Token: memory only, never stored/logged.
+const tokenEl=document.getElementById("token"),
+boardStatus=document.getElementById("boardStatus");
+document.getElementById("clearBtn").addEventListener("click",()=>{
+ tokenEl.value="";renderModules(null);
+ boardStatus.textContent="Token cleared. Motherboard: UNAVAILABLE (no GitHub connection).";});
+async function readMotherboard(){
+ const owner=document.getElementById("owner").value.trim(),
+       repo=document.getElementById("repo").value.trim(),
+       token=tokenEl.value.trim();
+ if(!owner||!repo||!token){
+  renderModules(null);
+  boardStatus.textContent="Motherboard: UNAVAILABLE — owner, repo and a read-only token are required for a real GitHub API read.";
+  return;}
+ boardStatus.textContent="Reading private motherboard.json via api.github.com …";
+ try{
+  const res=await fetch("https://api.github.com/repos/"+
+    encodeURIComponent(owner)+"/"+encodeURIComponent(repo)+
+    "/contents/motherboard.json",
+    {headers:{Authorization:"Bearer "+token,
+              Accept:"application/vnd.github+json"}});
+  if(!res.ok)throw new Error("HTTP "+res.status);
+  const data=await res.json();
+  const json=JSON.parse(atob(String(data.content||"").replace(/\n/g,"")));
+  const states={};
+  const list=Array.isArray(json.modules)?json.modules:[];
+  list.forEach(m=>{if(m&&m.name)states[m.name]=String(m.state||m.status||"READ");});
+  if(json.modules&&!Array.isArray(json.modules))
+   Object.keys(json.modules).forEach(k=>{
+    const m=json.modules[k];
+    states[k]=String((m&& (m.state||m.status))||"READ");});
+  renderModules(states);
+  boardStatus.textContent="Motherboard: LIVE read OK ("+owner+"/"+repo+
+   ") from api.github.com. Modules absent from motherboard.json read UNAVAILABLE. Token remains memory-only; Clear wipes it.";
+ }catch(err){
+  renderModules(null);
+  boardStatus.textContent="Motherboard: UNAVAILABLE — GitHub API read failed ("+
+   err.message+"). Check repo name, network, and read-only token scope.";
+ }
+}
+document.getElementById("readBtn").addEventListener("click",readMotherboard);
+</script>
+</body>
+</html>
