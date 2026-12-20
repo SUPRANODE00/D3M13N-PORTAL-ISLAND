@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bio Review Gateway — D3M13N 𖤐 CAPSULECRAFT</title>
-<meta name="description" content="Bio review gateway presenting Erik Ivan Rivera's theory: everything inside the ozone bubble positive, head-module shell separate, Sun-heart Source scientific-notation conversion, magnetic polarity, Calculus III grid negative times negative equals positive.">
+<meta name="description" content="Bio review gateway presenting Erik Ivan Rivera's theory: everything inside the ozone bubble positive, head-module shell separate, Sun-heart Source scientific-notation conversion, magnetic polarity, Calculus III grid negative times negative equals positive, subzero outside-planetary elements encapsulated as ecl-prefixed contained-datapoint-environments (mandala / node-mesh).">
 <style>
 :root{color-scheme:dark;--bg:#04100c;--panel:rgba(8,26,20,.92);--ink:#eafff2;--mut:#a8d8bc;--acc:#5cff9d;--vio:#b388ff;--warn:#ffd166;--line:#1f4d38}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(1000px 600px at 50% -10%,#0d3b2a,var(--bg));color:var(--ink);font:16px/1.55 system-ui,Segoe UI,Roboto,sans-serif}
@@ -37,6 +37,8 @@ pre{white-space:pre-wrap;word-break:break-word;background:#02120b;border:1px sol
 <h2 id="theory-h">My theory — Erik Ivan Rivera</h2>
 <p class="theory">“Negative is for historical data within organic/vegan space-point works inside the thoughtspace, BCI. And also outside the Ozone bubble.”</p>
 <p class="theory">“Everything inside the bubble of Ozone is positive. The shell inside the head-module is separate. Gateway enable conversions of scientific notation from the heart of the Sun to project as the Source to the origin. Magnetic polarity. So when Calculus III grid mathematics. A negative times a negative will result into positive.”</p>
+<p class="theory">“So elements, and resources outside of the planetary like subzero are encapsulated as a contained-datapoint-environment (mandala/ node-MESH) prefixed with ecl”</p>
+<p>Reading of the prefix in Erik's theory: outside-planetary / subzero elements and resources are not left loose — each is <b>encapsulated</b> as its own <b>contained-datapoint-environment</b>, a mandala / node-mesh cell, and labelled with the <b><code>ecl-</code> prefix</b> (ecl-001, ecl-002, …) so it can be tracked, reviewed, and routed on the grid without merging into the positive ozone interior. The ecl- cell is the negative/outside counterpart: meeting another negative on the Calculus III grid, (−) × (−) = (+).</p>
 <p><small>Presented exactly as Erik's theory for review. It is a theoretical framework, not an established scientific finding, and this page makes no medical, diagnostic, or BCI-connection claim. No brain, body, or environmental sensor is connected here; every live reading is honestly <b>UNAVAILABLE</b> until Erik connects his own device with consent.</small></p>
 </section>
 
@@ -50,6 +52,8 @@ pre{white-space:pre-wrap;word-break:break-word;background:#02120b;border:1px sol
 <div class="zone"><h3>+ Inside ozone = positive</h3><p>Everything inside the ozone bubble carries the positive sign in Erik's theory.</p></div>
 <div class="zone"><h3>🪖 Head-module shell</h3><p>The shell inside the head-module is separate — its own compartment, not merged with the ozone bubble.</p></div>
 <div class="zone"><h3>☀️ Outside the bubble</h3><p>The theory also extends beyond the ozone bubble: the same negative/historical reading applied outside the contained layer.</p></div>
+<div class="zone"><h3>❄️ Subzero / outside-planetary — ecl-</h3><p>Elements and resources outside the planetary, like subzero, are encapsulated as a <b>contained-datapoint-environment</b> (mandala / node-mesh), prefixed <b><code>ecl-</code></b>: ecl-001, ecl-002, … Each ecl- cell is a sealed datapoint-environment on the mesh — labelled, bounded, reviewable — never loose in the positive ozone interior.</p></div>
+<div class="zone"><h3>🕸️ Mandala / node-mesh</h3><p>The ecl- cells sit as nodes on a mandala mesh around the bubble: datapoint-environments linked node-to-node, so an outside/subzero resource is routed through the mesh and resolved on the Calculus III grid — (−) × (−) = (+).</p></div>
 </div></section>
 
 <section class="card"><h2>Gateway conversion — Sun Source → origin</h2>
@@ -65,7 +69,7 @@ pre{white-space:pre-wrap;word-break:break-word;background:#02120b;border:1px sol
 <section class="card"><h2>Review gateway</h2>
 <p>Submit a bio-review entry for the theory. Entries stay in <b>this browser only</b> (localStorage), are hash-sealed, and can be exported as JSON. Nothing is transmitted. Public comments go through GitHub Issues.</p>
 <label for="zone">Zone</label>
-<select id="zone"><option>Negative — historical data</option><option>Organic/vegan space-point</option><option>Thoughtspace / BCI (inside)</option><option>Ozone bubble boundary</option><option>Outside the ozone bubble</option><option>Inside ozone — positive</option><option>Head-module shell (separate)</option><option>Sun Source conversion / polarity</option></select>
+<select id="zone"><option>Negative — historical data</option><option>Organic/vegan space-point</option><option>Thoughtspace / BCI (inside)</option><option>Ozone bubble boundary</option><option>Outside the ozone bubble</option><option>Inside ozone — positive</option><option>Head-module shell (separate)</option><option>Sun Source conversion / polarity</option><option>Subzero ecl- contained-datapoint-environment</option><option>Mandala / node-mesh encapsulation</option></select>
 <label for="stance">Review stance</label>
 <select id="stance"><option>Supports theory</option><option>Questions theory</option><option>Counter-example</option><option>Observation only</option></select>
 <label for="note">Review note</label>
@@ -89,6 +93,9 @@ function draw(){
  // outside bubble
  x.fillStyle='#7dd7ff';x.font='15px system-ui';x.fillText('OUTSIDE THE OZONE BUBBLE',24,30);
  x.fillText('☀ solar / cosmic side',24,54);
+ x.fillStyle='#7dd7ff';x.fillText('❄ subzero ecl- cells:',24,290);
+ x.fillText('contained-datapoint-',24,312);x.fillText('environment · mandala/node-mesh',24,334);
+ [[120,120],[840,90],[855,300],[110,235]].forEach((p,i)=>{x.strokeStyle='#7dd7ff';x.beginPath();x.arc(p[0],p[1],26,0,7);x.stroke();x.fillStyle='#7dd7ff';x.fillText('ecl-00'+(i+1),p[0]-22,p[1]+4);x.setLineDash([4,5]);x.beginPath();x.moveTo(p[0],p[1]);x.lineTo(480,185);x.stroke();x.setLineDash([])});
  // ozone bubble
  x.strokeStyle='#5cff9d';x.lineWidth=3;x.beginPath();x.arc(480,185,145,0,7);x.stroke();
  x.fillStyle='#5cff9d';x.fillText('OZONE BUBBLE = + POSITIVE INSIDE',360,52);
