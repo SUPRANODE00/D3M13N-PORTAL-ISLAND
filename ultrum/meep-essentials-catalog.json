@@ -1,0 +1,102 @@
+{
+  "name": "ULTRUM Meep Essentials Service Potentials",
+  "attribution": "by ERIK IVAN RIVERA AKA \"S𖤐S\" DBA \"D3M13N 𖤐 CAPSULECRAFT\"",
+  "source": "https://meep.readthedocs.io/en/master/ (pasted by Erik 2026-12-19)",
+  "meep_installed": false,
+  "meep_run": false,
+  "state": "UNAVAILABLE",
+  "external_actions_enabled": false,
+  "note": "Symbolic catalog only. Meep FDTD not installed/run here; no fake LIVE.",
+  "essentials": [
+    {
+      "id": "materials",
+      "name": "Materials",
+      "detail": "anisotropic/dispersive epsilon/mu, loss/gain, nonlinear Kerr/Pockels, conductivity, saturable, gyrotropic, library refractive indices",
+      "potential": "capsule-core material assignment"
+    },
+    {
+      "id": "pml",
+      "name": "Perfectly Matched Layers",
+      "detail": "PML absorbing + Bloch-periodic + PEC boundaries",
+      "potential": "planet-edge absorption shell"
+    },
+    {
+      "id": "symmetry",
+      "name": "Exploiting Symmetry",
+      "detail": "even/odd mirror, 90/180 rotations",
+      "potential": "four-corners antipodal reduction"
+    },
+    {
+      "id": "yee",
+      "name": "Yee Lattice",
+      "detail": "staggered E/H grid, subpixel smoothing",
+      "potential": "node-mesh conduction grid"
+    },
+    {
+      "id": "mode_decomposition",
+      "name": "Mode Decomposition",
+      "detail": "S-parameters, eigenmode source",
+      "potential": "channel/port potentials"
+    },
+    {
+      "id": "dtft_poynting_ldos",
+      "name": "DTFT / Poynting / LDOS",
+      "detail": "flux, energy density, near-to-far, LDOS, Maxwell stress, absorbed power",
+      "potential": "radiating interval measurement model"
+    },
+    {
+      "id": "adjoint",
+      "name": "Adjoint Solver",
+      "detail": "inverse design/topology optimization",
+      "potential": "prism/chamber shape potentials"
+    },
+    {
+      "id": "sources",
+      "name": "Custom/Gaussian/Eigenmode Sources",
+      "detail": "arbitrary time/spatial current, waveguide/planewave, Gaussian beams",
+      "potential": "intent pulse source model"
+    },
+    {
+      "id": "frequency",
+      "name": "Frequency-Domain + Eigensolver",
+      "detail": "CW response, resonant modes",
+      "potential": "resonance labels"
+    },
+    {
+      "id": "parallel",
+      "name": "Parallel Meep MPI",
+      "detail": "distributed memory, 1d/2d/3d/cylindrical",
+      "potential": "swarm node scaling"
+    },
+    {
+      "id": "io",
+      "name": "HDF5 / GDS Import",
+      "detail": "epsilon/mu/field import-export, planar GDS",
+      "potential": "board/chipset geometry import"
+    }
+  ],
+  "tutorials": [
+    "Basics",
+    "Cylindrical Coordinates",
+    "Resonant Modes Waveguide Cavity",
+    "Material Dispersion",
+    "Third Harmonic Generation",
+    "Near-to-Far Field Spectra",
+    "Local Density of States",
+    "Optical Forces",
+    "Gyrotropic Media",
+    "Multilevel Atomic Susceptibility",
+    "Frequency-Domain Solver",
+    "Eigenmode Source",
+    "Custom Source",
+    "Mode Decomposition",
+    "GDS Import",
+    "Adjoint Solver",
+    "Casimir Forces (Scheme)"
+  ],
+  "interfaces": [
+    "Python",
+    "Scheme",
+    "C++"
+  ]
+}
