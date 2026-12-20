@@ -1,0 +1,27 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>D3M13N Central-Pillar Matrix</title><style>html,body{margin:0;height:100%;background:#010208;overflow:hidden}
+canvas{display:block;width:100%;height:100%}#chip{position:fixed;right:10px;bottom:10px;color:#9fd;font:12px monospace;opacity:.8}</style></head>
+<body><canvas id="c"></canvas><div id="chip">UNAVAILABLE · symbolic</div><script>
+// Screen-only 3D window: radiating electro-active dark space, binary digit tiers -9..9, -19.., -29..
+// Symbolic energy only; real telemetry UNAVAILABLE; external_actions_enabled=false. No network calls.
+const cv=document.getElementById('c'),x=cv.getContext('2d');let W,H,t=0;
+function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight}addEventListener('resize',rs);rs();
+const pts=[];for(let L=0;L<6;L++)for(let s=-9;s<=9;s++)pts.push({L,s,
+ label:L==0?''+s:(s<0?'-':'+')+(L*10+Math.abs(s)),bit:(L*19+s+9)%2,
+ a:(s+9)/18*Math.PI*2,r:60+L*55,z:L});
+for(let i=0;i<26;i++)pts.push({L:6,s:i-13,label:String.fromCharCode(65+i)+(i+1),bit:(i+1)%2,a:i/26*Math.PI*2,r:420,z:6});
+function frame(){t+=.008;x.fillStyle='rgba(1,2,8,.35)';x.fillRect(0,0,W,H);
+ const cx=W/2,cy=H/2,sc=Math.min(W,H)/900;
+ // central pillar
+ let g=x.createLinearGradient(cx,0,cx,H);g.addColorStop(0,'rgba(0,255,255,.0)');g.addColorStop(.5,'rgba(180,80,255,.55)');g.addColorStop(1,'rgba(0,255,255,0)');
+ x.fillStyle=g;x.fillRect(cx-3*sc,0,6*sc,H);
+ for(const p of pts){const rot=t*(p.L%2?-1:1)*.6,ang=p.a+rot,depth=1/(1+p.z*.18);
+  const px=cx+Math.cos(ang)*p.r*sc*depth*1.6,py=cy+Math.sin(ang)*p.r*sc*depth*.72+(p.z-3)*18*sc;
+  const pulse=.55+.45*Math.sin(t*3+p.a*4+p.z);
+  x.strokeStyle=p.bit?`rgba(0,255,220,${.25*pulse})`:`rgba(160,80,255,${.18*pulse})`;
+  x.beginPath();x.moveTo(cx,cy);x.lineTo(px,py);x.stroke();
+  x.fillStyle=p.bit?'#bffff2':'#d9b3ff';x.font=`${Math.max(9,15*depth*sc*1.4)}px monospace`;
+  x.textAlign='center';x.fillText(p.bit,px,py-8*sc);
+  x.fillStyle='rgba(220,230,255,.85)';x.fillText(p.label,px,py+10*sc);}
+ requestAnimationFrame(frame)}frame();
+</script></body></html>
