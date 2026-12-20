@@ -1,0 +1,3 @@
+name: Bug
+description: Report bug
+body: [{type: textarea, id: desc, attributes: {label: Description}}]
