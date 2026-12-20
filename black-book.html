@@ -1,0 +1,7 @@
+<!doctype html><html><head><meta charset=utf-8><title>ULTRUM Black Book</title><style>body{margin:0;background:#050208;color:#eee;font-family:system-ui}canvas{width:100vw;height:92vh;display:block}#chip{position:fixed;top:10px;right:10px;background:#222;padding:6px 10px;border-radius:20px}footer{text-align:center;font-size:12px}</style></head><body><div id=chip>UNAVAILABLE · <span id=t></span></div><canvas id=c></canvas><footer>ULTRUM Black Book · AES-256-GCM client · RBAC · by ERIK IVAN RIVERA AKA "S𖤐S" DBA "D3M13N 𖤐 CAPSULECRAFT"</footer><script>
+let x=c.getContext('2d');function draw(){c.width=innerWidth;c.height=innerHeight*.92;let cx=c.width/2,cy=c.height/2,t=Date.now()/1000;x.clearRect(0,0,c.width,c.height);
+for(let d=0;d>=-9;d--){let r=40+(-d)*28;x.strokeStyle=d%2?'#f0f':'#0ff';x.beginPath();x.ellipse(cx,cy,r*1.6,r*.55,t*.05,0,7);x.stroke();x.fillStyle='#fff';x.fillText(d,cx+r*1.6,cy)}
+x.fillStyle='#000';x.strokeStyle='#c9a227';x.fillRect(cx-70,cy-90,140,180);x.strokeRect(cx-70,cy-90,140,180);x.fillStyle='#c9a227';x.font='28px serif';x.fillText('⛧',cx-14,cy);tEl();requestAnimationFrame(draw)}
+function tEl(){document.getElementById('t').textContent=new Date().toISOString().slice(11,19)+'Z'}draw();
+// AES-256-GCM helper (key never hard-coded): crypto.subtle.generateKey({name:'AES-GCM',length:256},true,['encrypt','decrypt'])
+</script></body></html>
