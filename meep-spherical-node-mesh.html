@@ -1,0 +1,18 @@
+<!doctype html><html><head><meta charset=utf-8><title>Meep Spherical Node-Mesh</title><style>body{margin:0;background:#020108;color:#cfe;overflow:hidden;font-family:monospace}#c{width:100vw;height:100vh;display:block}#chip{position:fixed;top:8px;left:8px;font-size:12px}#attr{position:fixed;bottom:8px;left:8px;font-size:11px;opacity:.8}</style></head><body><canvas id=c></canvas><div id=chip>UNAVAILABLE real telemetry · <span id=utc></span> UTC device</div><div id=attr>by ERIK IVAN RIVERA AKA "S𖤐S" DBA "D3M13N 𖤐 CAPSULECRAFT"</div><script>
+const cv=document.getElementById('c'),x=cv.getContext('2d');function rs(){cv.width=innerWidth;cv.height=innerHeight}addEventListener('resize',rs);rs();
+setInterval(()=>utc.textContent=new Date().toISOString(),500);
+let t=0;function draw(){t+=.008;x.fillStyle='#020108';x.fillRect(0,0,cv.width,cv.height);let cx=cv.width/2,cy=cv.height/2,R=Math.min(cx,cy)*.62;
+ // ozone ring
+ x.strokeStyle='rgba(0,255,200,.5)';x.beginPath();x.arc(cx,cy,R*1.04,0,7);x.stroke();x.fillStyle='#0fc';x.fillText('ozone-start ~15km',cx+R*.7,cy-R*1.04);
+ // spherical mesh
+ for(let i=0;i<18;i++){x.strokeStyle='rgba(120,80,255,.35)';x.beginPath();x.ellipse(cx,cy,R*Math.abs(Math.cos(t+i*.35))+.1,R,0,0,7);x.stroke()}
+ for(let i=-6;i<=6;i++){x.strokeStyle='rgba(0,200,255,.25)';x.beginPath();x.ellipse(cx,cy,R,R*Math.sqrt(Math.max(0,1-(i/7)**2)),0,0,7);x.stroke()}
+ // four corners antipodal +90
+ let pts=[[cx-R,cy],[cx+R,cy],[cx,cy-R],[cx,cy+R]];pts.forEach((p,i)=>{x.fillStyle=i%2?'#f0f':'#ff0';x.beginPath();x.arc(p[0],p[1],6,0,7);x.fill();x.fillText('corner'+i+' '+(i==1?'antipode':i==2?'90°':''),p[0]+8,p[1])});
+ x.strokeStyle='rgba(255,255,0,.7)';x.beginPath();x.moveTo(cx-R,cy);x.lineTo(cx+R,cy);x.moveTo(cx,cy-R);x.lineTo(cx,cy+R);x.stroke();
+ // origin capsule core + sunward pole
+ x.fillStyle='#fff';x.beginPath();x.arc(cx,cy,8+2*Math.sin(t*3),0,7);x.fill();x.fillText('origin capsule-core',cx+12,cy);
+ x.strokeStyle='rgba(255,160,0,.8)';x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+R*1.5,cy-R*1.2);x.stroke();x.fillStyle='#fa0';x.fillText('Sunward UNAVAILABLE ephemeris · 1AU=1.496e11m',cx+R*.8,cy-R*1.15);
+ x.fillStyle='#cfe';x.fillText('Meep FDTD symbolic · volts/eV/OTA emulation · grad/div/curl ∇²',20,cv.height-30);
+ requestAnimationFrame(draw)}draw();
+</script></body></html>
