@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bio Review Gateway — D3M13N 𖤐 CAPSULECRAFT</title>
-<meta name="description" content="Bio review gateway presenting Erik Ivan Rivera's theory: negative as historical data within organic/vegan space-point works inside the thoughtspace, BCI, and also outside the ozone bubble.">
+<meta name="description" content="Bio review gateway presenting Erik Ivan Rivera's theory: everything inside the ozone bubble positive, head-module shell separate, Sun-heart Source scientific-notation conversion, magnetic polarity, Calculus III grid negative times negative equals positive.">
 <style>
 :root{color-scheme:dark;--bg:#04100c;--panel:rgba(8,26,20,.92);--ink:#eafff2;--mut:#a8d8bc;--acc:#5cff9d;--vio:#b388ff;--warn:#ffd166;--line:#1f4d38}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(1000px 600px at 50% -10%,#0d3b2a,var(--bg));color:var(--ink);font:16px/1.55 system-ui,Segoe UI,Roboto,sans-serif}
@@ -36,6 +36,7 @@ pre{white-space:pre-wrap;word-break:break-word;background:#02120b;border:1px sol
 <section class="card" aria-labelledby="theory-h">
 <h2 id="theory-h">My theory — Erik Ivan Rivera</h2>
 <p class="theory">“Negative is for historical data within organic/vegan space-point works inside the thoughtspace, BCI. And also outside the Ozone bubble.”</p>
+<p class="theory">“Everything inside the bubble of Ozone is positive. The shell inside the head-module is separate. Gateway enable conversions of scientific notation from the heart of the Sun to project as the Source to the origin. Magnetic polarity. So when Calculus III grid mathematics. A negative times a negative will result into positive.”</p>
 <p><small>Presented exactly as Erik's theory for review. It is a theoretical framework, not an established scientific finding, and this page makes no medical, diagnostic, or BCI-connection claim. No brain, body, or environmental sensor is connected here; every live reading is honestly <b>UNAVAILABLE</b> until Erik connects his own device with consent.</small></p>
 </section>
 
@@ -46,13 +47,25 @@ pre{white-space:pre-wrap;word-break:break-word;background:#02120b;border:1px sol
 <div class="zone"><h3>🌱 Organic / vegan space-point</h3><p>The living point of work — plant/organic reference frame where the space-point is anchored.</p></div>
 <div class="zone"><h3>🧠 Thoughtspace · BCI</h3><p>Inside: thoughtspace as the interior workspace; BCI as its interface label. Connection here: <b>UNAVAILABLE</b>, consent-gated, never faked.</p></div>
 <div class="zone"><h3>🫧 Ozone bubble</h3><p>The protective atmospheric shell — the boundary layer of the contained environment.</p></div>
+<div class="zone"><h3>+ Inside ozone = positive</h3><p>Everything inside the ozone bubble carries the positive sign in Erik's theory.</p></div>
+<div class="zone"><h3>🪖 Head-module shell</h3><p>The shell inside the head-module is separate — its own compartment, not merged with the ozone bubble.</p></div>
 <div class="zone"><h3>☀️ Outside the bubble</h3><p>The theory also extends beyond the ozone bubble: the same negative/historical reading applied outside the contained layer.</p></div>
 </div></section>
 
+<section class="card"><h2>Gateway conversion — Sun Source → origin</h2>
+<p>Scientific-notation converter: enter a value from the <b>heart of the Sun</b> (Source), project it to the <b>origin</b>, apply <b>magnetic polarity</b>, and read it on the <b>Calculus III grid</b>. Reference scale: Sun core ≈1.5×10<sup>7</sup> K, luminosity 3.828×10<sup>26</sup> W, 1 AU = 1.496×10<sup>11</sup> m (published constants, labelled).</p>
+<label for="mant">Mantissa</label><input id="mant" type="number" step="any" value="1.5">
+<label for="exp">Exponent (×10^)</label><input id="exp" type="number" step="1" value="7">
+<label for="pol">Magnetic polarity</label><select id="pol"><option value="1">+ positive (inside ozone)</option><option value="-1">− negative (historical / outside)</option></select>
+<label for="pol2">Second grid factor polarity</label><select id="pol2"><option value="-1">− negative</option><option value="1">+ positive</option></select>
+<div class="row"><button id="convert">Convert Source → origin</button></div>
+<pre id="convOut" aria-live="polite">(−) × (−) = (+) on the Calculus III grid.</pre>
+<p><small>Grid rule in Erik's theory: a negative times a negative results in positive — historical/outside (−) meeting historical/outside (−) resolves positive inside the bubble. Converter is arithmetic only; no sensor, BCI, or solar telemetry is connected (UNAVAILABLE).</small></p>
+</section>
 <section class="card"><h2>Review gateway</h2>
 <p>Submit a bio-review entry for the theory. Entries stay in <b>this browser only</b> (localStorage), are hash-sealed, and can be exported as JSON. Nothing is transmitted. Public comments go through GitHub Issues.</p>
 <label for="zone">Zone</label>
-<select id="zone"><option>Negative — historical data</option><option>Organic/vegan space-point</option><option>Thoughtspace / BCI (inside)</option><option>Ozone bubble boundary</option><option>Outside the ozone bubble</option></select>
+<select id="zone"><option>Negative — historical data</option><option>Organic/vegan space-point</option><option>Thoughtspace / BCI (inside)</option><option>Ozone bubble boundary</option><option>Outside the ozone bubble</option><option>Inside ozone — positive</option><option>Head-module shell (separate)</option><option>Sun Source conversion / polarity</option></select>
 <label for="stance">Review stance</label>
 <select id="stance"><option>Supports theory</option><option>Questions theory</option><option>Counter-example</option><option>Observation only</option></select>
 <label for="note">Review note</label>
@@ -78,12 +91,12 @@ function draw(){
  x.fillText('☀ solar / cosmic side',24,54);
  // ozone bubble
  x.strokeStyle='#5cff9d';x.lineWidth=3;x.beginPath();x.arc(480,185,145,0,7);x.stroke();
- x.fillStyle='#5cff9d';x.fillText('OZONE BUBBLE',415,52);
+ x.fillStyle='#5cff9d';x.fillText('OZONE BUBBLE = + POSITIVE INSIDE',360,52);
  // earth / organic point
  x.fillStyle='#123d2a';x.beginPath();x.arc(480,185,105,0,7);x.fill();
  x.strokeStyle='#2a7a52';x.stroke();
  x.fillStyle='#eafff2';x.fillText('🌱 organic / vegan',415,150);x.fillText('space-point',445,172);
- x.fillText('🧠 thoughtspace · BCI',405,205);
+ x.fillText('🧠 thoughtspace · BCI',405,205);x.fillText('head-module shell: SEPARATE',390,250);
  x.fillStyle='#ffd166';x.fillText('BCI: UNAVAILABLE',425,228);
  // negative historical layer
  x.strokeStyle='#b388ff';x.setLineDash([6,6]);x.beginPath();x.arc(480,185,72,0,7);x.stroke();x.setLineDash([]);
@@ -110,6 +123,18 @@ document.getElementById('add').onclick=async()=>{
 document.getElementById('export').onclick=()=>{
  const blob=new Blob([JSON.stringify({gateway:'Bio Review Gateway',theory_owner:'Erik Ivan Rivera',entries:load()},null,2)],{type:'application/json'});
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='bio-review-ledger.json';a.click();URL.revokeObjectURL(a.href);
+};
+document.getElementById('convert').onclick=()=>{
+ const m=parseFloat(document.getElementById('mant').value),e=parseInt(document.getElementById('exp').value,10);
+ const p1=+document.getElementById('pol').value,p2=+document.getElementById('pol2').value;
+ if(!isFinite(m)||!isFinite(e)){document.getElementById('convOut').textContent='Enter a numeric mantissa and exponent.';return}
+ const val=p1*m*Math.pow(10,e),prod=p1*p2;
+ const fmt=v=>{const a=Math.abs(v);if(a===0)return'0';const ex=Math.floor(Math.log10(a));return (v/Math.pow(10,ex)).toPrecision(4)+' ×10^'+ex};
+ document.getElementById('convOut').textContent=
+  'Source (heart of Sun): '+(p1<0?'−':'+')+Math.abs(m)+' ×10^'+e+'\n'+
+  'Projected to origin: '+fmt(val)+'  (decimal '+val.toExponential(4)+')\n'+
+  'Magnetic polarity: '+(p1<0?'− negative':' + positive')+' × '+(p2<0?'− negative':'+ positive')+' = '+(prod<0?'− negative':'+ POSITIVE')+'\n'+
+  'Calculus III grid: ('+(p1<0?'−':'+')+') × ('+(p2<0?'−':'+')+') = ('+(prod<0?'−':'+')+')'+(p1<0&&p2<0?'  — negative times negative = positive ✓':'');
 };
 render();
 </script></body></html>
