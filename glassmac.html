@@ -264,6 +264,7 @@ const APPS = [
   {id:"calc",    name:"Calc",     glyph:"±", cls:"g-calc",   w:300,h:460, x:420, y:70},
   {id:"clock",   name:"Clock",    glyph:"◷", cls:"g-clock",  w:380,h:380, x:330, y:90},
   {id:"settings",name:"Settings", glyph:"⚙", cls:"g-set",    w:500,h:440, x:260, y:76},
+  {id:"support", name:"Support",  glyph:"✚", cls:"g-files",  w:560,h:520, x:200, y:60},
 ];
 const PAGES = [
   {name:"Portal Island — home",        href:"index.html",                        glyph:"◆",cls:"g-portal"},
@@ -283,6 +284,8 @@ const PAGES = [
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let zTop = 100, front = null;
+const statsBump=(k)=>{try{const s=JSON.parse(localStorage.getItem("glassos-stats")||"{}");s[k]=(s[k]||0)+1;s.last=new Date().toISOString();localStorage.setItem("glassos-stats",JSON.stringify(s));}catch(_){}};
+statsBump("launches");
 const wins = {};
 
 /* ── Window bodies ─────────────────────────── */
@@ -337,7 +340,96 @@ function bodyHTML(id){
     <div class="row"><span>External actions</span><span class="chip">external_actions_enabled=<b>false</b></span></div>
     <div class="row"><span>Telemetry</span><span class="chip"><b>UNAVAILABLE</b></span></div>
     <p class="dim" style="margin-top:10px">Settings live in this tab only. Nothing is uploaded, tracked, or phoned home.</p>`;
+  if(id==="support") return `<h2 style="margin-top:0">Serialization</h2>
+    <div class="row"><span>Serial</span><b id="sup-serial">—</b></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0">
+      <button class="btn" id="sup-export">Export state JSON</button>
+      <label class="btn" style="cursor:pointer">Import state JSON<input type="file" id="sup-import" accept="application/json" hidden></label>
+    </div>
+    <p class="dim" id="sup-ser-msg">Serial + settings + note, stored only in this browser. Nothing is sent anywhere.</p>
+    <h2>Troubleshooting</h2>
+    <div id="sup-checks"><p class="dim">Running checks…</p></div>
+    <button class="btn" id="sup-rerun">Re-run checks</button>
+    <h2>Tracking statistics</h2>
+    <div id="sup-stats"></div>
+    <p class="dim">Local counters only, in this browser — no telemetry is transmitted. Grade = share of troubleshooting checks passing.</p>
+    <h2>User comments</h2>
+    <p>Comment, report a bug, or request a feature on GitHub:</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <a class="btn" target="_blank" rel="noopener" href="https://github.com/SUPRANODE00/D3M13N-PORTAL-ISLAND/issues/new?title=Glass%20OS%3A%20">New Issue / comment</a>
+      <a class="btn" target="_blank" rel="noopener" href="https://github.com/SUPRANODE00/D3M13N-PORTAL-ISLAND/issues">All Issues</a>
+      <a class="btn" target="_blank" rel="noopener" href="https://github.com/SUPRANODE00/D3M13N-PORTAL-ISLAND/discussions">Discussions</a>
+    </div>
+    <p class="dim">Issues are open now. If Discussions shows not found, the owner enables it in repo Settings → Features → Discussions.</p>
+    <p class="dim">by ERIK IVAN RIVERA AKA "S𖤐S" DBA "D3M13N 𖤐 CAPSULECRAFT"</p>`;
   return "";
+}
+
+
+/* ── Support: serialization, troubleshooting, statistics, comments ── */
+function glassSerial(){
+  try{ let s=localStorage.getItem("glassos-serial");
+    if(!s){ s="GLASS-"+[...crypto.getRandomValues(new Uint8Array(4))].map(b=>b.toString(16).padStart(2,"0")).join("").toUpperCase();
+      localStorage.setItem("glassos-serial",s); }
+    return s; }catch(_){ return "UNAVAILABLE"; }
+}
+async function supportChecks(){
+  const checks=[];
+  const add=(name,ok,detail)=>checks.push({name,ok:!!ok,detail});
+  add("Online", navigator.onLine, navigator.onLine?"browser reports online":"browser reports offline");
+  add("Secure context", window.isSecureContext, window.isSecureContext?"https/localhost":"not secure — install/SW may be blocked");
+  let sw=false,swd="no service worker";
+  try{ if("serviceWorker" in navigator){ const r=await navigator.serviceWorker.getRegistration(); sw=!!r; swd=r?("scope "+r.scope):"not registered yet — reload once"; } }catch(e){ swd=String(e); }
+  add("Service worker (offline)", sw, swd);
+  add("App manifest", !!document.querySelector('link[rel="manifest"]'), document.querySelector('link[rel="manifest"]')?"glass-os.webmanifest linked":"manifest link missing");
+  let ls=false; try{ localStorage.setItem("glassos-probe","1"); localStorage.removeItem("glassos-probe"); ls=true; }catch(_){}
+  add("Local storage", ls, ls?"writable (serial/notes/stats)":"blocked — serial/notes unavailable");
+  const standalone=matchMedia("(display-mode: standalone)").matches;
+  add("Installed (standalone)", standalone, standalone?"running as installed app":"running in browser tab — Install Glass OS / Add to Home Screen");
+  add("Battery API", !!navigator.getBattery, navigator.getBattery?"exposed by browser":"UNAVAILABLE in this browser — never faked");
+  add("Viewport", innerWidth>=320, innerWidth+"×"+innerHeight);
+  return checks;
+}
+function initSupport(el){
+  el.querySelector("#sup-serial").textContent=glassSerial();
+  const msg=el.querySelector("#sup-ser-msg");
+  el.querySelector("#sup-export").addEventListener("click",()=>{
+    let note=""; try{ note=localStorage.getItem("glassos-note")||""; }catch(_){}
+    const state={app:"D3M13N Glass OS",serial:glassSerial(),exported_at:new Date().toISOString(),
+      wallpaper:document.body.className,note,
+      attribution:'by ERIK IVAN RIVERA AKA "S𖤐S" DBA "D3M13N 𖤐 CAPSULECRAFT"'};
+    const a=document.createElement("a");
+    a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:"application/json"}));
+    a.download="glass-os-state-"+state.serial+".json"; a.click(); URL.revokeObjectURL(a.href);
+    msg.textContent="Exported "+state.serial+" — keep the file; import restores serial, wallpaper, note.";
+  });
+  el.querySelector("#sup-import").addEventListener("change",async e=>{
+    try{ const state=JSON.parse(await e.target.files[0].text());
+      if(state.app!=="D3M13N Glass OS"||!/^GLASS-[0-9A-F]{8}$/.test(state.serial||"")) throw new Error("not a Glass OS state file");
+      localStorage.setItem("glassos-serial",state.serial);
+      if(typeof state.note==="string") localStorage.setItem("glassos-note",state.note);
+      document.body.className=["","wall-abyss","wall-ocean","wall-ember"].includes(state.wallpaper)?state.wallpaper:"";
+      el.querySelector("#sup-serial").textContent=state.serial;
+      msg.textContent="Imported "+state.serial+" — wallpaper + note restored.";
+    }catch(err){ msg.textContent="Import failed: "+err.message; }
+  });
+  const render=async()=>{
+    const checks=await supportChecks();
+    const passed=checks.filter(c=>c.ok).length;
+    const pct=Math.round(100*passed/checks.length);
+    const grade=pct>=90?"A":pct>=75?"B":pct>=60?"C":pct>=45?"D":"F";
+    el.querySelector("#sup-checks").innerHTML=checks.map(c=>
+      `<div class="row"><span>${c.ok?"✓":"✗"} ${esc(c.name)}</span><span class="dim">${esc(c.detail)}</span></div>`).join("");
+    let s={}; try{ s=JSON.parse(localStorage.getItem("glassos-stats")||"{}"); }catch(_){}
+    const opens=Object.entries(s).filter(([k])=>k.startsWith("opens:")).sort((a,b)=>b[1]-a[1]);
+    el.querySelector("#sup-stats").innerHTML=
+      `<div class="row"><span>Health grade</span><b>${grade} · ${pct}% (${passed}/${checks.length} checks)</b></div>
+       <div class="row"><span>Launches (this browser)</span><b>${s.launches||0}</b></div>
+       <div class="row"><span>Last activity</span><b>${esc(s.last||"UNAVAILABLE")}</b></div>`+
+      opens.map(([k,v])=>`<div class="row"><span>Opened ${esc(k.slice(6))}</span><b>${v}</b></div>`).join("");
+  };
+  el.querySelector("#sup-rerun").addEventListener("click",render);
+  render();
 }
 
 /* ── Window manager ────────────────────────── */
@@ -373,6 +465,7 @@ function makeWindow(app){
   if(app.id==="calc") initCalc(el);
   if(app.id==="web") initWeb(el);
   if(app.id==="settings") initSettings(el);
+  if(app.id==="support") initSupport(el);
   if(app.id==="files") el.querySelectorAll("[data-page]").forEach(a =>
     a.addEventListener("click", e => { if(e.ctrlKey||e.metaKey) return;
       e.preventDefault(); openApp("web"); loadPage(a.dataset.page); }));
@@ -384,6 +477,7 @@ function focus(id){
   if(wins[id]) wins[id].style.zIndex = ++zTop;
 }
 function openApp(id){
+  statsBump("opens:"+id);
   const app = APPS.find(a=>a.id===id) || {id:"book",name:"Black Book"};
   if(id==="book" || id==="ultra"){
     openApp("web"); loadPage(id==="book" ? "black-book.html" : "ultrum.html"); return;
