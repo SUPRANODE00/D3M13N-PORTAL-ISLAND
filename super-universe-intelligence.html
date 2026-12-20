@@ -1,0 +1,30 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Super-Universe Intelligence — D3M13N</title>
+<style>html,body{margin:0;height:100%;background:#010208;overflow:hidden}canvas{display:block;width:100vw;height:100vh}
+#chip{position:fixed;top:10px;right:12px;color:#9df;font:12px monospace;background:rgba(0,0,20,.55);padding:4px 8px;border:1px solid #256;border-radius:12px}
+#attr{position:fixed;bottom:8px;left:12px;color:#789;font:11px monospace}</style></head>
+<body><canvas id="c"></canvas><div id="chip">UNAVAILABLE · SYMBOLIC EMULATION</div>
+<div id="attr">by ERIK IVAN RIVERA AKA "S𖤐S" DBA "D3M13N 𖤐 CAPSULECRAFT"</div>
+<script>
+const cv=document.getElementById('c'),x=cv.getContext('2d');let W,H,t=0;
+function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight}addEventListener('resize',rs);rs();
+// deterministic nodes: torus lattice + cosmic web + earth sphere
+let nodes=[];for(let i=0;i<900;i++){let a=i*2.39996,r=40+((i*37)%320);nodes.push({a,r,z:(i%64)/64,s:i%3})}
+function frame(){t+=.004;x.fillStyle='rgba(1,2,8,.28)';x.fillRect(0,0,W,H);let cx=W/2,cy=H/2;
+ // cosmic web filaments
+ x.strokeStyle='rgba(90,140,255,.18)';for(let i=0;i<nodes.length;i+=7){let n=nodes[i],m=nodes[(i+37)%nodes.length];
+  x.beginPath();x.moveTo(cx+Math.cos(n.a+t)*n.r,cy+Math.sin(n.a+t)*n.r*.62);x.lineTo(cx+Math.cos(m.a+t)*m.r,cy+Math.sin(m.a+t)*m.r*.62);x.stroke()}
+ // torus rings (Blue Gene 32x32x64 symbolic)
+ for(let k=0;k<3;k++){x.strokeStyle=['rgba(0,255,220,.5)','rgba(180,90,255,.45)','rgba(255,190,60,.4)'][k];
+  x.beginPath();x.ellipse(cx,cy,150+k*55,58+k*24,t*(k%2?-.3:.3),0,7);x.stroke()}
+ // earth sphere
+ let g=x.createRadialGradient(cx-30,cy-30,10,cx,cy,110);g.addColorStop(0,'#7fd4ff');g.addColorStop(.6,'#1450a0');g.addColorStop(1,'#020a24');
+ x.fillStyle=g;x.beginPath();x.arc(cx,cy,105,0,7);x.fill();
+ x.strokeStyle='rgba(140,220,255,.35)';for(let i=-2;i<3;i++){x.beginPath();x.ellipse(cx,cy,105,Math.abs(105*Math.cos(i*.55+t))*.9+4,0,0,7);x.stroke()}
+ // nodes
+ for(let n of nodes){x.fillStyle=['#0ff','#c8f','#fc6'][n.s];x.fillRect(cx+Math.cos(n.a+t)*n.r,cy+Math.sin(n.a+t)*n.r*.62,2,2)}
+ x.fillStyle='#dff';x.font='13px monospace';x.textAlign='center';
+ x.fillText('SUPER-UNIVERSE INTELLIGENCE · torus · FDTD · Earth twin · cosmic web',cx,34);
+ x.fillText(new Date().toISOString()+' UTC (device)',cx,H-30);
+ requestAnimationFrame(frame)}frame();
+</script></body></html>
