@@ -32,4 +32,18 @@ function frame(){t+=.004;x.fillStyle='rgba(1,2,8,.28)';x.fillRect(0,0,W,H);let c
  x.fillText('ULTRUM · hermaphrodite universe · dual polarity +/− union of opposites · torus · FDTD',cx,34);
  x.fillText(new Date().toISOString()+' UTC (device)',cx,H-30);
  requestAnimationFrame(frame)}frame();
-</script></body></html>
+</script><div id="mind" style="position:fixed;right:12px;bottom:28px;color:#cfe;font:12px monospace;background:rgba(0,0,24,.72);border:1px solid #356;border-radius:10px;padding:8px;width:250px">
+<b>MIND-FEED</b> explicit only · no mind reading<br>
+<label><input type="checkbox" id="consent"> I consent (Erik)</label><br>
+<input id="msg" placeholder="/objective intent..." style="width:96%;margin:4px 0">
+<button id="feed">Feed intent</button> <button id="ring">Ring HR</button> <button id="loc">Coarse loc</button>
+<div id="mindout">UNAVAILABLE</div></div>
+<script>
+let journal=[];
+function out(s){document.getElementById('mindout').textContent=s}
+function need(){if(!document.getElementById('consent').checked){out('CONSENT REQUIRED');return false}return true}
+document.getElementById('feed').onclick=()=>{if(!need())return;let v=document.getElementById('msg').value.trim();if(!v)return;journal.push({ts:new Date().toISOString(),channel:'message_box',text:v});out('CONFIGURED_NOT_VERIFIED entries='+journal.length)};
+document.getElementById('ring').onclick=async()=>{if(!need())return;if(!navigator.bluetooth){out('Web Bluetooth UNAVAILABLE');return}try{let d=await navigator.bluetooth.requestDevice({filters:[{services:['heart_rate']}]});let s=await d.gatt.connect();let svc=await s.getPrimaryService('heart_rate');let ch=await svc.getCharacteristic('heart_rate_measurement');await ch.startNotifications();ch.addEventListener('characteristicvaluechanged',e=>{let v=e.target.value;let hr=(v.getUint8(0)&1)?v.getUint16(1,true):v.getUint8(1);journal.push({ts:new Date().toISOString(),channel:'ring_hr',hr_bpm:hr});out('RING HR '+hr+' bpm entries='+journal.length)});out('RING CONNECTED consent-gated')}catch(e){out('RING UNAVAILABLE '+e.name)}};
+document.getElementById('loc').onclick=()=>{if(!need())return;navigator.geolocation.getCurrentPosition(p=>{let lat=+p.coords.latitude.toFixed(2),lon=+p.coords.longitude.toFixed(2);journal.push({ts:new Date().toISOString(),channel:'location_coarse',lat,lon});out('COARSE '+lat+','+lon)},()=>out('LOCATION UNAVAILABLE'))};
+</script>
+</body></html>
