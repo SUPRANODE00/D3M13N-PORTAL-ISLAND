@@ -1,0 +1,16 @@
+{
+  "packageId": "com.d3m13n.capsulecraft.glassos",
+  "host": "supranode00.github.io",
+  "name": "D3M13N Glass OS",
+  "launcherName": "Glass OS",
+  "display": "standalone",
+  "themeColor": "#0b0e1a",
+  "backgroundColor": "#0b0e1a",
+  "startUrl": "/D3M13N-PORTAL-ISLAND/glassmac.html",
+  "iconUrl": "https://supranode00.github.io/D3M13N-PORTAL-ISLAND/assets/glass-os-icon-512.png",
+  "maskableIconUrl": "https://supranode00.github.io/D3M13N-PORTAL-ISLAND/assets/glass-os-icon-maskable-512.png",
+  "webManifestUrl": "https://supranode00.github.io/D3M13N-PORTAL-ISLAND/glass-os.webmanifest",
+  "fallbackType": "customtabs",
+  "enableNotifications": false,
+  "shortcuts": []
+}

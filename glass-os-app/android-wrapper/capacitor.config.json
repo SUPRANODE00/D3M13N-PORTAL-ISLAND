@@ -1,0 +1,6 @@
+{
+  "appId": "com.d3m13n.capsulecraft.glassos",
+  "appName": "D3M13N Glass OS",
+  "webDir": ".",
+  "server": { "url": "https://supranode00.github.io/D3M13N-PORTAL-ISLAND/glassmac.html", "cleartext": false }
+}
