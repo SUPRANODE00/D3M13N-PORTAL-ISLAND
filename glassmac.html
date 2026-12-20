@@ -4,6 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>D3M13N Glass OS — Browser Emulator</title>
+<link rel="manifest" href="glass-os.webmanifest">
+<meta name="theme-color" content="#0b0e1a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Glass OS">
+<link rel="icon" href="assets/glass-os-icon-192.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/glass-os-icon-192.svg">
 <meta name="description" content="Apple OS-like browser desktop emulator: menu bar, dock, draggable windows. Original emulation, no Apple assets.">
 <style>
 :root{
@@ -656,6 +664,14 @@ if(navigator.getBattery){
 
 /* Boot: About + Files open, like a first-run desktop. */
 openApp("files"); openApp("about");
+</script>
+<button id="installApp" hidden style="position:fixed;right:14px;bottom:96px;z-index:9999;padding:10px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(22,26,38,.85);color:#f5f7ff;font:600 14px system-ui;cursor:pointer;backdrop-filter:blur(12px)">Install Glass OS</button>
+<script>
+if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("glass-os-sw.js").catch(()=>{}));}
+let deferredPrompt=null;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;document.getElementById("installApp").hidden=false;});
+document.getElementById("installApp").addEventListener("click",async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;document.getElementById("installApp").hidden=true;});
+addEventListener("appinstalled",()=>{document.getElementById("installApp").hidden=true;});
 </script>
 </body>
 </html>
