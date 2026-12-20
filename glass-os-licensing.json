@@ -1,0 +1,51 @@
+{
+  "product": "D3M13N Glass OS",
+  "owner": "Erik Ivan Rivera",
+  "attribution": "by ERIK IVAN RIVERA AKA \"S𖤐S\" DBA \"D3M13N 𖤐 CAPSULECRAFT\"",
+  "not_apple_not_mac": true,
+  "payment_collection": "DISABLED",
+  "external_actions_enabled": false,
+  "tiers": [
+    {
+      "id": "trial",
+      "name": "Trial download",
+      "price": "FREE",
+      "amount": 0,
+      "currency": "UNSET",
+      "download": "Install the PWA from glassmac.html (Install Glass OS button / Add to Home Screen)",
+      "includes": [
+        "Glass OS emulator",
+        "Dock, menu bar, windows",
+        "Offline service-worker cache",
+        "Trial updates"
+      ]
+    },
+    {
+      "id": "full",
+      "name": "Full version",
+      "price": "UNSET",
+      "amount": "UNSET",
+      "currency": "UNSET",
+      "purchase": "UNAVAILABLE — no payment collected yet; Erik sets amount and payment route",
+      "includes": [
+        "Full Glass OS",
+        "All apps",
+        "Priority updates"
+      ]
+    },
+    {
+      "id": "updates",
+      "name": "OS updates",
+      "price": "UNSET",
+      "amount": "UNSET",
+      "currency": "UNSET",
+      "policy": "Trial updates included; full-version update fee UNSET, decided by Erik before any charge"
+    }
+  ],
+  "fees": {
+    "trial": 0,
+    "full_version": "UNSET",
+    "updates": "UNSET",
+    "collected_now": 0
+  }
+}

@@ -1,5 +1,5 @@
-const CACHE="glass-os-v1";
-const ASSETS=["./glassmac.html","./glass-os.webmanifest","./assets/glass-os-icon-192.svg","./assets/glass-os-icon-512.svg","./assets/glass-os-icon-maskable-512.svg"];
+const CACHE="glass-os-v2";
+const ASSETS=["./glassmac.html","./glass-os.webmanifest","./glass-os-licensing.json","./assets/glass-os-icon-192.svg","./assets/glass-os-icon-512.svg","./assets/glass-os-icon-maskable-512.svg"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener("fetch",e=>{

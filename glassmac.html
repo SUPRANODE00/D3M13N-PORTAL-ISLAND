@@ -673,5 +673,21 @@ addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;d
 document.getElementById("installApp").addEventListener("click",async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;document.getElementById("installApp").hidden=true;});
 addEventListener("appinstalled",()=>{document.getElementById("installApp").hidden=true;});
 </script>
+<button id="licenseChip" style="position:fixed;left:14px;bottom:96px;z-index:9999;padding:10px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(22,26,38,.85);color:#f5f7ff;font:600 14px system-ui;cursor:pointer;backdrop-filter:blur(12px)">Trial FREE · Full UNSET</button>
+<div id="licenseModal" hidden style="position:fixed;inset:0;z-index:10000;background:rgba(4,6,14,.72);display:flex;align-items:center;justify-content:center;padding:18px">
+ <div style="max-width:460px;width:100%;background:rgba(22,26,38,.96);border:1px solid rgba(255,255,255,.25);border-radius:20px;padding:22px;color:#f5f7ff;font:15px/1.55 system-ui">
+  <h2 style="margin:0 0 10px">D3M13N Glass OS</h2>
+  <p><b>Trial download — FREE.</b> Tap Install Glass OS, or Add to Home Screen. Offline after first load.</p>
+  <p><b>Full version — amount UNSET.</b> Purchase not open yet; no payment collected.</p>
+  <p><b>Fees:</b> trial FREE · full UNSET · trial updates included · full updates UNSET.</p>
+  <p style="opacity:.75">Owner: Erik Ivan Rivera. Not Apple, not Mac.</p>
+  <button id="licenseClose" style="margin-top:8px;padding:9px 18px;border-radius:999px;border:0;background:#7c5cff;color:#fff;font:600 14px system-ui;cursor:pointer">Close</button>
+ </div>
+</div>
+<script>
+document.getElementById("licenseChip").addEventListener("click",()=>{document.getElementById("licenseModal").hidden=false;});
+document.getElementById("licenseClose").addEventListener("click",()=>{document.getElementById("licenseModal").hidden=true;});
+document.getElementById("licenseModal").addEventListener("click",e=>{if(e.target.id==="licenseModal")e.target.hidden=true;});
+</script>
 </body>
 </html>
