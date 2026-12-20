@@ -3,7 +3,7 @@
 <style>html,body{margin:0;height:100%;background:#010208;overflow:hidden}canvas{display:block;width:100vw;height:100vh}
 #chip{position:fixed;top:10px;right:12px;color:#9df;font:12px monospace;background:rgba(0,0,20,.55);padding:4px 8px;border:1px solid #256;border-radius:12px}
 #attr{position:fixed;bottom:8px;left:12px;color:#789;font:11px monospace}</style></head>
-<body><canvas id="c"></canvas><div id="chip">UNAVAILABLE · SYMBOLIC EMULATION</div>
+<body><canvas id="c"></canvas><div id="chip">UNAVAILABLE · SYMBOLIC EMULATION</div><script>const q=new URLSearchParams(location.search).get('state');const ok=['UNAVAILABLE','CONFIGURED','VERIFIED','LIVE'];if(ok.includes(q))document.getElementById('chip').textContent=q+(q==='LIVE'?' · HEARTBEAT VERIFIED':' · SYMBOLIC EMULATION');</script>
 <div id="attr">by ERIK IVAN RIVERA AKA "S𖤐S" DBA "D3M13N 𖤐 CAPSULECRAFT"</div>
 <script>
 const cv=document.getElementById('c'),x=cv.getContext('2d');let W,H,t=0;
