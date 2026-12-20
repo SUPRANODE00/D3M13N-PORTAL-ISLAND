@@ -353,6 +353,20 @@ function bodyHTML(id){
     <h2>Tracking statistics</h2>
     <div id="sup-stats"></div>
     <p class="dim">Local counters only, in this browser — no telemetry is transmitted. Grade = share of troubleshooting checks passing.</p>
+    <h2>Downloads (tracked locally)</h2>
+    <div id="sup-downloads"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0">
+      <a class="btn" id="sup-dl-pkg" target="_blank" rel="noopener" href="https://github.com/SUPRANODE00/D3M13N-PORTAL-ISLAND/archive/refs/heads/main.zip">Download app package (GitHub zip)</a>
+    </div>
+    <p class="dim">Download/install/export counts are kept only in this browser. Nothing is transmitted.</p>
+    <h2>Connectivity &amp; sensors</h2>
+    <div id="sup-hw"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0">
+      <button class="btn" id="sup-ble">Consent: scan BLE</button>
+      <button class="btn" id="sup-nfc">Consent: read NFC</button>
+      <button class="btn" id="sup-sensors">Consent: motion sensors</button>
+    </div>
+    <p class="dim" id="sup-hw-msg">Panels are UNAVAILABLE until a real browser API answers after your consent tap. No raw MAC address is ever collected, shown, or stored.</p>
     <h2>User comments</h2>
     <p>Comment, report a bug, or request a feature on GitHub:</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -401,7 +415,7 @@ function initSupport(el){
     const a=document.createElement("a");
     a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:"application/json"}));
     a.download="glass-os-state-"+state.serial+".json"; a.click(); URL.revokeObjectURL(a.href);
-    msg.textContent="Exported "+state.serial+" — keep the file; import restores serial, wallpaper, note.";
+    statsBump("downloads:export"); msg.textContent="Exported "+state.serial+" — keep the file; import restores serial, wallpaper, note.";
   });
   el.querySelector("#sup-import").addEventListener("change",async e=>{
     try{ const state=JSON.parse(await e.target.files[0].text());
@@ -428,6 +442,48 @@ function initSupport(el){
        <div class="row"><span>Last activity</span><b>${esc(s.last||"UNAVAILABLE")}</b></div>`+
       opens.map(([k,v])=>`<div class="row"><span>Opened ${esc(k.slice(6))}</span><b>${v}</b></div>`).join("");
   };
+
+  const dlRender=()=>{ let s={}; try{ s=JSON.parse(localStorage.getItem("glassos-stats")||"{}"); }catch(_){}
+    el.querySelector("#sup-downloads").innerHTML=
+      [["Package downloads",s["downloads:package"]||0],["Install taps",s["downloads:install"]||0],
+       ["Installed",s["downloads:installed"]||0],["State exports",s["downloads:export"]||0]]
+      .map(([k,v])=>`<div class="row"><span>${k} (this browser)</span><b>${v}</b></div>`).join(""); };
+  el.querySelector("#sup-dl-pkg").addEventListener("click",()=>{ statsBump("downloads:package"); setTimeout(dlRender,50); });
+  dlRender();
+  const hwMsg=el.querySelector("#sup-hw-msg");
+  const conn=navigator.connection||{};
+  const hwRows=[
+    ["MAC address","UNAVAILABLE — never collected, shown, or stored"],
+    ["Bluetooth LE (BLE)", navigator.bluetooth?"consent tap required":"UNAVAILABLE in this browser"],
+    ["NFC", ("NDEFReader" in window)?"consent tap required":"UNAVAILABLE in this browser"],
+    ["WiFi", conn.type?("type "+conn.type):"UNAVAILABLE — browser does not expose WiFi details"],
+    ["Cellular", conn.effectiveType?("effective "+conn.effectiveType+(conn.downlink?" · ~"+conn.downlink+" Mbps":"")):"UNAVAILABLE — no cellular API"],
+    ["eSIM / SIM","UNAVAILABLE — no web API; manage in device settings"],
+    ["Motion sensors", ("DeviceOrientationEvent" in window)?"consent tap required":"UNAVAILABLE in this browser"],
+    ["Geolocation","consent-gated in browser — not requested by Glass OS"],
+  ];
+  el.querySelector("#sup-hw").innerHTML=hwRows.map(([k,v])=>
+    `<div class="row"><span>${esc(k)}</span><span class="dim">${esc(v)}</span></div>`).join("");
+  el.querySelector("#sup-ble").addEventListener("click",async()=>{
+    if(!navigator.bluetooth){ hwMsg.textContent="BLE UNAVAILABLE in this browser (Chrome/Edge + HTTPS required)."; return; }
+    try{ const d=await navigator.bluetooth.requestDevice({acceptAllDevices:true});
+      hwMsg.textContent="BLE consent granted: "+(d.name||"unnamed device")+" — identifier/MAC not shown or stored.";
+    }catch(e){ hwMsg.textContent="BLE scan cancelled/unavailable: "+e.message; }
+  });
+  el.querySelector("#sup-nfc").addEventListener("click",async()=>{
+    if(!("NDEFReader" in window)){ hwMsg.textContent="NFC UNAVAILABLE in this browser/device."; return; }
+    try{ const r=new NDEFReader(); await r.scan();
+      hwMsg.textContent="NFC scanning after consent — tap a tag. Serial/MAC not shown or stored.";
+      r.onreading=ev=>{ hwMsg.textContent="NFC tag read: "+ev.message.records.length+" record(s). Serial not shown or stored."; };
+    }catch(e){ hwMsg.textContent="NFC unavailable: "+e.message; }
+  });
+  el.querySelector("#sup-sensors").addEventListener("click",async()=>{
+    try{ if(typeof DeviceOrientationEvent!=="undefined"&&DeviceOrientationEvent.requestPermission){
+        const res=await DeviceOrientationEvent.requestPermission();
+        hwMsg.textContent="Motion sensor permission: "+res;
+      } else hwMsg.textContent=("DeviceOrientationEvent" in window)?"Motion sensors exposed by browser — no values stored.":"Motion sensors UNAVAILABLE.";
+    }catch(e){ hwMsg.textContent="Motion sensors unavailable: "+e.message; }
+  });
   el.querySelector("#sup-rerun").addEventListener("click",render);
   render();
 }
@@ -764,8 +820,8 @@ openApp("files"); openApp("about");
 if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("glass-os-sw.js").catch(()=>{}));}
 let deferredPrompt=null;
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;document.getElementById("installApp").hidden=false;});
-document.getElementById("installApp").addEventListener("click",async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;document.getElementById("installApp").hidden=true;});
-addEventListener("appinstalled",()=>{document.getElementById("installApp").hidden=true;});
+document.getElementById("installApp").addEventListener("click",async()=>{try{const s=JSON.parse(localStorage.getItem("glassos-stats")||"{}");s["downloads:install"]=(s["downloads:install"]||0)+1;localStorage.setItem("glassos-stats",JSON.stringify(s));}catch(_){} if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;document.getElementById("installApp").hidden=true;});
+addEventListener("appinstalled",()=>{try{const s=JSON.parse(localStorage.getItem("glassos-stats")||"{}");s["downloads:installed"]=(s["downloads:installed"]||0)+1;localStorage.setItem("glassos-stats",JSON.stringify(s));}catch(_){} document.getElementById("installApp").hidden=true;});
 </script>
 <button id="licenseChip" style="position:fixed;left:14px;bottom:96px;z-index:9999;padding:10px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(22,26,38,.85);color:#f5f7ff;font:600 14px system-ui;cursor:pointer;backdrop-filter:blur(12px)">Trial FREE · Full UNSET</button>
 <div id="licenseModal" hidden style="position:fixed;inset:0;z-index:10000;background:rgba(4,6,14,.72);display:flex;align-items:center;justify-content:center;padding:18px">

@@ -25,3 +25,16 @@ Health grade A–F = share of troubleshooting checks passing.
 - All Issues: https://github.com/SUPRANODE00/D3M13N-PORTAL-ISLAND/issues
 - Discussions: https://github.com/SUPRANODE00/D3M13N-PORTAL-ISLAND/discussions
   (owner enables in repo Settings → Features → Discussions if not found)
+
+## Downloads tracked locally
+Package-download, install-tap, installed, and state-export counts are
+kept only in that browser's local storage. Nothing is transmitted.
+Package: https://github.com/SUPRANODE00/D3M13N-PORTAL-ISLAND/archive/refs/heads/main.zip
+
+## Connectivity & sensor panels
+MAC address: UNAVAILABLE — never collected, shown, or stored (no raw MAC).
+BLE and NFC: consent tap required, real browser APIs only, device/tag
+identifiers not shown or stored. WiFi/cellular: only what
+`navigator.connection` exposes, otherwise UNAVAILABLE. eSIM/SIM:
+UNAVAILABLE — no web API, manage in device settings. Motion sensors:
+consent-gated. Geolocation is not requested by Glass OS.
