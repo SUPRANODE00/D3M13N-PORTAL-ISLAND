@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>D3M13N Glass OS — Browser Emulator</title>
+<meta name="description" content="Apple OS-like browser desktop emulator: menu bar, dock, draggable windows. Original emulation, no Apple assets.">
+<style>
+:root{
+  --glass:rgba(22,26,38,.62); --glass2:rgba(255,255,255,.10);
+  --border:rgba(255,255,255,.20); --text:#f5f7ff; --dim:#aab3c8;
+  --accent:#7c5cff; --cyan:#35d0ff; --magenta:#ff4fd8; --green:#35e08a;
+  --ui:system-ui,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{overflow:hidden;font-family:var(--ui);color:var(--text);user-select:none;
+  background:
+    radial-gradient(900px 600px at 18% 12%,rgba(124,92,255,.55),transparent 60%),
+    radial-gradient(800px 560px at 86% 22%,rgba(53,208,255,.38),transparent 60%),
+    radial-gradient(700px 700px at 55% 105%,rgba(255,79,216,.30),transparent 62%),
+    linear-gradient(160deg,#141b3d 0%,#0a0f24 52%,#04060f 100%)}
+body.wall-abyss{background:radial-gradient(900px 600px at 50% 0%,rgba(255,79,216,.35),transparent 60%),linear-gradient(180deg,#1a0618,#050208 70%)}
+body.wall-ocean{background:radial-gradient(900px 600px at 20% 10%,rgba(53,208,255,.5),transparent 60%),linear-gradient(160deg,#06283d,#020a14 75%)}
+body.wall-ember{background:radial-gradient(900px 600px at 80% 10%,rgba(255,140,40,.45),transparent 60%),linear-gradient(160deg,#2b1206,#0d0502 75%)}
+button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px;border-radius:6px}
+
+/* ── Menu bar ─────────────────────────────── */
+#menubar{position:fixed;inset:0 0 auto 0;height:32px;z-index:9000;display:flex;align-items:center;
+  gap:4px;padding:0 12px;font-size:13px;background:rgba(12,14,24,.55);
+  backdrop-filter:blur(26px) saturate(180%);-webkit-backdrop-filter:blur(26px) saturate(180%);
+  border-bottom:1px solid rgba(255,255,255,.14)}
+#menubar .brand{font-weight:800;letter-spacing:.04em;padding:3px 8px;border-radius:6px}
+#menubar .brand span{color:var(--cyan)}
+.menu-btn{padding:3px 9px;border-radius:6px}
+.menu-btn:hover,.menu-btn[aria-expanded="true"]{background:rgba(255,255,255,.16)}
+#menubar .spacer{flex:1}
+#menubar .stat{font-family:var(--mono);font-size:11.5px;color:var(--dim);padding:0 6px;white-space:nowrap}
+#menubar .stat b{color:var(--text);font-weight:600}
+#clock{font-variant-numeric:tabular-nums;color:var(--text)}
+.dropdown{position:fixed;top:34px;z-index:9001;min-width:220px;padding:6px;border-radius:12px;
+  background:rgba(24,28,44,.88);border:1px solid var(--border);
+  backdrop-filter:blur(30px) saturate(180%);-webkit-backdrop-filter:blur(30px) saturate(180%);
+  box-shadow:0 22px 50px rgba(0,0,0,.55);display:none}
+.dropdown.open{display:block}
+.dropdown button{display:flex;justify-content:space-between;width:100%;text-align:left;
+  padding:6px 10px;border-radius:7px;font-size:13px}
+.dropdown button:hover{background:var(--accent)}
+.dropdown .sep{height:1px;background:rgba(255,255,255,.15);margin:5px 8px}
+.dropdown .kbd{color:var(--dim);font-size:11px}
+
+/* ── Desktop icons ────────────────────────── */
+#desktop{position:fixed;inset:32px 0 0 0}
+.dicon{position:absolute;width:84px;padding:8px 2px;border-radius:12px;text-align:center;font-size:11.5px;
+  text-shadow:0 1px 4px rgba(0,0,0,.8)}
+.dicon:hover{background:rgba(255,255,255,.12)}
+.dicon .glyph{width:46px;height:46px;margin:0 auto 5px;border-radius:12px;display:grid;place-items:center;
+  font-size:22px;font-weight:800;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 8px 18px rgba(0,0,0,.4)}
+
+/* ── Windows ──────────────────────────────── */
+.window{position:absolute;display:none;flex-direction:column;border-radius:14px;overflow:hidden;
+  background:var(--glass);border:1px solid var(--border);
+  backdrop-filter:blur(30px) saturate(170%);-webkit-backdrop-filter:blur(30px) saturate(170%);
+  box-shadow:0 30px 70px rgba(0,0,0,.6);min-width:260px;min-height:170px}
+.window.open{display:flex}
+.window.focused{border-color:rgba(255,255,255,.38)}
+.window.maximized{inset:6px 6px 84px 6px!important;width:auto!important;height:auto!important}
+.titlebar{height:38px;flex:0 0 38px;display:flex;align-items:center;gap:8px;padding:0 12px;
+  background:rgba(255,255,255,.07);border-bottom:1px solid rgba(255,255,255,.12);touch-action:none;cursor:grab}
+.titlebar:active{cursor:grabbing}
+.titlebar .ttl{flex:1;text-align:center;font-size:13px;font-weight:650;color:var(--dim);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.window.focused .ttl{color:var(--text)}
+.lights{display:flex;gap:8px}
+.light{width:13px;height:13px;border-radius:50%;display:grid;place-items:center;font-size:9px;color:rgba(0,0,0,.55);
+  box-shadow:inset 0 0 0 .5px rgba(0,0,0,.25)}
+.light.close{background:#ff5f57}.light.min{background:#febc2e}.light.max{background:#28c840}
+.light span{opacity:0}.lights:hover .light span{opacity:1}
+.winbody{flex:1;overflow:auto;padding:16px;font-size:14px;line-height:1.55;user-select:text}
+.winbody h1{font-size:24px;line-height:1.2;margin-bottom:8px}
+.winbody h2{font-size:16px;margin:14px 0 6px}
+.winbody p{color:#dbe2f4;margin-bottom:9px}
+.winbody .dim{color:var(--dim);font-size:12.5px}
+.chip{display:inline-block;padding:2px 9px;border-radius:999px;font-family:var(--mono);font-size:11px;
+  border:1px solid var(--border);background:rgba(255,255,255,.08);margin:2px 4px 2px 0}
+.chip b{color:var(--cyan)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px}
+.tile{padding:14px 10px;border-radius:12px;background:var(--glass2);border:1px solid rgba(255,255,255,.12);
+  text-align:center;font-size:12.5px;text-decoration:none;color:var(--text);display:block;width:100%}
+.tile:hover{background:rgba(255,255,255,.18)}
+.tile .glyph{width:42px;height:42px;margin:0 auto 7px;border-radius:11px;display:grid;place-items:center;
+  font-size:20px;font-weight:800;color:#fff}
+textarea,input[type=text]{width:100%;background:rgba(0,0,0,.35);color:var(--text);
+  border:1px solid var(--border);border-radius:9px;padding:9px 11px;font-family:inherit;font-size:14px}
+textarea{height:calc(100% - 34px);resize:none;line-height:1.5}
+.term{background:rgba(2,6,4,.82);font-family:var(--mono);font-size:13px;color:#7dffb0;
+  padding:12px;white-space:pre-wrap;word-break:break-word}
+.term .in{display:flex;gap:7px;align-items:center}
+.term input{flex:1;background:none;border:0;outline:0;color:#d6ffe2;font-family:var(--mono);font-size:13px;padding:2px}
+.calc{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.calc output{grid-column:1/-1;text-align:right;font-size:34px;font-variant-numeric:tabular-nums;
+  padding:8px 6px;min-height:56px;word-break:break-all}
+.calc button{padding:14px 0;border-radius:50%;aspect-ratio:1;background:rgba(255,255,255,.14);font-size:17px}
+.calc button:hover{background:rgba(255,255,255,.26)}
+.calc button.op{background:#f59e0b;color:#fff}.calc button.fn{background:rgba(255,255,255,.35);color:#111}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:9px 0;
+  border-bottom:1px solid rgba(255,255,255,.1)}
+.swatch{width:44px;height:30px;border-radius:8px;border:2px solid transparent}
+.swatch[aria-pressed="true"]{border-color:#fff}
+.toggle{width:48px;height:28px;border-radius:999px;background:rgba(255,255,255,.22);position:relative;flex:0 0 48px}
+.toggle::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;
+  background:#fff;transition:left .18s}
+.toggle[aria-pressed="true"]{background:var(--green)}
+.toggle[aria-pressed="true"]::after{left:23px}
+.bigclock{font-size:52px;font-weight:750;text-align:center;font-variant-numeric:tabular-nums;margin:8px 0 2px}
+.bigdate{text-align:center;color:var(--dim);margin-bottom:14px}
+iframe.frame{width:100%;height:calc(100% - 46px);border:0;border-radius:9px;background:#0a0f24}
+.addr{display:flex;gap:8px;margin-bottom:9px}.addr input{flex:1}
+.btn{padding:8px 14px;border-radius:9px;background:var(--accent);font-weight:650;white-space:nowrap}
+.btn:hover{filter:brightness(1.18)}
+
+/* ── Dock ─────────────────────────────────── */
+#dock{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);z-index:9000;
+  display:flex;align-items:flex-end;gap:8px;padding:9px 12px;border-radius:22px;max-width:96vw;overflow-x:auto;
+  background:rgba(20,24,40,.5);border:1px solid var(--border);
+  backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);
+  box-shadow:0 22px 50px rgba(0,0,0,.55)}
+.dock-item{position:relative;flex:0 0 auto;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;
+  font-size:23px;font-weight:800;color:#fff;transform-origin:bottom center;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 8px 18px rgba(0,0,0,.4);transition:transform .12s ease}
+.dock-item .tip{position:absolute;bottom:calc(100% + 14px);left:50%;transform:translateX(-50%);
+  padding:3px 10px;border-radius:7px;background:rgba(20,24,40,.9);border:1px solid var(--border);
+  font-size:12px;font-weight:600;white-space:nowrap;opacity:0;pointer-events:none}
+.dock-item:hover .tip,.dock-item:focus-visible .tip{opacity:1}
+.dock-item .dot{position:absolute;bottom:-7px;left:50%;transform:translateX(-50%);
+  width:5px;height:5px;border-radius:50%;background:#fff;opacity:0}
+.dock-item.running .dot{opacity:.95}
+.dock-sep{flex:0 0 1px;height:44px;background:rgba(255,255,255,.25);margin:0 2px}
+.g-portal{background:linear-gradient(145deg,#7c5cff,#35d0ff)}
+.g-files{background:linear-gradient(145deg,#35d0ff,#1d6fe0)}
+.g-notes{background:linear-gradient(145deg,#ffd60a,#f59e0b);color:#3a2a00!important}
+.g-term{background:linear-gradient(145deg,#1c2b22,#050807);color:#7dffb0!important}
+.g-web{background:linear-gradient(145deg,#35e08a,#0a84ff)}
+.g-calc{background:linear-gradient(145deg,#48484f,#17171c)}
+.g-clock{background:linear-gradient(145deg,#f5f7ff,#9aa6c4);color:#141b3d!important}
+.g-book{background:linear-gradient(145deg,#3a0d2e,#0d0210);color:#ff4fd8!important}
+.g-ultra{background:linear-gradient(145deg,#35d0ff,#ff4fd8)}
+.g-set{background:linear-gradient(145deg,#8e8ea3,#3c3c46)}
+#attrib{position:fixed;right:10px;bottom:88px;z-index:5;font-size:10.5px;color:rgba(255,255,255,.62);
+  text-shadow:0 1px 4px #000;text-align:right;pointer-events:none;max-width:70vw}
+
+/* ── Search overlay ───────────────────────── */
+#search{position:fixed;inset:0;z-index:9500;display:none;place-items:start center;padding-top:16vh;
+  background:rgba(4,6,15,.45);backdrop-filter:blur(8px)}
+#search.open{display:grid}
+#search .box{width:min(560px,92vw);border-radius:16px;padding:14px;background:rgba(24,28,44,.92);
+  border:1px solid var(--border);box-shadow:0 30px 70px rgba(0,0,0,.65)}
+#search input{font-size:19px;padding:12px 14px}
+#search .hits{margin-top:8px;max-height:46vh;overflow:auto}
+#search .hits button{display:flex;width:100%;gap:11px;align-items:center;text-align:left;
+  padding:9px 10px;border-radius:9px;font-size:14.5px}
+#search .hits button:hover,#search .hits button.sel{background:var(--accent)}
+#search .hits .glyph{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;font-weight:800;color:#fff;flex:0 0 32px}
+@media (max-width:640px){
+  #menubar .stat.hide-s{display:none}.menu-btn{padding:3px 6px}
+  .window{left:4px!important;width:calc(100vw - 8px)!important}
+  .dicon{width:72px}.dock-item{width:46px;height:46px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header id="menubar" role="menubar" aria-label="Menu bar">
+  <button class="brand" data-menu="m-brand" aria-haspopup="true" aria-expanded="false">◆ D3M13N <span>Glass OS</span></button>
+  <button class="menu-btn" data-menu="m-file" aria-haspopup="true" aria-expanded="false">File</button>
+  <button class="menu-btn" data-menu="m-view" aria-haspopup="true" aria-expanded="false">View</button>
+  <button class="menu-btn" data-menu="m-win" aria-haspopup="true" aria-expanded="false">Window</button>
+  <button class="menu-btn" data-menu="m-help" aria-haspopup="true" aria-expanded="false">Help</button>
+  <div class="spacer"></div>
+  <span class="stat hide-s" id="netstat" title="Browser-reported connection">net <b>—</b></span>
+  <span class="stat hide-s" id="battstat" title="Battery API, where the browser exposes it">battery <b>UNAVAILABLE</b></span>
+  <button class="menu-btn" id="searchbtn" aria-label="Search apps (Control K)">⌕</button>
+  <span class="stat" id="clock">—</span>
+</header>
+
+<nav class="dropdown" id="m-brand" role="menu">
+  <button data-act="open:about">About Glass OS</button>
+  <button data-act="open:settings">Settings…</button>
+  <div class="sep"></div>
+  <button data-act="restart">Restart emulator</button>
+  <button data-act="closeall">Close all windows</button>
+</nav>
+<nav class="dropdown" id="m-file" role="menu">
+  <button data-act="open:notes">New Note <span class="kbd">in-tab</span></button>
+  <button data-act="open:files">Open Files</button>
+  <div class="sep"></div>
+  <button data-act="closefront">Close window <span class="kbd">Esc</span></button>
+</nav>
+<nav class="dropdown" id="m-view" role="menu">
+  <button data-act="wall:">Wallpaper: Portal</button>
+  <button data-act="wall:wall-abyss">Wallpaper: Abyss</button>
+  <button data-act="wall:wall-ocean">Wallpaper: Ocean</button>
+  <button data-act="wall:wall-ember">Wallpaper: Ember</button>
+  <div class="sep"></div>
+  <button data-act="search">Search <span class="kbd">Ctrl K</span></button>
+</nav>
+<nav class="dropdown" id="m-win" role="menu">
+  <button data-act="minfront">Minimize</button>
+  <button data-act="maxfront">Zoom / Maximize</button>
+  <button data-act="tile">Tile open windows</button>
+  <div class="sep"></div>
+  <button data-act="closeall">Close all</button>
+</nav>
+<nav class="dropdown" id="m-help" role="menu">
+  <button data-act="open:about">Emulator help</button>
+  <button data-act="open:terminal">Terminal commands</button>
+</nav>
+
+<main id="desktop" aria-label="Desktop">
+  <button class="dicon" style="top:14px;right:14px" data-open="files"><span class="glyph g-files">▦</span>Portal Files</button>
+  <button class="dicon" style="top:118px;right:14px" data-open="book"><span class="glyph g-book">𖤐</span>Black Book</button>
+  <button class="dicon" style="top:222px;right:14px" data-open="ultra"><span class="glyph g-ultra">◐</span>ULTRUM</button>
+  <button class="dicon" style="top:326px;right:14px" data-open="about"><span class="glyph g-portal">◆</span>About</button>
+  <div id="windows"></div>
+</main>
+
+<div id="attrib">Browser emulator — original D3M13N Glass OS, not Apple / macOS / iOS, no Apple assets.<br>
+by ERIK IVAN RIVERA AKA "S𖤐S" DBA "D3M13N 𖤐 CAPSULECRAFT"</div>
+
+<nav id="dock" aria-label="Dock"></nav>
+
+<div id="search" role="dialog" aria-modal="true" aria-label="Search">
+  <div class="box">
+    <input type="text" id="searchinput" placeholder="Search apps and Portal Island pages…" autocomplete="off">
+    <div class="hits" id="searchhits"></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* D3M13N Glass OS — Apple OS-LIKE browser emulator. Original code and
+   glyphs only: no Apple logo, icons, fonts, wallpapers, or assets.
+   Everything runs in this tab. external_actions_enabled=false.
+   Real values only: device clock, browser online state, Battery API
+   where exposed — otherwise UNAVAILABLE, never faked. */
+
+const APPS = [
+  {id:"about",   name:"About",    glyph:"◆", cls:"g-portal", w:520,h:430, x:70,  y:56},
+  {id:"files",   name:"Files",    glyph:"▦", cls:"g-files",  w:600,h:440, x:150, y:80},
+  {id:"web",     name:"Browser",  glyph:"◎", cls:"g-web",    w:760,h:540, x:110, y:44},
+  {id:"notes",   name:"Notes",    glyph:"✎", cls:"g-notes",  w:480,h:420, x:230, y:100},
+  {id:"terminal",name:"Terminal", glyph:">_",cls:"g-term",   w:600,h:400, x:190, y:130},
+  {id:"calc",    name:"Calc",     glyph:"±", cls:"g-calc",   w:300,h:460, x:420, y:70},
+  {id:"clock",   name:"Clock",    glyph:"◷", cls:"g-clock",  w:380,h:380, x:330, y:90},
+  {id:"settings",name:"Settings", glyph:"⚙", cls:"g-set",    w:500,h:440, x:260, y:76},
+];
+const PAGES = [
+  {name:"Portal Island — home",        href:"index.html",                        glyph:"◆",cls:"g-portal"},
+  {name:"Black Book",                  href:"black-book.html",                   glyph:"𖤐",cls:"g-book"},
+  {name:"Black Book Hierarchy",        href:"black-book-hierarchy.html",         glyph:"♜",cls:"g-book"},
+  {name:"Black Book Recognition",      href:"black-book-recognition.html",       glyph:"◉",cls:"g-book"},
+  {name:"ULTRUM",                      href:"ultrum.html",                       glyph:"◐",cls:"g-ultra"},
+  {name:"Central-Pillar Matrix",       href:"central-pillar-matrix.html",        glyph:"▥",cls:"g-portal"},
+  {name:"Meep Spherical Node-Mesh",    href:"meep-spherical-node-mesh.html",     glyph:"◎",cls:"g-web"},
+  {name:"Red Planet Earth Emulator",   href:"red-planet-earth-emulator.html",    glyph:"●",cls:"g-book"},
+  {name:"Telemetry Bot",               href:"telemetry-bot.html",                glyph:"⌁",cls:"g-term"},
+  {name:"Advisor",                     href:"advisor.html",                      glyph:"✦",cls:"g-set"},
+  {name:"Gallery",                     href:"gallery.html",                      glyph:"▦",cls:"g-files"},
+  {name:"Blog",                        href:"blog.html",                         glyph:"✎",cls:"g-notes"},
+  {name:"Services",                    href:"services.html",                     glyph:"⚙",cls:"g-set"},
+];
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let zTop = 100, front = null;
+const wins = {};
+
+/* ── Window bodies ─────────────────────────── */
+function bodyHTML(id){
+  if(id==="about") return `<h1>D3M13N Glass OS</h1>
+    <p>An Apple OS-<em>like</em> desktop <b>emulator</b> that runs entirely in
+    your browser tab: menu bar, magnifying dock, draggable glass windows,
+    search, and mini-apps.</p>
+    <p class="dim">Original emulation by MUSE-4179 for Erik. Not Apple, macOS,
+    or iOS. No Apple logo, icons, fonts, wallpapers, or other assets are used;
+    every glyph here is a text character drawn by this page.</p>
+    <div><span class="chip">mode <b>EMULATOR</b></span>
+    <span class="chip">telemetry <b>UNAVAILABLE</b></span>
+    <span class="chip">external_actions_enabled=<b>false</b></span></div>
+    <h2>Try it</h2><p>Drag title bars. Red closes, yellow minimizes to the
+    dock, green zooms. Hover the dock — icons magnify. Press
+    <b>Ctrl/⌘ K</b> to search. Desktop icons and the Files app open the real
+    Portal Island pages inside the Browser window.</p>
+    <p class="dim">by ERIK IVAN RIVERA AKA "S𖤐S" DBA "D3M13N 𖤐 CAPSULECRAFT"</p>`;
+  if(id==="files") return `<p class="dim" style="margin-bottom:10px">Portal Island pages — open in the Browser window, or Ctrl-click for a new tab.</p>
+    <div class="grid">${PAGES.map(p=>
+      `<a class="tile" href="${p.href}" data-page="${p.href}"><span class="glyph ${p.cls}">${p.glyph}</span>${esc(p.name)}</a>`).join("")}
+    </div>`;
+  if(id==="web") return `<form class="addr" id="addrform">
+      <input type="text" id="addr" value="index.html" aria-label="Address" spellcheck="false">
+      <button class="btn" type="submit">Go</button></form>
+    <iframe class="frame" id="frame" title="Browser viewport" src="index.html"></iframe>
+    <p class="dim">Relative Portal Island pages load here. External sites may refuse framing; those open in a new tab instead.</p>`;
+  if(id==="notes") return `<p class="dim">In-tab only — saved to this browser's local storage, never sent anywhere.</p>
+    <textarea id="note" placeholder="Type a note…" aria-label="Note"></textarea>`;
+  if(id==="terminal") return `<div class="term" id="termout" style="height:100%;border-radius:9px"></div>`;
+  if(id==="calc") return `<div class="calc" id="calcgrid"><output id="calcout">0</output></div>`;
+  if(id==="clock") return `<div class="bigclock" id="bigclock">—</div>
+    <div class="bigdate" id="bigdate">—</div>
+    <div class="row"><span>Device time zone</span><b id="tz">—</b></div>
+    <div class="row"><span>UTC</span><b id="utc">—</b></div>
+    <div class="row"><span>Unix epoch (s)</span><b id="epoch">—</b></div>
+    <p class="dim" style="margin-top:10px">Real values from this device's clock — labelled device time, not verified cloud sync.</p>`;
+  if(id==="settings") return `<h2 style="margin-top:0">Wallpaper</h2>
+    <div style="display:flex;gap:10px;margin:8px 0 4px">
+      ${[["","linear-gradient(145deg,#7c5cff,#35d0ff)","Portal"],
+         ["wall-abyss","linear-gradient(145deg,#ff4fd8,#1a0618)","Abyss"],
+         ["wall-ocean","linear-gradient(145deg,#35d0ff,#06283d)","Ocean"],
+         ["wall-ember","linear-gradient(145deg,#ff8c28,#2b1206)","Ember"]]
+        .map(([v,bg,n])=>`<button class="swatch" data-wall="${v}" title="${n}" aria-label="Wallpaper ${n}"
+          aria-pressed="${document.body.className===v}" style="background:${bg}"></button>`).join("")}
+    </div>
+    <div class="row"><span>Dock magnification</span>
+      <button class="toggle" id="tgl-mag" aria-pressed="true" aria-label="Dock magnification"></button></div>
+    <div class="row"><span>Reduce motion</span>
+      <button class="toggle" id="tgl-motion" aria-pressed="false" aria-label="Reduce motion"></button></div>
+    <div class="row"><span>External actions</span><span class="chip">external_actions_enabled=<b>false</b></span></div>
+    <div class="row"><span>Telemetry</span><span class="chip"><b>UNAVAILABLE</b></span></div>
+    <p class="dim" style="margin-top:10px">Settings live in this tab only. Nothing is uploaded, tracked, or phoned home.</p>`;
+  return "";
+}
+
+/* ── Window manager ────────────────────────── */
+function makeWindow(app){
+  const el = document.createElement("section");
+  el.className = "window"; el.id = "win-" + app.id;
+  el.setAttribute("role","dialog"); el.setAttribute("aria-label", app.name);
+  el.style.cssText = `left:${app.x}px;top:${app.y}px;width:${app.w}px;height:${app.h}px`;
+  el.innerHTML = `<div class="titlebar">
+      <div class="lights">
+        <button class="light close" data-w="close" aria-label="Close ${app.name}"><span>×</span></button>
+        <button class="light min" data-w="min" aria-label="Minimize ${app.name}"><span>−</span></button>
+        <button class="light max" data-w="max" aria-label="Zoom ${app.name}"><span>+</span></button>
+      </div><div class="ttl">${esc(app.name)}</div><div style="width:55px"></div>
+    </div><div class="winbody">${bodyHTML(app.id)}</div>`;
+  $("#windows").appendChild(el);
+  wins[app.id] = el;
+  el.addEventListener("pointerdown", () => focus(app.id));
+  el.querySelectorAll("[data-w]").forEach(b => b.addEventListener("click", e => {
+    e.stopPropagation();
+    if(b.dataset.w==="close") closeWin(app.id);
+    if(b.dataset.w==="min")   minimize(app.id);
+    if(b.dataset.w==="max")   el.classList.toggle("maximized");
+  }));
+  dragify(el, el.querySelector(".titlebar"));
+  el.querySelector(".titlebar").addEventListener("dblclick", () => el.classList.toggle("maximized"));
+  if(app.id==="notes"){
+    const t = el.querySelector("#note");
+    try{ t.value = localStorage.getItem("glassos-note") || ""; }catch(_){}
+    t.addEventListener("input", () => { try{ localStorage.setItem("glassos-note", t.value); }catch(_){} });
+  }
+  if(app.id==="terminal") initTerm(el);
+  if(app.id==="calc") initCalc(el);
+  if(app.id==="web") initWeb(el);
+  if(app.id==="settings") initSettings(el);
+  if(app.id==="files") el.querySelectorAll("[data-page]").forEach(a =>
+    a.addEventListener("click", e => { if(e.ctrlKey||e.metaKey) return;
+      e.preventDefault(); openApp("web"); loadPage(a.dataset.page); }));
+  return el;
+}
+function focus(id){
+  front = id;
+  Object.entries(wins).forEach(([k,el]) => el.classList.toggle("focused", k===id));
+  if(wins[id]) wins[id].style.zIndex = ++zTop;
+}
+function openApp(id){
+  const app = APPS.find(a=>a.id===id) || {id:"book",name:"Black Book"};
+  if(id==="book" || id==="ultra"){
+    openApp("web"); loadPage(id==="book" ? "black-book.html" : "ultrum.html"); return;
+  }
+  const el = wins[id] || makeWindow(app);
+  el.classList.add("open"); el.style.display = "flex";
+  focus(id); markDock();
+}
+function closeWin(id){ if(wins[id]){ wins[id].classList.remove("open","maximized"); wins[id].style.display="none"; } markDock(); }
+function minimize(id){ if(wins[id]){ wins[id].style.display="none"; } markDock(); }
+function closeAll(){ Object.keys(wins).forEach(closeWin); }
+function tile(){
+  const open = Object.values(wins).filter(el=>el.classList.contains("open") && el.style.display!=="none");
+  const W = innerWidth, H = innerHeight - 130, cols = Math.ceil(Math.sqrt(open.length)) || 1;
+  const rows = Math.ceil(open.length/cols) || 1;
+  open.forEach((el,i)=>{
+    el.classList.remove("maximized");
+    el.style.left = (8 + (i%cols)*(W/cols)) + "px";
+    el.style.top  = (40 + Math.floor(i/cols)*(H/rows)) + "px";
+    el.style.width = (W/cols - 16) + "px";
+    el.style.height = (H/rows - 16) + "px";
+  });
+}
+function dragify(el, handle){
+  handle.addEventListener("pointerdown", e => {
+    if(e.target.closest(".light") || el.classList.contains("maximized")) return;
+    const r = el.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top;
+    handle.setPointerCapture(e.pointerId);
+    const move = ev => {
+      el.style.left = Math.min(Math.max(ev.clientX-dx, -r.width+90), innerWidth-70) + "px";
+      el.style.top  = Math.min(Math.max(ev.clientY-dy, 34), innerHeight-110) + "px";
+    };
+    const up = () => { handle.removeEventListener("pointermove",move);
+                       handle.removeEventListener("pointerup",up); };
+    handle.addEventListener("pointermove",move);
+    handle.addEventListener("pointerup",up);
+  });
+}
+
+/* ── Browser app ───────────────────────────── */
+function loadPage(href){
+  const f = $("#frame"), a = $("#addr");
+  if(f) f.src = href; if(a) a.value = href;
+}
+function initWeb(el){
+  el.querySelector("#addrform").addEventListener("submit", e => {
+    e.preventDefault();
+    let v = el.querySelector("#addr").value.trim();
+    if(!v) return;
+    if(/^https?:\/\//i.test(v)){ window.open(v,"_blank","noopener"); return; }
+    if(!/\.html($|\?)/.test(v)) v += ".html";
+    loadPage(v);
+  });
+}
+
+/* ── Terminal emulator (allowlist, no exec) ── */
+function initTerm(el){
+  const out = el.querySelector("#termout");
+  const print = s => { const d=document.createElement("div"); d.textContent=s; out.insertBefore(d, out.lastChild); };
+  out.innerHTML = `<div>D3M13N Glass OS terminal — emulator, no shell, no network.</div>
+    <div>Type <b>help</b>. external_actions_enabled=false</div>
+    <div class="in"><span>glass@portal&nbsp;~&nbsp;%</span><input id="termin" aria-label="Terminal input" autocomplete="off" spellcheck="false"></div>`;
+  const input = out.querySelector("#termin");
+  out.addEventListener("click", ()=>input.focus());
+  const cmds = {
+    help: () => "commands: help · about · date · status · apps · open <app> · echo <text> · clear",
+    about:() => "Glass OS browser emulator. Not Apple/macOS/iOS. No Apple assets.",
+    date: () => new Date().toString(),
+    status:() => `online=${navigator.onLine} telemetry=UNAVAILABLE external_actions_enabled=false`,
+    apps: () => APPS.map(a=>a.id).join("  "),
+    clear:() => { [...out.children].slice(0,-1).forEach(n=>n.remove()); return null; },
+  };
+  input.addEventListener("keydown", e => {
+    if(e.key !== "Enter") return;
+    const line = input.value.trim(); input.value = "";
+    print("glass@portal ~ % " + line);
+    const [cmd, ...rest] = line.split(/\s+/);
+    if(!cmd) return;
+    if(cmd==="echo") print(rest.join(" "));
+    else if(cmd==="open"){
+      const t = (rest[0]||"").toLowerCase();
+      if(APPS.some(a=>a.id===t)){ openApp(t); print("opened " + t); }
+      else print("unknown app: " + t + " — try: apps");
+    }
+    else if(cmds[cmd]){ const r = cmds[cmd](); if(r) print(r); }
+    else print("command not in emulator allowlist: " + cmd);
+    out.scrollTop = out.scrollHeight;
+  });
+}
+
+/* ── Calculator ────────────────────────────── */
+function initCalc(el){
+  const grid = el.querySelector("#calcgrid"), out = el.querySelector("#calcout");
+  let cur = "0", acc = null, op = null, fresh = true;
+  const keys = ["C","±","%","÷","7","8","9","×","4","5","6","−","1","2","3","+","0",".","⌫","="];
+  keys.forEach(k=>{
+    const b=document.createElement("button"); b.textContent=k;
+    if("÷×−+=".includes(k)) b.className="op"; if("C±%".includes(k)) b.className="fn";
+    b.addEventListener("click",()=>press(k)); grid.appendChild(b);
+  });
+  const calc=(a,o,b)=> o==="+"?a+b : o==="−"?a-b : o==="×"?a*b : o==="÷"?(b===0?NaN:a/b) : b;
+  function press(k){
+    if(/[0-9]/.test(k)){ cur = fresh||cur==="0" ? k : cur+k; fresh=false; }
+    else if(k==="."){ if(fresh){cur="0.";fresh=false;} else if(!cur.includes(".")) cur+="."; }
+    else if(k==="C"){ cur="0"; acc=null; op=null; fresh=true; }
+    else if(k==="±") cur = String(-parseFloat(cur)||0);
+    else if(k==="%") cur = String((parseFloat(cur)||0)/100);
+    else if(k==="⌫") cur = cur.length>1 ? cur.slice(0,-1) : "0";
+    else if(k==="="){ if(op!==null&&acc!==null){ cur=String(calc(acc,op,parseFloat(cur))); acc=null;op=null;fresh=true; } }
+    else { const v=parseFloat(cur);
+      acc = (op!==null&&acc!==null&&!fresh) ? calc(acc,op,v) : v;
+      op=k; cur=String(acc); fresh=true; }
+    out.textContent = cur.length>14 ? Number(cur).toPrecision(10) : cur;
+  }
+}
+
+/* ── Settings ──────────────────────────────── */
+let magnify = true;
+function setWall(v){
+  document.body.className = v;
+  document.querySelectorAll("[data-wall]").forEach(s=>
+    s.setAttribute("aria-pressed", String(s.dataset.wall===v)));
+}
+function initSettings(el){
+  el.querySelectorAll("[data-wall]").forEach(s=>
+    s.addEventListener("click",()=>setWall(s.dataset.wall)));
+  const mag = el.querySelector("#tgl-mag"), mot = el.querySelector("#tgl-motion");
+  mag.addEventListener("click",()=>{
+    magnify = !magnify; mag.setAttribute("aria-pressed",String(magnify));
+    if(!magnify) dockItems().forEach(i=>i.style.transform="");
+  });
+  mot.addEventListener("click",()=>{
+    const on = mot.getAttribute("aria-pressed")!=="true";
+    mot.setAttribute("aria-pressed",String(on));
+    document.documentElement.style.setProperty("scroll-behavior", on?"auto":"");
+    magnify = !on; mag.setAttribute("aria-pressed",String(magnify));
+    if(on) dockItems().forEach(i=>i.style.transform="");
+  });
+}
+
+/* ── Dock ──────────────────────────────────── */
+const dock = $("#dock");
+APPS.forEach(app=>{
+  const b=document.createElement("button");
+  b.className="dock-item "+app.cls; b.dataset.app=app.id;
+  b.setAttribute("aria-label","Open "+app.name);
+  b.innerHTML = `${app.glyph}<span class="tip">${esc(app.name)}</span><span class="dot"></span>`;
+  b.addEventListener("click",()=>{
+    const el=wins[app.id];
+    if(el && el.classList.contains("open") && el.style.display!=="none" && front===app.id) minimize(app.id);
+    else openApp(app.id);
+  });
+  dock.appendChild(b);
+});
+const sep=document.createElement("div"); sep.className="dock-sep"; dock.appendChild(sep);
+[["book","Black Book","𖤐","g-book"],["ultra","ULTRUM","◐","g-ultra"]].forEach(([id,name,g,cls])=>{
+  const b=document.createElement("button");
+  b.className="dock-item "+cls; b.setAttribute("aria-label","Open "+name);
+  b.innerHTML=`${g}<span class="tip">${name}</span><span class="dot"></span>`;
+  b.addEventListener("click",()=>openApp(id)); dock.appendChild(b);
+});
+const dockItems = () => [...dock.querySelectorAll(".dock-item")];
+function markDock(){
+  dockItems().forEach(b=>{
+    const el = wins[b.dataset.app];
+    b.classList.toggle("running", !!(el && el.classList.contains("open")));
+  });
+}
+/* Cosine-falloff magnification, keyboard/touch/reduced-motion safe. */
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+dock.addEventListener("pointermove", e=>{
+  if(!magnify || reduced || e.pointerType!=="mouse") return;
+  dockItems().forEach(b=>{
+    const r=b.getBoundingClientRect(), d=Math.abs(e.clientX-(r.left+r.width/2));
+    const s = 1 + 0.55*Math.max(0, Math.cos(Math.min(d/130,1)*Math.PI/2));
+    b.style.transform = `scale(${s.toFixed(3)}) translateY(${(-(s-1)*16).toFixed(1)}px)`;
+  });
+});
+dock.addEventListener("pointerleave", ()=>dockItems().forEach(b=>b.style.transform=""));
+
+/* ── Menus ─────────────────────────────────── */
+let openMenu = null;
+function closeMenus(){
+  document.querySelectorAll(".dropdown").forEach(d=>d.classList.remove("open"));
+  document.querySelectorAll("[data-menu]").forEach(b=>b.setAttribute("aria-expanded","false"));
+  openMenu = null;
+}
+document.querySelectorAll("[data-menu]").forEach(btn=>{
+  btn.addEventListener("click", e=>{
+    e.stopPropagation();
+    const menu = document.getElementById(btn.dataset.menu);
+    const was = openMenu === menu; closeMenus();
+    if(!was){
+      menu.style.left = Math.min(btn.getBoundingClientRect().left, innerWidth-235) + "px";
+      menu.classList.add("open"); btn.setAttribute("aria-expanded","true"); openMenu = menu;
+    }
+  });
+  btn.addEventListener("pointerenter", ()=>{
+    if(openMenu && openMenu.id !== btn.dataset.menu) btn.click();
+  });
+});
+document.addEventListener("click", e=>{ if(!e.target.closest(".dropdown")) closeMenus(); });
+document.querySelectorAll("[data-act]").forEach(b=>b.addEventListener("click",()=>{
+  closeMenus();
+  const [act,arg] = b.dataset.act.split(":");
+  if(act==="open") openApp(arg);
+  if(act==="wall") setWall(arg||"");
+  if(act==="search") showSearch();
+  if(act==="closeall") closeAll();
+  if(act==="closefront" && front) closeWin(front);
+  if(act==="minfront" && front) minimize(front);
+  if(act==="maxfront" && front && wins[front]) wins[front].classList.toggle("maximized");
+  if(act==="tile") tile();
+  if(act==="restart"){ closeAll(); setWall(""); openApp("about"); }
+}));
+document.querySelectorAll("[data-open]").forEach(b=>
+  b.addEventListener("dblclick",()=>openApp(b.dataset.open)));
+document.querySelectorAll("[data-open]").forEach(b=>
+  b.addEventListener("click",()=>openApp(b.dataset.open)));
+
+/* ── Search ────────────────────────────────── */
+const searchEl=$("#search"), sIn=$("#searchinput"), sHits=$("#searchhits");
+function showSearch(){ searchEl.classList.add("open"); sIn.value=""; renderHits(""); sIn.focus(); }
+function hideSearch(){ searchEl.classList.remove("open"); }
+function renderHits(q){
+  q=q.trim().toLowerCase();
+  const appHits = APPS.filter(a=>!q||a.name.toLowerCase().includes(q))
+    .map(a=>({label:a.name+" — app", glyph:a.glyph, cls:a.cls, go:()=>openApp(a.id)}));
+  const pageHits = PAGES.filter(p=>!q||p.name.toLowerCase().includes(q))
+    .map(p=>({label:p.name+" — page", glyph:p.glyph, cls:p.cls,
+              go:()=>{ openApp("web"); loadPage(p.href); }}));
+  const hits=[...appHits,...pageHits].slice(0,14);
+  sHits.innerHTML = hits.length ? "" : `<p class="dim" style="padding:10px">No matches.</p>`;
+  hits.forEach((h,i)=>{
+    const b=document.createElement("button"); if(i===0)b.className="sel";
+    b.innerHTML=`<span class="glyph ${h.cls}">${h.glyph}</span>${esc(h.label)}`;
+    b.addEventListener("click",()=>{ hideSearch(); h.go(); });
+    sHits.appendChild(b);
+  });
+  sHits._hits = hits;
+}
+sIn.addEventListener("input",()=>renderHits(sIn.value));
+sIn.addEventListener("keydown",e=>{
+  if(e.key==="Enter" && sHits._hits && sHits._hits[0]){ hideSearch(); sHits._hits[0].go(); }
+  if(e.key==="Escape") hideSearch();
+});
+searchEl.addEventListener("click",e=>{ if(e.target===searchEl) hideSearch(); });
+$("#searchbtn").addEventListener("click",showSearch);
+document.addEventListener("keydown",e=>{
+  if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==="k"){ e.preventDefault(); showSearch(); }
+  if(e.key==="Escape"){ closeMenus(); hideSearch(); }
+});
+
+/* ── Real status: clock / net / battery ────── */
+function tick(){
+  const now = new Date();
+  $("#clock").textContent =
+    now.toLocaleDateString([], {weekday:"short",month:"short",day:"numeric"}) + "  " +
+    now.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});
+  const bc=$("#bigclock"); if(bc){
+    bc.textContent = now.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",second:"2-digit"});
+    $("#bigdate").textContent = now.toLocaleDateString([], {weekday:"long",year:"numeric",month:"long",day:"numeric"});
+    $("#tz").textContent = Intl.DateTimeFormat().resolvedOptions().timeZone || "UNAVAILABLE";
+    $("#utc").textContent = now.toISOString().slice(11,19) + " UTC";
+    $("#epoch").textContent = Math.floor(now.getTime()/1000);
+  }
+}
+tick(); setInterval(tick, 1000);
+function net(){ $("#netstat").innerHTML = "net <b>" + (navigator.onLine ? "online" : "offline") + "</b>"; }
+net(); addEventListener("online",net); addEventListener("offline",net);
+if(navigator.getBattery){
+  navigator.getBattery().then(b=>{
+    const show=()=>{ $("#battstat").innerHTML =
+      "battery <b>" + Math.round(b.level*100) + "%" + (b.charging ? " ⚡" : "") + "</b>"; };
+    show(); b.addEventListener("levelchange",show); b.addEventListener("chargingchange",show);
+  }).catch(()=>{});
+} /* else stays UNAVAILABLE — never faked */
+
+/* Boot: About + Files open, like a first-run desktop. */
+openApp("files"); openApp("about");
+</script>
+</body>
+</html>
