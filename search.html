@@ -1,0 +1,40 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>D3M13N 𖤐 Search — CAPSULECRAFT</title>
+<meta name="description" content="Search by D3M13N CAPSULECRAFT: own index plus open public APIs. No ads, no tracking.">
+<style>body{margin:0;background:#05030d;color:#eee;font-family:system-ui}main{max-width:860px;margin:auto;padding:8vh 20px}h1{font-size:clamp(38px,8vw,72px);text-align:center;margin:0}h1 span{color:#b78cff}.sub{text-align:center;color:#aaa}form{display:flex;gap:8px;margin:28px 0}input{flex:1;padding:16px 20px;border-radius:999px;border:1px solid #553;background:#120a24;color:#fff;font-size:18px}button{padding:0 22px;border-radius:999px;border:0;background:#7c3aed;color:#fff;cursor:pointer}.tabs button{background:#1b1233;padding:8px 14px}.tabs button.on{background:#7c3aed}.card{background:#100a20;border:1px solid #332255;border-radius:14px;padding:16px;margin:12px 0}.card a{color:#c4a7ff;font-size:19px}.src{color:#8be9c9;font-size:12px;text-transform:uppercase;letter-spacing:.08em}.muted{color:#aaa}footer{text-align:center;color:#777;margin:40px 0}mark{background:#5b21b6;color:#fff}</style></head>
+<body><main><h1>D3M13N <span>𖤐</span> Search</h1><p class="sub">by ERIK IVAN RIVERA AKA "S𖤐S" DBA "D3M13N 𖤐 CAPSULECRAFT"<br>Own index first · open public APIs · no ads · no tracking · honest UNAVAILABLE</p>
+<form id="f"><input id="q" placeholder="Search D3M13N and the open web…" autofocus aria-label="Search"><button>Search</button></form>
+<div class="tabs" id="tabs"></div><p id="status" class="muted"></p><section id="out"></section>
+<footer>Not Google, Yahoo, or Microsoft. Web results come only from public APIs that allow browser access (DuckDuckGo Instant Answers, Wikipedia, GitHub, Hacker News). Full-web crawling/indexing is UNAVAILABLE until a crawler backend is deployed — never faked. Queries go directly from your browser to those APIs; this page stores nothing unless you enable local history.</footer></main>
+<script>
+const OWN=[{"title": "Portal Island", "url": "index.html", "tags": "portal island home 3d presence", "desc": "D3M13N Portal Island home", "source": "D3M13N index"}, {"title": "Glass OS", "url": "glassmac.html", "tags": "glass os emulator browser app download trial", "desc": "Installable browser OS emulator, free trial", "source": "D3M13N index"}, {"title": "Black Book", "url": "black-book.html", "tags": "black book ledger elevation hierarchy", "desc": "Black Book Ledger display", "source": "D3M13N index"}, {"title": "Black Book Hierarchy", "url": "black-book-hierarchy.html", "tags": "initiate adept keeper warden magister sovereign orders triangulation", "desc": "Initiating hierarchy and recognition orders", "source": "D3M13N index"}, {"title": "Black Book Recognition", "url": "black-book-recognition.html", "tags": "recognition dialects sigils gestures kabala numerology", "desc": "Recognition Complex", "source": "D3M13N index"}, {"title": "ULTRUM", "url": "ultrum.html", "tags": "ultrum hermaphrodite universe mind feed", "desc": "ULTRUM universe display", "source": "D3M13N index"}, {"title": "Meep Node Mesh", "url": "meep-spherical-node-mesh.html", "tags": "meep spherical mesh antipode ozone", "desc": "Spherical node-mesh", "source": "D3M13N index"}, {"title": "Central Pillar Matrix", "url": "central-pillar-matrix.html", "tags": "central pillar binary matrix digit tiers", "desc": "Central-Pillar Matrix", "source": "D3M13N index"}, {"title": "Telemetry Bot", "url": "telemetry-bot.html", "tags": "telemetry bot persona pcl state guard", "desc": "Telemetry Bot module", "source": "D3M13N index"}, {"title": "Red Planet", "url": "red-planet-earth-emulator.html", "tags": "red planet earth 3d location", "desc": "Red Planet Earth Emulator", "source": "D3M13N index"}, {"title": "Services", "url": "services.html", "tags": "services emulator catalog", "desc": "Services catalog", "source": "D3M13N index"}, {"title": "Gallery", "url": "gallery.html", "tags": "gallery art images", "desc": "Gallery", "source": "D3M13N index"}, {"title": "Blog", "url": "blog.html", "tags": "blog writing", "desc": "Blog", "source": "D3M13N index"}, {"title": "Advisor", "url": "advisor.html", "tags": "advisor proposition objectives", "desc": "Advisor proposition", "source": "D3M13N index"}, {"title": "Search", "url": "search.html", "tags": "search engine d3m13n capsulecraft", "desc": "D3M13N Search", "source": "D3M13N index"}];
+let tab='All';const tabs=['All','D3M13N','Web','Wikipedia','GitHub','News'];
+const $=s=>document.querySelector(s);
+tabs.forEach(t=>{let b=document.createElement('button');b.textContent=t;if(t==tab)b.className='on';b.onclick=()=>{tab=t;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x.textContent==t));run()};$('#tabs').append(b)});
+function esc(s){return String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function card(r){return `<article class="card"><div class="src">${esc(r.source)}</div><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title)}</a><p>${esc(r.desc||'')}</p><small class="muted">${esc(r.url)}</small></article>`}
+function ownSearch(q){let terms=q.toLowerCase().split(/\s+/).filter(Boolean);return OWN.map(p=>{let hay=(p.title+' '+p.tags+' '+p.desc).toLowerCase();let score=terms.reduce((a,t)=>a+(hay.includes(t)?(p.title.toLowerCase().includes(t)?3:1):0),0);return{...p,score}}).filter(p=>p.score>0).sort((a,b)=>b.score-a.score)}
+async function j(url){let r=await fetch(url);if(!r.ok)throw new Error(r.status);return r.json()}
+async function web(q){
+ let out=[],notes=[];
+ try{let d=await j('https://api.duckduckgo.com/?q='+encodeURIComponent(q)+'&format=json&no_html=1&skip_disambig=1');
+  if(d.AbstractText)out.push({source:'DuckDuckGo Instant Answer',title:d.Heading||q,url:d.AbstractURL,desc:d.AbstractText});
+  (d.RelatedTopics||[]).flatMap(x=>x.Topics||[x]).slice(0,8).forEach(x=>{if(x.FirstURL)out.push({source:'DuckDuckGo',title:(x.Text||'').split(' - ')[0],url:x.FirstURL,desc:x.Text})});
+ }catch(e){notes.push('DuckDuckGo UNAVAILABLE')}
+ if(tab=='All'||tab=='Wikipedia'){try{let d=await j('https://en.wikipedia.org/w/api.php?action=opensearch&limit=6&namespace=0&format=json&origin=*&search='+encodeURIComponent(q));
+  d[1].forEach((t,i)=>out.push({source:'Wikipedia',title:t,url:d[3][i],desc:d[2][i]}))}catch(e){notes.push('Wikipedia UNAVAILABLE')}}
+ if(tab=='All'||tab=='GitHub'){try{let d=await j('https://api.github.com/search/repositories?per_page=6&q='+encodeURIComponent(q));
+  (d.items||[]).forEach(x=>out.push({source:'GitHub',title:x.full_name,url:x.html_url,desc:x.description||''}))}catch(e){notes.push('GitHub UNAVAILABLE (rate limit?)')}}
+ if(tab=='All'||tab=='News'){try{let d=await j('https://hn.algolia.com/api/v1/search?hitsPerPage=6&query='+encodeURIComponent(q));
+  (d.hits||[]).forEach(x=>{if(x.url)out.push({source:'Hacker News',title:x.title,url:x.url,desc:''})})}catch(e){notes.push('Hacker News UNAVAILABLE')}}
+ return{out,notes}
+}
+async function run(){let q=$('#q').value.trim();if(!q)return;history.replaceState(null,'','?q='+encodeURIComponent(q));
+ $('#status').textContent='Searching…';let html='',notes=[];
+ if(tab=='All'||tab=='D3M13N'){let own=ownSearch(q);html+=own.map(card).join('');if(!own.length&&tab=='D3M13N')html='<p class="muted">No D3M13N index matches.</p>'}
+ if(tab!='D3M13N'){let w=await web(q);notes=w.notes;let rows=tab=='Web'?w.out.filter(r=>r.source.startsWith('Duck')):tab=='Wikipedia'?w.out.filter(r=>r.source=='Wikipedia'):tab=='GitHub'?w.out.filter(r=>r.source=='GitHub'):tab=='News'?w.out.filter(r=>r.source=='Hacker News'):w.out;html+=rows.map(card).join('')}
+ $('#out').innerHTML=html||'<p class="muted">No results from available sources.</p>';
+ $('#status').textContent=notes.length?notes.join(' · '):'Sources responded.'}
+$('#f').onsubmit=e=>{e.preventDefault();run()};
+let init=new URLSearchParams(location.search).get('q');if(init){$('#q').value=init;run()}
+</script></body></html>
