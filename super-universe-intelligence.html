@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Super-Universe Intelligence — D3M13N</title>
+<title>ULTRUM — Hermaphrodite Universe — D3M13N</title>
 <style>html,body{margin:0;height:100%;background:#010208;overflow:hidden}canvas{display:block;width:100vw;height:100vh}
 #chip{position:fixed;top:10px;right:12px;color:#9df;font:12px monospace;background:rgba(0,0,20,.55);padding:4px 8px;border:1px solid #256;border-radius:12px}
 #attr{position:fixed;bottom:8px;left:12px;color:#789;font:11px monospace}</style></head>
@@ -17,6 +17,11 @@ function frame(){t+=.004;x.fillStyle='rgba(1,2,8,.28)';x.fillRect(0,0,W,H);let c
  // torus rings (Blue Gene 32x32x64 symbolic)
  for(let k=0;k<3;k++){x.strokeStyle=['rgba(0,255,220,.5)','rgba(180,90,255,.45)','rgba(255,190,60,.4)'][k];
   x.beginPath();x.ellipse(cx,cy,150+k*55,58+k*24,t*(k%2?-.3:.3),0,7);x.stroke()}
+ // ULTRUM dual polarity: CW (+) cyan / CCW (-) magenta interlocking union
+ for(let k=0;k<2;k++){x.strokeStyle=k?'rgba(255,80,200,.75)':'rgba(0,255,220,.75)';x.lineWidth=3;
+  x.beginPath();x.ellipse(cx+(k?55:-55),cy,120,120,(k?-1:1)*t*2,k?Math.PI:0,(k?Math.PI:0)+Math.PI*1.5);x.stroke();
+  x.fillStyle=k?'#f8c':'#8ff';x.font='bold 20px monospace';x.fillText(k?'−':'+',cx+(k?175:-175),cy-110)}
+ x.lineWidth=1;
  // earth sphere
  let g=x.createRadialGradient(cx-30,cy-30,10,cx,cy,110);g.addColorStop(0,'#7fd4ff');g.addColorStop(.6,'#1450a0');g.addColorStop(1,'#020a24');
  x.fillStyle=g;x.beginPath();x.arc(cx,cy,105,0,7);x.fill();
@@ -24,7 +29,7 @@ function frame(){t+=.004;x.fillStyle='rgba(1,2,8,.28)';x.fillRect(0,0,W,H);let c
  // nodes
  for(let n of nodes){x.fillStyle=['#0ff','#c8f','#fc6'][n.s];x.fillRect(cx+Math.cos(n.a+t)*n.r,cy+Math.sin(n.a+t)*n.r*.62,2,2)}
  x.fillStyle='#dff';x.font='13px monospace';x.textAlign='center';
- x.fillText('SUPER-UNIVERSE INTELLIGENCE · torus · FDTD · Earth twin · cosmic web',cx,34);
+ x.fillText('ULTRUM · hermaphrodite universe · dual polarity +/− union of opposites · torus · FDTD',cx,34);
  x.fillText(new Date().toISOString()+' UTC (device)',cx,H-30);
  requestAnimationFrame(frame)}frame();
 </script></body></html>
