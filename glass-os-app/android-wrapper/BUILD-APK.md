@@ -5,6 +5,10 @@ by ERIK IVAN RIVERA AKA "S𖤐S" DBA "D3M13N 𖤐 CAPSULECRAFT"
 Prerequisites: JDK 17+, Android SDK, Node.js. Never share your keystore
 or its password with anyone, including in chat.
 
+Note: live icons are SVG; PNG icons (192/512/maskable) are in the
+app zip under `assets/` — host the PNGs and point the manifest at
+them if Bubblewrap requires PNG.
+
 ## Route A — Bubblewrap (TWA, recommended)
     npm i -g @bubblewrap/cli
     bubblewrap init --manifest https://supranode00.github.io/D3M13N-PORTAL-ISLAND/glass-os.webmanifest
