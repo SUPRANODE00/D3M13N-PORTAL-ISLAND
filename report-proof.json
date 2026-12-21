@@ -18,7 +18,7 @@
   ],
   "attachment": "environment_radius_review_20261220a.py",
   "sha256": {
-    "email_packet": "c7f9ba9acbbc5da9709ae8b84b32c546ae354132abe52395c540994b32cb80c5",
+    "email_packet": "87f7f236bf8cf802026a25beb1246b1c06c18ec933064bbb2f6147f267e39b6f",
     "environment_review_script": "6553d56e0466f8e26b161baf96972e91a0b7baac910cfce819b230eeb04a58eb",
     "hero_image": "609e42dccfe5d9d2fb5972ee635fc7ff2074be4170b97788e500d1f2214ebc05"
   },
@@ -26,7 +26,7 @@
   "proof_limit": "This page proves the report packet was prepared and approved and records its SHA-256 hashes at commit time. It does NOT prove agency receipt, investigation, or the truth of any allegation.",
   "privacy": "Sanitized public proof only. No incident details, named persons, addresses, device addresses, screenshots, precise location, or email body are published here.",
   "packet_hash_updated_at": {
-    "cst": "2026-12-20 20:21 CST",
-    "utc": "2026-12-21 02:21 UTC"
+    "cst": "2026-12-20 20:22 CST",
+    "utc": "2026-12-21 02:22 UTC"
   }
 }
