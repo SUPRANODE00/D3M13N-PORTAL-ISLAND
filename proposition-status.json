@@ -187,7 +187,7 @@
     }
   ],
   "external_actions_enabled": false,
-  "phase": "aimode-objectives-finalized-2026-12-20",
+  "phase": "eeg-objectives-update-2026-12-20",
   "dry_run": true,
   "data_classification": "SYNTHETIC_ONLY",
   "attribution": "by ERIK IVAN RIVERA AKA \"S𖤐S\" DBA \"D3M13N 𖤐 CAPSULECRAFT\"",
@@ -218,6 +218,11 @@
       "status": "built"
     },
     {
+      "id": "OBJ-06",
+      "title": "Simulated 8-channel EEG generator: one good + one malformed batch verified across pending/sent/quarantine",
+      "status": "built"
+    },
+    {
       "id": "OBJ-LIVE",
       "title": "Live hardware and egress",
       "status": "UNAVAILABLE"
@@ -234,17 +239,17 @@
     },
     {
       "surface": "CoCalc seed",
-      "status": "ready; Erik uploads and runs it himself — not yet run"
+      "status": "eeg_objectives_cocalc_20261220c.py ready; Erik uploads into Rescue Mao eeg-objectives/ — not yet run"
     },
     {
       "surface": "live hardware/egress",
       "status": "UNAVAILABLE"
     }
   ],
-  "verification": "Acceptance tests TEST_01-TEST_06 and CoCalc seed selftest run locally before publishing; live hardware and egress remain UNAVAILABLE and are never simulated as live.",
+  "verification": "EEG objectives tests 5/5 and seed selftest PASS locally (one good -> sent, one malformed -> quarantine, pending 0); live hardware/egress UNAVAILABLE, never simulated as live.",
   "updated": "2026-12-20",
-  "image": "embedded data URI in proposition-status.html (assets/proposition-status-hero.webp staged; binary upload route pending)",
+  "image": "embedded data URI in proposition-status.html (regenerated 2026-12-20c; binary asset staged locally)",
   "image_updated": "2026-12-20",
-  "image_objectives": "Hero illustration of the 5 objectives: synthetic 8-channel waveforms sealed into a hash-chained dry-run capsule, sorted into PENDING, SENT and QUARANTINE chambers, beside a locked private motherboard and a CoCalc notebook node, with a status beacon and an UNAVAILABLE gate on live egress.",
+  "image_objectives": "Regenerated hero: simulated 8-channel generator feeding one good capsule to SENT, one malformed cracked capsule to QUARANTINE, one capsule PENDING, locked private motherboard wired to a CoCalc notebook node, UNAVAILABLE gate on live egress.",
   "image_rule": "Every objective/status update regenerates or refreshes this hero image to illustrate the current objectives, then updates the page and this status JSON in the same paired push."
 }
