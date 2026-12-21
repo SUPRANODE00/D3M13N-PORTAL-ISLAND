@@ -1,0 +1,89 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -95.2037,
+          29.6939,
+          -102.4
+        ]
+      },
+      "properties": {
+        "site_antipode_id": "PAS-77506::29.6939_-95.2037",
+        "occurrence_no": 1001,
+        "taxon_name": "Ammonoidea",
+        "epoch": "Cretaceous",
+        "mid_ma": 83.25,
+        "sp_corrected_mv": -12.4,
+        "gamma_api": 76.1,
+        "usng_10km": "15RTP81",
+        "antipode": [
+          -29.6939,
+          84.7963
+        ],
+        "msisdn_e164": "+18328977077",
+        "tbcd_hex": "18 23 98 77 70 F7",
+        "enum_zone": "7.7.0.7.7.9.8.2.3.8.1.e164.arpa"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -95.3698,
+          29.7604,
+          -145.8
+        ]
+      },
+      "properties": {
+        "site_antipode_id": "PAS-77506::29.6939_-95.2037",
+        "occurrence_no": 1002,
+        "taxon_name": "Foraminifera",
+        "epoch": "Jurassic",
+        "mid_ma": 148.55,
+        "sp_corrected_mv": -9.8,
+        "gamma_api": 81.3,
+        "usng_10km": "15RTP71",
+        "antipode": [
+          -29.6939,
+          84.7963
+        ],
+        "msisdn_e164": "+18328977077",
+        "tbcd_hex": "18 23 98 77 70 F7",
+        "enum_zone": "7.7.0.7.7.9.8.2.3.8.1.e164.arpa"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -95.1,
+          29.55,
+          -189.2
+        ]
+      },
+      "properties": {
+        "site_antipode_id": "PAS-77506::29.6939_-95.2037",
+        "occurrence_no": 1003,
+        "taxon_name": "Brachiopoda",
+        "epoch": "Triassic",
+        "mid_ma": 224.25,
+        "sp_corrected_mv": -8.9,
+        "gamma_api": 88.4,
+        "usng_10km": "15RTP91",
+        "antipode": [
+          -29.6939,
+          84.7963
+        ],
+        "msisdn_e164": "+18328977077",
+        "tbcd_hex": "18 23 98 77 70 F7",
+        "enum_zone": "7.7.0.7.7.9.8.2.3.8.1.e164.arpa"
+      }
+    }
+  ]
+}
