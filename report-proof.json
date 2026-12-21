@@ -1,0 +1,28 @@
+{
+  "schema": "report-proof/20261220a",
+  "attribution": "by ERIK IVAN RIVERA AKA \"S𖤐S\" DBA \"D3M13N 𖤐 CAPSULECRAFT\"",
+  "title": "Timestamped Report Proof — D3M13N Portal Island",
+  "priority": true,
+  "requested_at": {
+    "cst": "2026-12-20 20:19 CST",
+    "utc": "2026-12-21 02:19 UTC"
+  },
+  "built_at": {
+    "cst": "2026-12-20 20:20 CST",
+    "utc": "2026-12-21 02:20 UTC"
+  },
+  "status": "APPROVED TO SEND — NOT SENT — Gmail reconnect pending",
+  "approved_recipients": [
+    "SAinfo@houstonpolice.org",
+    "da@dao.hctx.net"
+  ],
+  "attachment": "environment_radius_review_20261220a.py",
+  "sha256": {
+    "email_packet": "10c9dee7c1e03966eacfe758746d6c8abc2936aee254a49a134f98c4245d563b",
+    "environment_review_script": "6553d56e0466f8e26b161baf96972e91a0b7baac910cfce819b230eeb04a58eb",
+    "hero_image": "609e42dccfe5d9d2fb5972ee635fc7ff2074be4170b97788e500d1f2214ebc05"
+  },
+  "external_actions_enabled": false,
+  "proof_limit": "This page proves the report packet was prepared and approved and records its SHA-256 hashes at commit time. It does NOT prove agency receipt, investigation, or the truth of any allegation.",
+  "privacy": "Sanitized public proof only. No incident details, named persons, addresses, device addresses, screenshots, precise location, or email body are published here."
+}
