@@ -260,7 +260,7 @@ function serverHealthCheck(){
     .then(function(r){
       if (timer) clearTimeout(timer);
       if (r.ok && !serverLive){ setServerChip(true); serverConnectEvents(); }
-      else if (!r.ok) setServerChip(false);
+      else if (!r.ok){ setServerChip(false); window.dispatchEvent(new CustomEvent("d3m13n:poll-failed")); }
     })
     .catch(function(){ if (timer) clearTimeout(timer); setServerChip(false); });
 }
@@ -1147,5 +1147,28 @@ render();
 requestAnimationFrame(loop);
 })();
 </script>
+<!-- d3m13n-telemetry-fallback -->
+<script type="module">
+  import { loadTelemetryHorizons } from "./telemetry-loader.js";
+
+  async function hydrateFallbackTelemetry() {
+    if (window.__D3M13N_TELEMETRY_FC__) return window.__D3M13N_TELEMETRY_FC__;
+    const fc = await loadTelemetryHorizons();
+    window.__D3M13N_TELEMETRY_FC__ = fc;
+    window.dispatchEvent(new CustomEvent("d3m13n:telemetry-loaded", { detail: fc }));
+    return fc;
+  }
+
+  window.addEventListener("DOMContentLoaded", () => {
+    hydrateFallbackTelemetry().catch((err) => {
+      console.warn("Red Planet Earth telemetry fallback unavailable:", err);
+    });
+  });
+
+  window.addEventListener("d3m13n:poll-failed", () => {
+    hydrateFallbackTelemetry().catch(() => {});
+  });
+</script>
+
 </body>
 </html>
