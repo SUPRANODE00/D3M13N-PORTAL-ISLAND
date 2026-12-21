@@ -1,0 +1,19 @@
+{
+  "name": "D3M13N Grid + EEG Developer Advocacy",
+  "status": "ACTIVE_CALL",
+  "external_actions_enabled": false,
+  "boundaries": [
+    "no password/host retention",
+    "own-device coarse grid only",
+    "consent-first",
+    "EEG synthetic-first, live UNAVAILABLE",
+    "no exact coordinates/MACs/DB ids/PHI"
+  ],
+  "asks": [
+    "grid trace own-device",
+    "detachment verifier own sessions",
+    "EEG batch spool API",
+    "perception API schema"
+  ],
+  "attribution": "by ERIK IVAN RIVERA AKA \"S𖤐S\" DBA \"D3M13N 𖤐 CAPSULECRAFT\""
+}
