@@ -1,0 +1,164 @@
+{
+  "attribution": "by ERIK IVAN RIVERA AKA \"S𖤐S\" DBA \"D3M13N 𖤐 CAPSULECRAFT\"",
+  "schema": "d3m13n.antipodal-objectives/v1",
+  "date": "2026-12-20",
+  "sanitization": "whole-degree coarse only; no exact coordinates, addresses, credentials, DB identifiers, keys, or wallet values",
+  "transform": {
+    "lat": "phi' = -phi",
+    "lon": "lambda' = lambda +/- 180 (normalized)",
+    "azimuth": "az' = az + 180 mod 360",
+    "elevation": "el' = -el",
+    "ecef": "ECEF' = -ECEF (model)"
+  },
+  "origin_coarse": {
+    "lat_deg_coarse": 30.0,
+    "lon_deg_coarse": -95.0
+  },
+  "antipode_coarse": {
+    "lat_deg_coarse": -30.0,
+    "lon_deg_coarse": 85.0
+  },
+  "objectives": [
+    {
+      "id": "OBJ-01",
+      "origin": "Synthetic ingestion (8ch in)",
+      "antipode": "Synthetic egress / receiver (8ch out)",
+      "status": "built / built (mock)"
+    },
+    {
+      "id": "OBJ-02",
+      "origin": "Offline batch + hash (25 rows)",
+      "antipode": "Unbatch + hash-verify on receipt",
+      "status": "built / built"
+    },
+    {
+      "id": "OBJ-03",
+      "origin": "Store-and-forward pending->sent",
+      "antipode": "Retrieve-and-acknowledge sent->pending-clear",
+      "status": "built / dry-run"
+    },
+    {
+      "id": "OBJ-04",
+      "origin": "Schema/integrity audit PASS",
+      "antipode": "Quarantine audit FAIL (malformed isolated)",
+      "status": "built / built"
+    },
+    {
+      "id": "OBJ-05",
+      "origin": "Private backend / public image-only page",
+      "antipode": "Public proposition / private circuitry (inverted surface)",
+      "status": "built / built"
+    },
+    {
+      "id": "OBJ-06",
+      "origin": "8ch generator: 1 good + 1 malformed batch",
+      "antipode": "Mock receiver: 200 good / 400 malformed",
+      "status": "built / built"
+    },
+    {
+      "id": "OBJ-LIVE",
+      "origin": "Live hardware + egress",
+      "antipode": "Dry-run synthetic only",
+      "status": "UNAVAILABLE / available"
+    },
+    {
+      "id": "BLACK-BOOK",
+      "origin": "Append-only ledger seq, private",
+      "antipode": "Public status display seq (screen only)",
+      "status": "staged / live seq15"
+    },
+    {
+      "id": "GLASS-OS",
+      "origin": "GlassMAC PWA, free trial",
+      "antipode": "Signed APK / paid full version",
+      "status": "live / UNSET-UNAVAILABLE"
+    },
+    {
+      "id": "RF-LAB",
+      "origin": "Real published dielectric data",
+      "antipode": "Live RF telemetry",
+      "status": "real / UNAVAILABLE"
+    },
+    {
+      "id": "ENTRY",
+      "origin": "Entry page autoplay loop, red glow",
+      "antipode": "Visitor click gate (browser sound policy)",
+      "status": "pushed / browser-enforced"
+    },
+    {
+      "id": "ADVISORY",
+      "origin": "AI Mode reply loop, private",
+      "antipode": "Sanitized proposition, public",
+      "status": "private / public"
+    }
+  ],
+  "identifiers": [
+    {
+      "field": "pole",
+      "origin": "ORIGIN (Houston area, coarse)",
+      "antipode": "ANTIPODE (Indian Ocean, coarse)"
+    },
+    {
+      "field": "lat/lon",
+      "origin": "~30N, ~95W (whole degrees only)",
+      "antipode": "~30S, ~85E (whole degrees only)"
+    },
+    {
+      "field": "axis",
+      "origin": "zenith +Z, height 1.778 m",
+      "antipode": "nadir -Z, depth -1.778 m (symbolic)"
+    },
+    {
+      "field": "home",
+      "origin": "HOME 0deg, 0deg",
+      "antipode": "ANTI-HOME 180deg, 180deg"
+    },
+    {
+      "field": "ring",
+      "origin": "R01L 4179 / SELF-4179",
+      "antipode": "ANTI-4179 (label only, no device claimed)"
+    },
+    {
+      "field": "currents",
+      "origin": "I_up = UNSET (Erik supplies)",
+      "antipode": "I_down = UNSET (Erik supplies)"
+    },
+    {
+      "field": "owner",
+      "origin": "SUPRANODE00",
+      "antipode": "ANTIPODE-NODE (unregistered label, no account)"
+    },
+    {
+      "field": "backend",
+      "origin": "D3M13N-OPERATOR-MOTHERBOARD (private)",
+      "antipode": "Portal Island page (public, image/status only)"
+    },
+    {
+      "field": "compute",
+      "origin": "CoCalc Rescue Mao seed",
+      "antipode": "GitHub repository source"
+    },
+    {
+      "field": "spool",
+      "origin": "pending",
+      "antipode": "sent (quarantine is self-dual)"
+    },
+    {
+      "field": "codes",
+      "origin": "HTTP 200 good batch",
+      "antipode": "HTTP 400 malformed batch"
+    },
+    {
+      "field": "actions",
+      "origin": "external_actions_enabled=false",
+      "antipode": "external_actions_enabled=false (invariant, both poles)"
+    },
+    {
+      "field": "consent",
+      "origin": "consent-first, DENY default",
+      "antipode": "consent-first, DENY default (invariant, both poles)"
+    }
+  ],
+  "external_actions_enabled": false,
+  "live_antipode_node": "UNAVAILABLE — label/model only"
+}
