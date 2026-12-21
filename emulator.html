@@ -198,4 +198,19 @@ $("messagebox").addEventListener("submit",function(e){
   else onair("bad","ON AIR UNAVAILABLE");
  },5000);
 })();
-</script></body></html>
+</script><!-- d3m13n-telemetry-fallback -->
+<script type="module">
+  import { loadTelemetryHorizons } from "./telemetry-loader.js";
+
+  window.addEventListener("DOMContentLoaded", async () => {
+    try {
+      const fc = await loadTelemetryHorizons();
+      window.__D3M13N_TELEMETRY_FC__ = fc;
+      window.dispatchEvent(new CustomEvent("d3m13n:telemetry-loaded", { detail: fc }));
+    } catch (err) {
+      console.warn("Telemetry fallback unavailable:", err);
+    }
+  });
+</script>
+
+</body></html>
