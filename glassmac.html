@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>D3M13N Glass OS — Browser Emulator</title>
 <link rel="manifest" href="glass-os.webmanifest">
-<meta name="theme-color" content="#0b0e1a">
+<meta name="theme-color" content="#0a0205">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Glass OS">
-<link rel="icon" href="assets/glass-os-icon-192.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="assets/glass-os-icon-192.svg">
+<link rel="icon" href="assets/glass-os-logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/glass-os-logo.svg">
 <meta name="description" content="Apple OS-like browser desktop emulator: menu bar, dock, draggable windows. Original emulation, no Apple assets.">
 <style>
 :root{
@@ -25,6 +25,10 @@
 html,body{height:100%}
 body{overflow:hidden;font-family:var(--ui);color:var(--text);user-select:none;
   background:
+    linear-gradient(180deg,rgba(4,2,8,.38),rgba(4,2,8,.55)),
+    url("assets/glass-os-background.svg") center/cover no-repeat,
+    #0a0205}
+body.wall-portal{background:
     radial-gradient(900px 600px at 18% 12%,rgba(124,92,255,.55),transparent 60%),
     radial-gradient(800px 560px at 86% 22%,rgba(53,208,255,.38),transparent 60%),
     radial-gradient(700px 700px at 55% 105%,rgba(255,79,216,.30),transparent 62%),
@@ -43,6 +47,8 @@ button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer
   border-bottom:1px solid rgba(255,255,255,.14)}
 #menubar .brand{font-weight:800;letter-spacing:.04em;padding:3px 8px;border-radius:6px}
 #menubar .brand span{color:var(--cyan)}
+#menubar .brand{display:inline-flex;align-items:center;gap:6px}
+#menubar .brand img{width:20px;height:20px;border-radius:5px;object-fit:cover}
 .menu-btn{padding:3px 9px;border-radius:6px}
 .menu-btn:hover,.menu-btn[aria-expanded="true"]{background:rgba(255,255,255,.16)}
 #menubar .spacer{flex:1}
@@ -222,7 +228,7 @@ body.osk-open #licenseChip,body.osk-open #installApp{display:none!important}
 <body>
 
 <header id="menubar" role="menubar" aria-label="Menu bar">
-  <button class="brand" data-menu="m-brand" aria-haspopup="true" aria-expanded="false">◆ D3M13N <span>Glass OS</span></button>
+  <button class="brand" data-menu="m-brand" aria-haspopup="true" aria-expanded="false"><img src="assets/glass-os-logo.svg" alt="D3M13N Glass OS logo — inverted pentagram with red ring orbit" width="20" height="20"> D3M13N <span>Glass OS</span></button>
   <span class="stat" id="active-app" aria-live="polite" title="Active app — follows window focus">Glass OS</span>
   <button class="menu-btn" data-menu="m-file" aria-haspopup="true" aria-expanded="false">File</button>
   <button class="menu-btn" data-menu="m-view" aria-haspopup="true" aria-expanded="false">View</button>
@@ -251,7 +257,8 @@ body.osk-open #licenseChip,body.osk-open #installApp{display:none!important}
   <button data-act="closefront">Close window <span class="kbd">Esc</span></button>
 </nav>
 <nav class="dropdown" id="m-view" role="menu">
-  <button data-act="wall:">Wallpaper: Portal</button>
+  <button data-act="wall:">Wallpaper: Pentagram (default)</button>
+  <button data-act="wall:wall-portal">Wallpaper: Portal</button>
   <button data-act="wall:wall-abyss">Wallpaper: Abyss</button>
   <button data-act="wall:wall-ocean">Wallpaper: Ocean</button>
   <button data-act="wall:wall-ember">Wallpaper: Ember</button>
@@ -350,13 +357,13 @@ const wins = {};
 
 /* ── Window bodies ─────────────────────────── */
 function bodyHTML(id){
-  if(id==="about") return `<h1>D3M13N Glass OS</h1>
+  if(id==="about") return `<img src="assets/glass-os-background.svg" alt="D3M13N Glass OS emblem — inverted pentagram with red ring orbit, digital horn left, physical horn right, bridge ladder to zenith, inverted cross" style="width:100%;border-radius:14px;border:1px solid var(--border);margin-bottom:10px"><p class="dim" style="margin-bottom:10px">Emblem by ERIK IVAN RIVERA AKA "S𖤐S" DBA "D3M13N 𖤐 CAPSULECRAFT"</p><h1>D3M13N Glass OS</h1>
     <p>An Apple OS-<em>like</em> desktop <b>emulator</b> that runs entirely in
     your browser tab: menu bar, magnifying dock, draggable glass windows,
     search, and mini-apps.</p>
     <p class="dim">Original emulation. Not Apple, macOS,
     or iOS. No Apple logo, icons, fonts, wallpapers, or other assets are used;
-    every glyph here is a text character drawn by this page.</p>
+    the emblem and wallpaper are Erik's own D3M13N artwork.</p>
     <div><span class="chip">mode <b>EMULATOR</b></span>
     <span class="chip">telemetry <b>UNAVAILABLE</b></span>
     <span class="chip">external_actions_enabled=<b>false</b></span></div>
@@ -400,7 +407,8 @@ function bodyHTML(id){
   if(id==="terminal") return `<div class="term" id="termout" style="height:100%;border-radius:9px"></div>`;
   if(id==="settings") return `<h2 style="margin-top:0">Wallpaper</h2>
     <div style="display:flex;gap:10px;margin:8px 0 4px">
-      ${[["","linear-gradient(145deg,#7c5cff,#35d0ff)","Portal"],
+      ${[["","url(assets/glass-os-logo.svg) center/cover,#0a0205","Pentagram"],
+         ["wall-portal","linear-gradient(145deg,#7c5cff,#35d0ff)","Portal"],
          ["wall-abyss","linear-gradient(145deg,#ff4fd8,#1a0618)","Abyss"],
          ["wall-ocean","linear-gradient(145deg,#35d0ff,#06283d)","Ocean"],
          ["wall-ember","linear-gradient(145deg,#ff8c28,#2b1206)","Ember"]]
@@ -523,7 +531,7 @@ function initSupport(el){
       if(state.app!=="D3M13N Glass OS"||!/^GLASS-[0-9A-F]{8}$/.test(state.serial||"")) throw new Error("not a Glass OS state file");
       localStorage.setItem("glassos-serial",state.serial);
       if(typeof state.note==="string") localStorage.setItem("glassos-note",state.note);
-      document.body.className=["","wall-abyss","wall-ocean","wall-ember"].includes(state.wallpaper)?state.wallpaper:"";
+      document.body.className=["","wall-portal","wall-abyss","wall-ocean","wall-ember"].includes(state.wallpaper)?state.wallpaper:"";
       el.querySelector("#sup-serial").textContent=state.serial;
       msg.textContent="Imported "+state.serial+" — wallpaper + note restored.";
     }catch(err){ msg.textContent="Import failed: "+err.message; }
