@@ -35,6 +35,10 @@ html,body{height:100%}
 body{overflow:hidden;font-family:var(--ui);color:var(--text);user-select:none;
   background:
     linear-gradient(180deg,rgba(4,2,8,.38),rgba(4,2,8,.55)),
+    url("assets/glass-os-ouroboros-background.svg") center/cover no-repeat,
+    #0a0205}
+body.wall-emblem{background:
+    linear-gradient(180deg,rgba(4,2,8,.38),rgba(4,2,8,.55)),
     url("assets/glass-os-background.svg") center/cover no-repeat,
     #0a0205}
 body.wall-portal{background:
@@ -316,7 +320,8 @@ var _th=localStorage.getItem("glassos-theme");if(_th&&_th!=="ember")document.bod
   <button data-act="closefront">Close window <span class="kbd">Esc</span></button>
 </nav>
 <nav class="dropdown" id="m-view" role="menu">
-  <button data-act="wall:">Wallpaper: Pentagram (default)</button>
+  <button data-act="wall:">Wallpaper: Ouroboros (default)</button>
+  <button data-act="wall:wall-emblem">Wallpaper: Emblem</button>
   <button data-act="wall:wall-portal">Wallpaper: Portal</button>
   <button data-act="wall:wall-abyss">Wallpaper: Abyss</button>
   <button data-act="wall:wall-ocean">Wallpaper: Ocean</button>
@@ -550,7 +555,8 @@ function bodyHTML(id){
   if(id==="terminal") return `<div class="term" id="termout" style="height:100%;border-radius:9px"></div>`;
   if(id==="settings") return `<h2 style="margin-top:0">Wallpaper</h2>
     <div style="display:flex;gap:10px;margin:8px 0 4px">
-      ${[["","url(assets/glass-os-logo.svg) center/cover,#0a0205","Pentagram"],
+      ${[["","url(assets/glass-os-ouroboros-background.svg) center/cover,#0a0205","Ouroboros (default)"],
+          ["wall-emblem","url(assets/glass-os-background.svg) center/cover,#0a0205","Emblem"],
          ["wall-portal","linear-gradient(145deg,#7c5cff,#35d0ff)","Portal"],
          ["wall-abyss","linear-gradient(145deg,#ff4fd8,#1a0618)","Abyss"],
          ["wall-ocean","linear-gradient(145deg,#35d0ff,#06283d)","Ocean"],
@@ -687,7 +693,7 @@ function initSupport(el){
       if(state.app!=="D3M13N Glass OS"||!/^GLASS-[0-9A-F]{8}$/.test(state.serial||"")) throw new Error("not a Glass OS state file");
       localStorage.setItem("glassos-serial",state.serial);
       if(typeof state.note==="string") localStorage.setItem("glassos-note",state.note);
-      setWall(["","wall-portal","wall-abyss","wall-ocean","wall-ember"].includes(state.wallpaper)?state.wallpaper:"");
+      setWall(["","wall-emblem","wall-portal","wall-abyss","wall-ocean","wall-ember"].includes(state.wallpaper)?state.wallpaper:"");
       el.querySelector("#sup-serial").textContent=state.serial;
       msg.textContent="Imported "+state.serial+" — wallpaper + note restored.";
     }catch(err){ msg.textContent="Import failed: "+err.message; }
