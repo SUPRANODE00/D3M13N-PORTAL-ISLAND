@@ -14,13 +14,22 @@
 <link rel="apple-touch-icon" href="assets/glass-os-logo.svg">
 <meta name="description" content="Apple OS-like browser desktop emulator: menu bar, dock, draggable windows. Original emulation, no Apple assets.">
 <style>
-:root{
-  --glass:rgba(22,26,38,.62); --glass2:rgba(255,255,255,.10);
-  --border:rgba(255,255,255,.20); --text:#f5f7ff; --dim:#aab3c8;
-  --accent:#7c5cff; --cyan:#35d0ff; --magenta:#ff4fd8; --green:#35e08a;
+:root{ /* Ember Red/Black — Erik's default theme, emblem-matched */
+  --glass:rgba(18,3,6,.68); --glass2:rgba(255,26,46,.08);
+  --border:rgba(255,70,87,.32); --text:#fff5f5; --dim:#d8a7ad;
+  --accent:#e1061f; --cyan:#ff4657; --magenta:#ff1a2e; --green:#ff7a45;
+  --panel:rgba(16,2,5,.92); --glow:rgba(255,26,46,.35);
   --ui:system-ui,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
 }
+body.theme-portal{--glass:rgba(22,26,38,.62);--glass2:rgba(255,255,255,.10);
+  --border:rgba(255,255,255,.20);--text:#f5f7ff;--dim:#aab3c8;--accent:#7c5cff;
+  --cyan:#35d0ff;--magenta:#ff4fd8;--green:#35e08a;--panel:rgba(24,28,44,.92);--glow:rgba(124,92,255,.35)}
+body.theme-abyss{--glass:rgba(26,4,22,.68);--glass2:rgba(255,79,216,.08);
+  --border:rgba(255,79,216,.32);--text:#fff5fb;--dim:#d8a7c8;--accent:#c2189b;
+  --cyan:#ff4fd8;--magenta:#ff4fd8;--green:#ff7ab8;--panel:rgba(20,2,16,.92);--glow:rgba(255,79,216,.35)}
+::selection{background:#e1061f;color:#fff}
+*{scrollbar-color:#8f0f1e #0a0205}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
 body{overflow:hidden;font-family:var(--ui);color:var(--text);user-select:none;
@@ -42,7 +51,7 @@ button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer
 
 /* ── Menu bar ─────────────────────────────── */
 #menubar{position:fixed;inset:0 0 auto 0;height:32px;z-index:9000;display:flex;align-items:center;
-  gap:4px;padding:0 12px;font-size:13px;background:rgba(12,14,24,.55);
+  gap:4px;padding:0 12px;font-size:13px;background:rgba(10,2,5,.62);
   backdrop-filter:blur(26px) saturate(180%);-webkit-backdrop-filter:blur(26px) saturate(180%);
   border-bottom:1px solid rgba(255,255,255,.14)}
 #menubar .brand{font-weight:800;letter-spacing:.04em;padding:3px 8px;border-radius:6px}
@@ -56,7 +65,7 @@ button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer
 #menubar .stat b{color:var(--text);font-weight:600}
 #clock{font-variant-numeric:tabular-nums;color:var(--text)}
 .dropdown{position:fixed;top:34px;z-index:9001;min-width:220px;padding:6px;border-radius:12px;
-  background:rgba(24,28,44,.88);border:1px solid var(--border);
+  background:var(--panel);border:1px solid var(--border);
   backdrop-filter:blur(30px) saturate(180%);-webkit-backdrop-filter:blur(30px) saturate(180%);
   box-shadow:0 22px 50px rgba(0,0,0,.55);display:none}
 .dropdown.open{display:block}
@@ -80,7 +89,7 @@ button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer
   backdrop-filter:blur(30px) saturate(170%);-webkit-backdrop-filter:blur(30px) saturate(170%);
   box-shadow:0 30px 70px rgba(0,0,0,.6);min-width:260px;min-height:170px}
 .window.open{display:flex}
-.window.focused{border-color:rgba(255,255,255,.38)}
+.window.focused{border-color:rgba(255,70,87,.65);box-shadow:0 30px 70px rgba(0,0,0,.6),0 0 0 1px var(--glow),0 0 34px rgba(255,26,46,.14)}
 .window.maximized{inset:6px 6px 84px 6px!important;width:auto!important;height:auto!important}
 .titlebar{height:38px;flex:0 0 38px;display:flex;align-items:center;gap:8px;padding:0 12px;
   background:rgba(255,255,255,.07);border-bottom:1px solid rgba(255,255,255,.12);touch-action:none;cursor:grab}
@@ -91,12 +100,12 @@ button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer
 .lights{display:flex;gap:8px}
 .light{width:13px;height:13px;border-radius:50%;display:grid;place-items:center;font-size:9px;color:rgba(0,0,0,.55);
   box-shadow:inset 0 0 0 .5px rgba(0,0,0,.25)}
-.light.close{background:#ff5f57}.light.min{background:#febc2e}.light.max{background:#28c840}
+.light.close{background:#ff1a2e}.light.min{background:#ffb020}.light.max{background:#ff7a45}
 .light span{opacity:0}.lights:hover .light span{opacity:1}
 .winbody{flex:1;overflow:auto;padding:16px;font-size:14px;line-height:1.55;user-select:text}
 .winbody h1{font-size:24px;line-height:1.2;margin-bottom:8px}
 .winbody h2{font-size:16px;margin:14px 0 6px}
-.winbody p{color:#dbe2f4;margin-bottom:9px}
+.winbody p{color:#f3d9dc;margin-bottom:9px}
 .winbody .dim{color:var(--dim);font-size:12.5px}
 .chip{display:inline-block;padding:2px 9px;border-radius:999px;font-family:var(--mono);font-size:11px;
   border:1px solid var(--border);background:rgba(255,255,255,.08);margin:2px 4px 2px 0}
@@ -110,10 +119,10 @@ button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer
 textarea,input[type=text]{width:100%;background:rgba(0,0,0,.35);color:var(--text);
   border:1px solid var(--border);border-radius:9px;padding:9px 11px;font-family:inherit;font-size:14px}
 textarea{height:calc(100% - 34px);resize:none;line-height:1.5}
-.term{background:rgba(2,6,4,.82);font-family:var(--mono);font-size:13px;color:#7dffb0;
+.term{background:rgba(8,1,3,.88);font-family:var(--mono);font-size:13px;color:#ffb3ab;
   padding:12px;white-space:pre-wrap;word-break:break-word}
 .term .in{display:flex;gap:7px;align-items:center}
-.term input{flex:1;background:none;border:0;outline:0;color:#d6ffe2;font-family:var(--mono);font-size:13px;padding:2px}
+.term input{flex:1;background:none;border:0;outline:0;color:#fff1f0;font-family:var(--mono);font-size:13px;padding:2px}
 .row{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:9px 0;
   border-bottom:1px solid rgba(255,255,255,.1)}
 .swatch{width:44px;height:30px;border-radius:8px;border:2px solid transparent}
@@ -123,7 +132,7 @@ textarea{height:calc(100% - 34px);resize:none;line-height:1.5}
   background:#fff;transition:left .18s}
 .toggle[aria-pressed="true"]{background:var(--green)}
 .toggle[aria-pressed="true"]::after{left:23px}
-iframe.frame{width:100%;height:calc(100% - 46px);border:0;border-radius:9px;background:#0a0f24}
+iframe.frame{width:100%;height:calc(100% - 46px);border:0;border-radius:9px;background:#0a0205}
 .addr{display:flex;gap:8px;margin-bottom:9px}.addr input{flex:1}
 .btn{padding:8px 14px;border-radius:9px;background:var(--accent);font-weight:650;white-space:nowrap}
 .btn:hover{filter:brightness(1.18)}
@@ -135,40 +144,40 @@ iframe.frame{width:100%;height:calc(100% - 46px);border:0;border-radius:9px;back
 .bbar{display:flex;gap:6px;align-items:center;margin-bottom:7px;flex-wrap:wrap}
 .bbar .nav{padding:7px 10px;border-radius:9px;background:rgba(255,255,255,.1);font-weight:700}
 .bbar .nav:disabled{opacity:.35}.bbar form{flex:1;display:flex;gap:6px;min-width:180px}
-.bbar input{flex:1;min-width:0}.bbar select{background:rgba(20,24,40,.9);color:var(--text);border:1px solid var(--border);border-radius:9px;padding:7px}
+.bbar input{flex:1;min-width:0}.bbar select{background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:9px;padding:7px}
 .bmarks{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:7px}
 .bmarks button{padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.09);font-size:12.5px}
 #bstatus{font-size:12.5px;color:var(--dim);margin-top:6px;line-height:1.5}
-#reader{height:calc(100% - 150px);overflow:auto;background:rgba(10,14,30,.85);border-radius:9px;padding:16px;line-height:1.65;white-space:pre-wrap}
+#reader{height:calc(100% - 150px);overflow:auto;background:rgba(12,2,5,.9);border-radius:9px;padding:16px;line-height:1.65;white-space:pre-wrap}
 #reader[hidden],#frame[hidden]{display:none!important}
-.priv-on{background:#5b21b6!important;color:#fff}
+.priv-on{background:#8f0f1e!important;color:#fff}
 
 
 /* ── Dock ─────────────────────────────────── */
 #dock{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);z-index:9000;
   display:flex;align-items:flex-end;gap:8px;padding:9px 12px;border-radius:22px;max-width:96vw;overflow-x:auto;
-  background:rgba(20,24,40,.5);border:1px solid var(--border);
+  background:rgba(14,2,5,.58);border:1px solid var(--border);
   backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);
   box-shadow:0 22px 50px rgba(0,0,0,.55)}
 .dock-item{position:relative;flex:0 0 auto;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;
   font-size:23px;font-weight:800;color:#fff;transform-origin:bottom center;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 8px 18px rgba(0,0,0,.4);transition:transform .12s ease}
 .dock-item .tip{position:absolute;bottom:calc(100% + 14px);left:50%;transform:translateX(-50%);
-  padding:3px 10px;border-radius:7px;background:rgba(20,24,40,.9);border:1px solid var(--border);
+  padding:3px 10px;border-radius:7px;background:var(--panel);border:1px solid var(--border);
   font-size:12px;font-weight:600;white-space:nowrap;opacity:0;pointer-events:none}
 .dock-item:hover .tip,.dock-item:focus-visible .tip{opacity:1}
 .dock-item .dot{position:absolute;bottom:-7px;left:50%;transform:translateX(-50%);
   width:5px;height:5px;border-radius:50%;background:#fff;opacity:0}
 .dock-item.running .dot{opacity:.95}
 .dock-sep{flex:0 0 1px;height:44px;background:rgba(255,255,255,.25);margin:0 2px}
-.g-portal{background:linear-gradient(145deg,#7c5cff,#35d0ff)}
-.g-files{background:linear-gradient(145deg,#35d0ff,#1d6fe0)}
-.g-notes{background:linear-gradient(145deg,#ffd60a,#f59e0b);color:#3a2a00!important}
-.g-term{background:linear-gradient(145deg,#1c2b22,#050807);color:#7dffb0!important}
-.g-web{background:linear-gradient(145deg,#35e08a,#0a84ff)}
-.g-book{background:linear-gradient(145deg,#3a0d2e,#0d0210);color:#ff4fd8!important}
-.g-ultra{background:linear-gradient(145deg,#35d0ff,#ff4fd8)}
-.g-set{background:linear-gradient(145deg,#8e8ea3,#3c3c46)}
+.g-portal{background:linear-gradient(145deg,#ff1a2e,#5c020d)}
+.g-files{background:linear-gradient(145deg,#e1061f,#2b0208)}
+.g-notes{background:linear-gradient(145deg,#ffb020,#8f0f1e);color:#2b0d02!important}
+.g-term{background:linear-gradient(145deg,#2b0208,#050102);color:#ff8a94!important}
+.g-web{background:linear-gradient(145deg,#ff4657,#7a0413)}
+.g-book{background:linear-gradient(145deg,#3a020a,#0d0103);color:#ff4657!important}
+.g-ultra{background:linear-gradient(145deg,#ff7a45,#e1061f)}
+.g-set{background:linear-gradient(145deg,#6e5a5e,#241416)}
 /* Essentials-only homescreen (default ON, Settings toggle): surface = emblem
    background + menubar essentials + essential dock only. Extras stay reachable
    inside About/Settings/Search — hidden, never deleted. */
@@ -178,11 +187,11 @@ body.essentials #attrib,body.essentials .dicon,body.essentials #licenseChip{disp
 
 
 /* ── Onscreen keyboard + Peripherals ──────── */
-.g-kbd{background:linear-gradient(145deg,#35d0ff,#7c5cff)}
-.g-peri{background:linear-gradient(145deg,#0a84ff,#35e08a)}
+.g-kbd{background:linear-gradient(145deg,#ff4657,#8f0f1e)}
+.g-peri{background:linear-gradient(145deg,#e1061f,#ff7a45)}
 #osk{position:fixed;left:50%;transform:translateX(-50%);bottom:86px;z-index:9400;
   width:min(880px,98vw);max-height:54vh;overflow:auto;border-radius:18px;padding:10px 12px 12px;
-  background:rgba(16,20,34,.88);border:1px solid var(--border);
+  background:rgba(14,2,5,.9);border:1px solid var(--border);
   backdrop-filter:blur(30px) saturate(180%);-webkit-backdrop-filter:blur(30px) saturate(180%);
   box-shadow:0 26px 60px rgba(0,0,0,.65)}
 body.osk-open #licenseChip,body.osk-open #installApp{display:none!important}
@@ -209,11 +218,52 @@ body.osk-open #licenseChip,body.osk-open #installApp{display:none!important}
 .cpu-src{font-family:var(--mono);font-size:11px;color:var(--dim)}
 @media (max-width:640px){.osk-key{min-height:44px;font-size:15px}#osk{bottom:78px;max-height:58vh}}
 
+/* ── D3M13N Switch + Workspaces (Erik's own design, emblem red/black) ── */
+#ws-indicator{display:inline-flex;gap:2px;align-items:center;margin:0 2px}
+#ws-indicator button{min-width:26px;min-height:24px;padding:2px 5px;border-radius:7px;
+  font-family:var(--mono);font-size:11px;color:var(--dim);border:1px solid transparent}
+#ws-indicator button.on{color:#fff;background:var(--accent);border-color:rgba(255,120,130,.6);
+  box-shadow:0 0 12px var(--glow)}
+#ws-indicator button.haswin{color:var(--text);border-color:var(--border)}
+.dock-item.other-ws .dot{opacity:.95;background:transparent;border:1.5px solid #ff4657;width:6px;height:6px}
+#switch{position:fixed;inset:0;z-index:9600;display:grid;place-items:start center;
+  padding:9vh 12px 12px;background:rgba(5,1,2,.55);backdrop-filter:blur(10px)}
+#switch .panel{width:min(620px,96vw);max-height:82vh;display:flex;flex-direction:column;
+  border-radius:22px;padding:16px;background:rgba(14,2,5,.9);border:1px solid rgba(255,70,87,.45);
+  box-shadow:0 34px 80px rgba(0,0,0,.75),0 0 44px rgba(255,26,46,.18);
+  backdrop-filter:blur(30px) saturate(170%);-webkit-backdrop-filter:blur(30px) saturate(170%)}
+.sw-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.sw-head img{width:34px;height:34px;border-radius:9px;object-fit:cover}
+.sw-head b{font-size:17px;letter-spacing:.03em}.sw-head .dim{color:var(--dim);font-size:12px}
+.sw-strip{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.sw-strip button{flex:1;min-height:44px;padding:7px 4px;border-radius:11px;font-size:12px;font-weight:650;
+  background:rgba(255,255,255,.06);border:1px solid var(--border);color:var(--dim)}
+.sw-strip button.on{background:var(--accent);color:#fff;border-color:rgba(255,120,130,.7)}
+#sw-search{border-radius:999px!important;padding:13px 18px!important;font-size:16px!important;
+  background:rgba(0,0,0,.55)!important;border:1px solid rgba(255,70,87,.5)!important}
+#sw-list{margin-top:10px;overflow:auto}
+.sw-sec{font-size:11px;letter-spacing:.14em;color:var(--dim);margin:10px 4px 5px;text-transform:uppercase}
+.sw-row{display:flex;align-items:center;gap:11px;width:100%;text-align:left;padding:8px 10px;
+  border-radius:14px;border:1px solid transparent;min-height:56px}
+.sw-row.sel{background:rgba(225,6,31,.28);border-color:rgba(255,70,87,.65);
+  box-shadow:inset 0 0 0 1px rgba(255,120,130,.25),0 0 18px rgba(255,26,46,.16)}
+.sw-tile{width:44px;height:44px;flex:0 0 44px;border-radius:12px;display:grid;place-items:center;
+  font-size:20px;font-weight:800;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 8px 18px rgba(0,0,0,.45)}
+.sw-meta{flex:1;min-width:0}.sw-meta b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sw-meta span{font-size:12px;color:var(--dim)}
+.sw-badge{font-family:var(--mono);font-size:10.5px;padding:3px 8px;border-radius:999px;white-space:nowrap;
+  border:1px solid rgba(255,70,87,.55);color:#ffb3ab;background:rgba(225,6,31,.14)}
+.sw-act{min-width:44px;min-height:44px;border-radius:11px;font-size:16px;color:var(--dim);
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)}
+.sw-act:hover{color:#fff;background:rgba(225,6,31,.4)}
+.sw-foot{margin-top:10px;font-size:11.5px;color:var(--dim);text-align:center}
+@media (max-width:640px){#switch{padding-top:6vh}.sw-strip button{font-size:11px}}
+
 /* ── Search overlay ───────────────────────── */
 #search{position:fixed;inset:0;z-index:9500;display:none;place-items:start center;padding-top:16vh;
   background:rgba(4,6,15,.45);backdrop-filter:blur(8px)}
 #search.open{display:grid}
-#search .box{width:min(560px,92vw);border-radius:16px;padding:14px;background:rgba(24,28,44,.92);
+#search .box{width:min(560px,92vw);border-radius:16px;padding:14px;background:var(--panel);
   border:1px solid var(--border);box-shadow:0 30px 70px rgba(0,0,0,.65)}
 #search input{font-size:19px;padding:12px 14px}
 #search .hits{margin-top:8px;max-height:46vh;overflow:auto}
@@ -231,7 +281,8 @@ body.osk-open #licenseChip,body.osk-open #installApp{display:none!important}
 </head>
 <body>
 <script>/* Essentials-only default ON; persisted choice wins. Set before desktop paints. */
-try{if(localStorage.getItem("glassos-essentials")!=="0")document.body.classList.add("essentials");}catch(_){document.body.classList.add("essentials");}</script>
+try{if(localStorage.getItem("glassos-essentials")!=="0")document.body.classList.add("essentials");
+var _th=localStorage.getItem("glassos-theme");if(_th&&_th!=="ember")document.body.classList.add("theme-"+_th);}catch(_){document.body.classList.add("essentials");}</script>
 
 <header id="menubar" role="menubar" aria-label="Menu bar">
   <button class="brand" data-menu="m-brand" aria-haspopup="true" aria-expanded="false"><img src="assets/glass-os-logo.svg" alt="D3M13N Glass OS logo — inverted pentagram with red ring orbit" width="20" height="20"> D3M13N <span>Glass OS</span></button>
@@ -240,10 +291,12 @@ try{if(localStorage.getItem("glassos-essentials")!=="0")document.body.classList.
   <button class="menu-btn" data-menu="m-view" aria-haspopup="true" aria-expanded="false">View</button>
   <button class="menu-btn" data-menu="m-win" aria-haspopup="true" aria-expanded="false">Window</button>
   <button class="menu-btn" data-menu="m-help" aria-haspopup="true" aria-expanded="false">Help</button>
+  <span id="ws-indicator" role="group" aria-label="Workspaces — I Compartment, II Bridge, III Ladder, IV Zenith"></span>
   <div class="spacer"></div>
   <span class="stat hide-s" id="shared-badge" title="Shared Display SSE on 127.0.0.1:8090 — LIVE only on a real connection; UNAVAILABLE otherwise">shared display <b>UNAVAILABLE</b></span>
   <span class="stat hide-s" id="netstat" title="Browser-reported connection">net <b>—</b></span>
   <span class="stat hide-s" id="battstat" title="Battery API, where the browser exposes it">battery <b>UNAVAILABLE</b></span>
+  <button class="menu-btn" id="switchbtn" aria-label="D3M13N Switch — windows and workspaces (Alt Tab)" title="D3M13N Switch (Alt+Tab)">⧉</button>
   <button class="menu-btn" id="oskbtn" aria-label="Toggle onscreen keyboard" aria-pressed="false" title="Onscreen keyboard">⌨</button>
   <button class="menu-btn" id="searchbtn" aria-label="Search apps (Control K)">⌕</button>
   <span class="stat" id="clock">—</span>
@@ -272,6 +325,13 @@ try{if(localStorage.getItem("glassos-essentials")!=="0")document.body.classList.
   <button data-act="search">Search <span class="kbd">Ctrl K</span></button>
 </nav>
 <nav class="dropdown" id="m-win" role="menu">
+  <button data-act="switch">D3M13N Switch <span class="kbd">Alt Tab</span></button>
+  <div class="sep"></div>
+  <button data-act="movews:0">Move window to I · Compartment</button>
+  <button data-act="movews:1">Move window to II · Bridge</button>
+  <button data-act="movews:2">Move window to III · Ladder</button>
+  <button data-act="movews:3">Move window to IV · Zenith</button>
+  <div class="sep"></div>
   <button data-act="minfront">Minimize</button>
   <button data-act="maxfront">Zoom / Maximize</button>
   <button data-act="tile">Tile open windows</button>
@@ -311,6 +371,18 @@ by ERIK IVAN RIVERA AKA "S𖤐S" DBA "D3M13N 𖤐 CAPSULECRAFT"</div>
   <div id="osk-keys" role="group" aria-label="Keyboard keys"></div>
 </section>
 
+
+<div id="switch" hidden role="dialog" aria-modal="true" aria-label="D3M13N Switch — windows, apps and workspaces">
+  <div class="panel">
+    <div class="sw-head"><img src="assets/glass-os-logo.svg" alt="">
+      <div><b>D3M13N Switch</b><div class="dim">windows · apps · workspaces — Erik's own</div></div>
+    </div>
+    <div class="sw-strip" id="sw-strip" role="group" aria-label="Workspaces"></div>
+    <input type="text" id="sw-search" placeholder="Search windows, apps, workspaces…" autocomplete="off" aria-label="Search windows, apps, workspaces">
+    <div id="sw-list" role="listbox" aria-label="Open windows and apps"></div>
+    <div class="sw-foot">↑↓ / Tab select · Enter open · Esc close · badge ⇥ moves window to next workspace</div>
+  </div>
+</div>
 
 <div id="search" role="dialog" aria-modal="true" aria-label="Search">
   <div class="box">
@@ -360,8 +432,65 @@ let zTop = 100, front = null;
 const statsBump=(k)=>{try{const s=JSON.parse(localStorage.getItem("glassos-stats")||"{}");s[k]=(s[k]||0)+1;s.last=new Date().toISOString();localStorage.setItem("glassos-stats",JSON.stringify(s));}catch(_){}};
 statsBump("launches");
 const wins = {};
+/* ── Workspaces + D3M13N Switch state ────────
+   I Compartment · II Bridge · III Ladder · IV Zenith. Each window
+   belongs to one workspace; switching shows only its windows, state
+   preserved. Assignment + current workspace persist locally. */
+const WORKSPACES=[{roman:"I",name:"Compartment"},{roman:"II",name:"Bridge"},
+  {roman:"III",name:"Ladder"},{roman:"IV",name:"Zenith"}];
+let curWS=0; const winWS={}; let mru=[];
+try{ const c=parseInt(localStorage.getItem("glassos-workspace-current"),10);
+  if(c>=0&&c<4) curWS=c;
+  Object.assign(winWS, JSON.parse(localStorage.getItem("glassos-workspace-windows")||"{}"));
+}catch(_){}
+function saveWS(){ try{ localStorage.setItem("glassos-workspace-current",String(curWS));
+  localStorage.setItem("glassos-workspace-windows",JSON.stringify(winWS)); }catch(_){} }
+function wsOf(id){ return (id in winWS && winWS[id]>=0 && winWS[id]<4) ? winWS[id] : curWS; }
+function isOpenWin(id){ const el=wins[id]; return !!(el && el.classList.contains("open")); }
+function applyWorkspaces(){
+  Object.entries(wins).forEach(([id,el])=>{
+    if(!el.classList.contains("open")) return;
+    if(wsOf(id)!==curWS){ el.style.display="none"; el.dataset.wsHidden="1"; }
+    else if(el.dataset.wsHidden){ delete el.dataset.wsHidden;
+      if(!el.dataset.min) el.style.display="flex"; }
+  });
+  renderWSIndicator(); markDock();
+}
+function renderWSIndicator(){
+  const ind=$("#ws-indicator"); if(!ind) return; ind.innerHTML="";
+  WORKSPACES.forEach((w,i)=>{
+    const b=document.createElement("button"); b.type="button"; b.textContent=w.roman;
+    b.title="Workspace "+w.roman+" · "+w.name+" (Alt+"+(i+1)+")";
+    b.setAttribute("aria-label","Workspace "+w.roman+" "+w.name);
+    b.setAttribute("aria-pressed",String(i===curWS));
+    if(i===curWS) b.className="on";
+    else if(Object.keys(wins).some(id=>isOpenWin(id)&&wsOf(id)===i)) b.className="haswin";
+    b.addEventListener("click",()=>switchWorkspace(i));
+    ind.appendChild(b);
+  });
+}
+function switchWorkspace(n){
+  if(n<0||n>3) return; curWS=n; saveWS(); applyWorkspaces();
+  const vis=mru.find(id=>isOpenWin(id)&&wsOf(id)===curWS&&wins[id].style.display!=="none");
+  if(vis) focus(vis);
+  else { front=null; const aa=$("#active-app"); if(aa) aa.textContent="Glass OS · "+WORKSPACES[curWS].name; }
+  if(!$("#switch").hidden) renderSwitch();
+}
+function moveWindow(id,n){
+  if(!wins[id]||n<0||n>3) return; winWS[id]=n; saveWS(); applyWorkspaces();
+  if(!$("#switch").hidden) renderSwitch();
+}
 /* Essentials-only homescreen: default ON, persisted, reversible in Settings. */
 function essentialsOn(){ return document.body.classList.contains("essentials"); }
+/* Theme: Ember Red/Black default (Erik); Portal/Abyss kept selectable. */
+function currentTheme(){ try{ return localStorage.getItem("glassos-theme")||"ember"; }catch(_){ return "ember"; } }
+function applyTheme(name){
+  document.body.classList.remove("theme-portal","theme-abyss");
+  if(name && name!=="ember") document.body.classList.add("theme-"+name);
+  try{ localStorage.setItem("glassos-theme", name||"ember"); }catch(_){}
+  document.querySelectorAll("[data-theme]").forEach(b=>
+    b.setAttribute("aria-pressed", String(b.dataset.theme===(name||"ember"))));
+}
 function applyEssentials(on){
   document.body.classList.toggle("essentials", !!on);
   try{ localStorage.setItem("glassos-essentials", on?"1":"0"); }catch(_){}
@@ -381,7 +510,8 @@ function bodyHTML(id){
     <span class="chip">external_actions_enabled=<b>false</b></span></div>
     <h2>Try it</h2><p>Drag title bars. Red closes, yellow minimizes to the
     dock, green zooms. Hover the dock — icons magnify. Press
-    <b>Ctrl/⌘ K</b> to search. Desktop icons and the Files app open the real
+    <b>Ctrl/⌘ K</b> to search, <b>Alt+Tab</b> or ⧉ for D3M13N Switch,
+    <b>Alt+1–4</b> for workspaces I Compartment · II Bridge · III Ladder · IV Zenith. Desktop icons and the Files app open the real
     Portal Island pages inside the Browser window.</p>
     <p><button class="btn" type="button" onclick="window.openLicense&&window.openLicense(this)">Trial FREE · Full UNSET — licensing</button></p>
     <p class="dim">by ERIK IVAN RIVERA AKA "S𖤐S" DBA "D3M13N 𖤐 CAPSULECRAFT"</p>`;
@@ -428,6 +558,14 @@ function bodyHTML(id){
         .map(([v,bg,n])=>`<button class="swatch" data-wall="${v}" title="${n}" aria-label="Wallpaper ${n}"
           aria-pressed="${document.body.className===v}" style="background:${bg}"></button>`).join("")}
     </div>
+    <h2>Theme</h2>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px">
+      ${[["ember","Ember Red/Black","linear-gradient(145deg,#ff1a2e,#0a0205)"],
+         ["portal","Portal Violet","linear-gradient(145deg,#7c5cff,#35d0ff)"],
+         ["abyss","Abyss Magenta","linear-gradient(145deg,#ff4fd8,#1a0618)"]]
+        .map(([v,n,bg])=>`<button class="btn alt" type="button" data-theme="${v}" aria-pressed="${currentTheme()===v}" style="background:${bg};color:#fff">${n}</button>`).join("")}
+    </div>
+    <p class="dim">Ember Red/Black is the default — emblem-matched. Choice is saved in this browser.</p>
     <div class="row"><span>Essentials only homescreen</span>
       <button class="toggle" id="tgl-essentials" aria-pressed="${essentialsOn()}" aria-label="Essentials only homescreen"></button></div>
     <p class="dim">On: clean homescreen — emblem, menu bar, essential dock. Attribution, Trial chip, desktop icons and boot windows move inside About/Settings. Off restores them.</p>
@@ -656,6 +794,7 @@ function makeWindow(app){
 }
 function focus(id){
   front = id;
+  mru=[id,...mru.filter(x=>x!==id)];
   const aa = $("#active-app"), app = APPS.find(a=>a.id===id);
   if(aa && app) aa.textContent = app.name;
   Object.entries(wins).forEach(([k,el]) => el.classList.toggle("focused", k===id));
@@ -667,11 +806,14 @@ function openApp(id){
   const app = APPS.find(a=>a.id===id);
   if(!app) return; /* removed/unknown app — essential registry only */
   const el = wins[id] || makeWindow(app);
+  if(!(id in winWS)) winWS[id]=curWS;
+  if(wsOf(id)!==curWS){ curWS=wsOf(id); saveWS(); }
   el.classList.add("open"); el.style.display = "flex";
-  focus(id); markDock();
+  delete el.dataset.min; delete el.dataset.wsHidden;
+  applyWorkspaces(); focus(id); markDock();
 }
-function closeWin(id){ if(wins[id]){ wins[id].classList.remove("open","maximized"); wins[id].style.display="none"; } markDock(); }
-function minimize(id){ if(wins[id]){ wins[id].style.display="none"; } markDock(); }
+function closeWin(id){ if(wins[id]){ wins[id].classList.remove("open","maximized"); wins[id].style.display="none"; delete wins[id].dataset.min; delete wins[id].dataset.wsHidden; } mru=mru.filter(x=>x!==id); markDock(); renderWSIndicator(); }
+function minimize(id){ if(wins[id]){ wins[id].style.display="none"; wins[id].dataset.min="1"; } markDock(); }
 function closeAll(){ Object.keys(wins).forEach(closeWin); }
 function tile(){
   const open = Object.values(wins).filter(el=>el.classList.contains("open") && el.style.display!=="none");
@@ -880,7 +1022,7 @@ function initTerm(el){
 /* ── Settings ──────────────────────────────── */
 let magnify = true;
 function setWall(v){
-  const keep=[...document.body.classList].filter(c=>c==="essentials"||c==="osk-open");
+  const keep=[...document.body.classList].filter(c=>c==="essentials"||c==="osk-open"||c.startsWith("theme-"));
   document.body.className = [v,...keep].filter(Boolean).join(" ");
   document.querySelectorAll("[data-wall]").forEach(s=>
     s.setAttribute("aria-pressed", String(s.dataset.wall===v)));
@@ -893,6 +1035,8 @@ function initSettings(el){
   if(ess){ ess.setAttribute("aria-pressed",String(essentialsOn()));
     ess.addEventListener("click",()=>{ const on=!essentialsOn(); applyEssentials(on);
       ess.setAttribute("aria-pressed",String(on)); }); }
+  el.querySelectorAll("[data-theme]").forEach(b=>
+    b.addEventListener("click",()=>applyTheme(b.dataset.theme)));
   const trial = el.querySelector("#settings-trial");
   if(trial) trial.addEventListener("click",()=>{ if(window.openLicense) window.openLicense(trial); });
   mag.addEventListener("click",()=>{
@@ -915,7 +1059,12 @@ APPS.forEach(app=>{
   b.className="dock-item "+app.cls; b.dataset.app=app.id;
   b.setAttribute("aria-label","Open "+app.name);
   b.innerHTML = `${app.glyph}<span class="tip">${esc(app.name)}</span><span class="dot"></span>`;
+  b.addEventListener("contextmenu",e=>{ e.preventDefault(); openSwitch(); });
+  let lpTimer=null;
+  b.addEventListener("pointerdown",()=>{ lpTimer=setTimeout(()=>{ b.dataset.longpressed="1"; openSwitch(); },550); });
+  ["pointerup","pointerleave","pointercancel"].forEach(ev=>b.addEventListener(ev,()=>clearTimeout(lpTimer)));
   b.addEventListener("click",()=>{
+    if(b.dataset.longpressed){ delete b.dataset.longpressed; return; }
     const el=wins[app.id];
     if(el && el.classList.contains("open") && el.style.display!=="none" && front===app.id) minimize(app.id);
     else openApp(app.id);
@@ -934,7 +1083,9 @@ function markDock(){
   dockItems().forEach(b=>{
     if(b.dataset.app==="keyboard"){ const o=$("#osk"); b.classList.toggle("running", !!(o && !o.hidden)); return; }
     const el = wins[b.dataset.app];
-    b.classList.toggle("running", !!(el && el.classList.contains("open")));
+    const open = !!(el && el.classList.contains("open"));
+    b.classList.toggle("running", open && wsOf(b.dataset.app)===curWS);
+    b.classList.toggle("other-ws", open && wsOf(b.dataset.app)!==curWS);
   });
 }
 /* Cosine-falloff magnification, keyboard/touch/reduced-motion safe. */
@@ -949,6 +1100,122 @@ dock.addEventListener("pointermove", e=>{
 });
 dock.addEventListener("pointerleave", ()=>dockItems().forEach(b=>b.style.transform=""));
 
+
+/* ── D3M13N Switch ─────────────────────────────
+   Erik's own window switcher + launcher: MRU open windows, essential
+   apps, workspace strip/badges, pill search. Stylized glyph tiles —
+   no fake screenshots, no copied logos/branding. */
+const switchEl=$("#switch"), swSearch=$("#sw-search"), swList=$("#sw-list"), swStrip=$("#sw-strip");
+const swState={sel:0, rows:[], altMode:false};
+function swRows(q){
+  q=(q||"").trim().toLowerCase();
+  const match=a=>!q||a.name.toLowerCase().includes(q)||
+    WORKSPACES[wsOf(a.id)].name.toLowerCase().includes(q);
+  const openIds=[...mru.filter(id=>isOpenWin(id)),
+    ...APPS.map(a=>a.id).filter(id=>isOpenWin(id)&&!mru.includes(id))];
+  const winsRows=openIds.map(id=>APPS.find(a=>a.id===id)).filter(a=>a&&match(a))
+    .map(a=>({kind:"win",app:a}));
+  const appRows=APPS.filter(a=>!isOpenWin(a.id)&&match(a)).map(a=>({kind:"app",app:a}));
+  return {winsRows,appRows};
+}
+function renderSwitch(){
+  swStrip.innerHTML="";
+  WORKSPACES.forEach((w,i)=>{
+    const b=document.createElement("button"); b.type="button";
+    const count=Object.keys(wins).filter(id=>isOpenWin(id)&&wsOf(id)===i).length;
+    b.textContent=w.roman+" · "+w.name+(count?" ("+count+")":"");
+    if(i===curWS) b.className="on";
+    b.setAttribute("aria-pressed",String(i===curWS));
+    b.addEventListener("click",()=>switchWorkspace(i));
+    swStrip.appendChild(b);
+  });
+  const {winsRows,appRows}=swRows(swSearch.value);
+  swState.rows=[...winsRows,...appRows];
+  if(swState.sel>=swState.rows.length) swState.sel=Math.max(0,swState.rows.length-1);
+  swList.innerHTML="";
+  const addSec=(label,rows,offset)=>{
+    if(!rows.length) return;
+    const h=document.createElement("div"); h.className="sw-sec"; h.textContent=label; swList.appendChild(h);
+    rows.forEach((r,i)=>{
+      const idx=offset+i, a=r.app, row=document.createElement("div");
+      row.className="sw-row"+(idx===swState.sel?" sel":"");
+      row.setAttribute("role","option"); row.setAttribute("aria-selected",String(idx===swState.sel));
+      const tile=document.createElement("span"); tile.className="sw-tile "+a.cls; tile.textContent=a.glyph;
+      const meta=document.createElement("span"); meta.className="sw-meta";
+      const state=r.kind==="win"
+        ? (wins[a.id].dataset.min?"minimized":"open")+" · "+WORKSPACES[wsOf(a.id)].name
+        : "essential app — Enter launches";
+      meta.innerHTML="<b>"+esc(a.name)+"</b><span>"+esc(state)+"</span>";
+      row.append(tile,meta);
+      if(r.kind==="win"){
+        const badge=document.createElement("button"); badge.type="button"; badge.className="sw-badge";
+        badge.textContent=WORKSPACES[wsOf(a.id)].roman+" ⇥";
+        badge.title="Move "+a.name+" to next workspace";
+        badge.setAttribute("aria-label","Move "+a.name+" to next workspace");
+        badge.addEventListener("click",e=>{ e.stopPropagation(); moveWindow(a.id,(wsOf(a.id)+1)%4); });
+        const min=document.createElement("button"); min.type="button"; min.className="sw-act";
+        min.textContent="–"; min.setAttribute("aria-label","Minimize "+a.name);
+        min.addEventListener("click",e=>{ e.stopPropagation(); minimize(a.id); renderSwitch(); });
+        const cls=document.createElement("button"); cls.type="button"; cls.className="sw-act";
+        cls.textContent="✕"; cls.setAttribute("aria-label","Close "+a.name);
+        cls.addEventListener("click",e=>{ e.stopPropagation(); closeWin(a.id); renderSwitch(); });
+        row.append(badge,min,cls);
+      }
+      row.addEventListener("click",()=>{ swState.sel=idx; commitSwitch(); });
+      row.addEventListener("pointerenter",()=>{ if(swState.sel!==idx){ swState.sel=idx;
+        swList.querySelectorAll(".sw-row").forEach((el,j)=>el.classList.toggle("sel",j===idx)); } });
+      swList.appendChild(row);
+    });
+  };
+  addSec("Open windows",winsRows,0);
+  addSec("Apps",appRows,winsRows.length);
+  if(!swState.rows.length) swList.innerHTML='<p class="dim" style="padding:12px">No matches.</p>';
+  const selEl=swList.querySelector(".sw-row.sel");
+  if(selEl && selEl.scrollIntoView) selEl.scrollIntoView({block:"nearest"});
+}
+function openSwitch(altMode){
+  swState.altMode=!!altMode; swSearch.value="";
+  const {winsRows}=swRows("");
+  swState.sel=winsRows.length>1?1:0; /* Alt+Tab lands on previous window */
+  switchEl.hidden=false; renderSwitch(); swSearch.focus();
+}
+function hideSwitch(){ switchEl.hidden=true; swState.altMode=false; }
+function commitSwitch(){
+  const r=swState.rows[swState.sel]; hideSwitch();
+  if(!r) return;
+  if(r.kind==="win" && wsOf(r.app.id)!==curWS) switchWorkspace(wsOf(r.app.id));
+  openApp(r.app.id);
+}
+function cycleSwitch(dir){
+  if(!swState.rows.length) return;
+  swState.sel=(swState.sel+dir+swState.rows.length)%swState.rows.length;
+  renderSwitch();
+}
+swSearch.addEventListener("input",()=>{ swState.sel=0; renderSwitch(); });
+swSearch.addEventListener("keydown",e=>{
+  if(e.key==="ArrowDown"){ e.preventDefault(); cycleSwitch(1); }
+  else if(e.key==="ArrowUp"){ e.preventDefault(); cycleSwitch(-1); }
+  else if(e.key==="Tab"){ e.preventDefault(); cycleSwitch(e.shiftKey?-1:1); }
+  else if(e.key==="Enter"){ e.preventDefault(); commitSwitch(); }
+  else if(e.key==="Escape"){ e.preventDefault(); hideSwitch(); }
+});
+switchEl.addEventListener("click",e=>{ if(e.target===switchEl) hideSwitch(); });
+$("#switchbtn").addEventListener("click",()=>openSwitch(false));
+document.addEventListener("keydown",e=>{
+  const inField=/^(INPUT|TEXTAREA|SELECT)$/.test((e.target&&e.target.tagName)||"")||(e.target&&e.target.isContentEditable);
+  if(e.altKey && e.key==="Tab"){ e.preventDefault();
+    if(switchEl.hidden) openSwitch(true); else cycleSwitch(e.shiftKey?-1:1); return; }
+  if(e.ctrlKey && e.key==="`"){ e.preventDefault();
+    if(switchEl.hidden) openSwitch(false); else cycleSwitch(e.shiftKey?-1:1); return; }
+  if(e.metaKey && e.key==="Tab"){ e.preventDefault();
+    if(switchEl.hidden) openSwitch(false); else cycleSwitch(e.shiftKey?-1:1); return; }
+  if((e.altKey||e.ctrlKey) && ["1","2","3","4"].includes(e.key) && !inField){
+    e.preventDefault(); switchWorkspace(parseInt(e.key,10)-1); }
+});
+document.addEventListener("keyup",e=>{
+  if(e.key==="Alt" && swState.altMode && !switchEl.hidden) commitSwitch();
+});
+renderWSIndicator();
 
 /* ── Onscreen keyboard ───────────────────────
    Bottom sheet, never a trap: ✕ / Escape / dock ⌨ close it, [hidden]
@@ -1561,6 +1828,8 @@ document.querySelectorAll("[data-act]").forEach(b=>b.addEventListener("click",()
   if(act==="minfront" && front) minimize(front);
   if(act==="maxfront" && front && wins[front]) wins[front].classList.toggle("maximized");
   if(act==="tile") tile();
+  if(act==="switch") openSwitch(false);
+  if(act==="movews" && front) moveWindow(front, parseInt(arg,10));
   if(act==="restart"){ closeAll(); setWall(""); openApp("about"); }
 }));
 document.querySelectorAll("[data-open]").forEach(b=>
@@ -1598,7 +1867,7 @@ searchEl.addEventListener("click",e=>{ if(e.target===searchEl) hideSearch(); });
 $("#searchbtn").addEventListener("click",showSearch);
 document.addEventListener("keydown",e=>{
   if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==="k"){ e.preventDefault(); showSearch(); }
-  if(e.key==="Escape"){ closeMenus(); hideSearch(); hideOSK(); }
+  if(e.key==="Escape"){ closeMenus(); hideSearch(); hideOSK(); hideSwitch(); }
 });
 
 /* ── Real status: clock / net / battery ────── */
@@ -1635,14 +1904,15 @@ if(navigator.getBattery){
 
 /* Boot: essentials mode = clean homescreen, emblem unobstructed, no windows.
    Essentials off restores first-run desktop (Files + About). */
+applyWorkspaces();
 if(!essentialsOn()){ openApp("files"); openApp("about"); }
 /* Deep link: glassmac.html?app=web&q=… opens Browser on D3M13N Search */
 try{const bp=new URLSearchParams(location.search);
  if(bp.get("app")==="web"){openApp("web");
   const bq=bp.get("q"); loadPage(bq?("search.html?q="+encodeURIComponent(bq)):"search.html");}}catch(_){}
 </script>
-<button id="installApp" hidden style="position:fixed;right:14px;bottom:96px;z-index:9999;padding:10px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(22,26,38,.85);color:#f5f7ff;font:600 14px system-ui;cursor:pointer;backdrop-filter:blur(12px)">Install Glass OS</button>
-<button id="installDismiss" hidden aria-label="Dismiss install prompt" style="position:fixed;right:14px;bottom:146px;z-index:9999;width:44px;height:44px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(22,26,38,.85);color:#f5f7ff;font:600 16px system-ui;cursor:pointer;backdrop-filter:blur(12px)">✕</button>
+<button id="installApp" hidden style="position:fixed;right:14px;bottom:96px;z-index:9999;padding:10px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(16,2,5,.88);color:#fff5f5;font:600 14px system-ui;cursor:pointer;backdrop-filter:blur(12px)">Install Glass OS</button>
+<button id="installDismiss" hidden aria-label="Dismiss install prompt" style="position:fixed;right:14px;bottom:146px;z-index:9999;width:44px;height:44px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(16,2,5,.88);color:#fff5f5;font:600 16px system-ui;cursor:pointer;backdrop-filter:blur(12px)">✕</button>
 <script>
 if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("glass-os-sw.js").catch(()=>{}));}
 let deferredPrompt=null;
@@ -1651,15 +1921,15 @@ document.getElementById("installDismiss").addEventListener("click",()=>{try{loca
 document.getElementById("installApp").addEventListener("click",async()=>{try{const s=JSON.parse(localStorage.getItem("glassos-stats")||"{}");s["downloads:install"]=(s["downloads:install"]||0)+1;localStorage.setItem("glassos-stats",JSON.stringify(s));}catch(_){} if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;document.getElementById("installApp").hidden=true;document.getElementById("installDismiss").hidden=true;});
 addEventListener("appinstalled",()=>{try{const s=JSON.parse(localStorage.getItem("glassos-stats")||"{}");s["downloads:installed"]=(s["downloads:installed"]||0)+1;localStorage.setItem("glassos-stats",JSON.stringify(s));}catch(_){} document.getElementById("installApp").hidden=true;document.getElementById("installDismiss").hidden=true;});
 </script>
-<button id="licenseChip" style="position:fixed;left:14px;bottom:96px;z-index:9999;padding:10px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(22,26,38,.85);color:#f5f7ff;font:600 14px system-ui;cursor:pointer;backdrop-filter:blur(12px)">Trial FREE · Full UNSET</button>
+<button id="licenseChip" style="position:fixed;left:14px;bottom:96px;z-index:9999;padding:10px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(16,2,5,.88);color:#fff5f5;font:600 14px system-ui;cursor:pointer;backdrop-filter:blur(12px)">Trial FREE · Full UNSET</button>
 <div id="licenseModal" hidden role="dialog" aria-modal="true" aria-label="D3M13N Glass OS trial and licensing" style="position:fixed;inset:0;z-index:10000;background:rgba(4,6,14,.72);display:flex;align-items:center;justify-content:center;padding:18px">
- <div style="max-width:460px;width:100%;background:rgba(22,26,38,.96);border:1px solid rgba(255,255,255,.25);border-radius:20px;padding:22px;color:#f5f7ff;font:15px/1.55 system-ui">
+ <div style="max-width:460px;width:100%;background:rgba(16,2,5,.97);border:1px solid rgba(255,255,255,.25);border-radius:20px;padding:22px;color:#fff5f5;font:15px/1.55 system-ui">
   <h2 style="margin:0 0 10px">D3M13N Glass OS</h2>
   <p><b>Trial download — FREE.</b> Tap Install Glass OS, or Add to Home Screen. Offline after first load.</p>
   <p><b>Full version — amount UNSET.</b> Purchase not open yet; no payment collected.</p>
   <p><b>Fees:</b> trial FREE · full UNSET · trial updates included · full updates UNSET.</p>
   <p style="opacity:.75">Owner: Erik Ivan Rivera. Not Apple, not Mac.</p>
-  <button type="button" id="licenseClose" aria-label="Close trial and licensing dialog" style="margin-top:8px;min-height:44px;min-width:44px;padding:12px 22px;border-radius:999px;border:0;background:#7c5cff;color:#fff;font:600 14px system-ui;cursor:pointer">Close</button>
+  <button type="button" id="licenseClose" aria-label="Close trial and licensing dialog" style="margin-top:8px;min-height:44px;min-width:44px;padding:12px 22px;border-radius:999px;border:0;background:#e1061f;color:#fff;font:600 14px system-ui;cursor:pointer">Close</button>
  </div>
 </div>
 <script>
