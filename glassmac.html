@@ -34,6 +34,7 @@ body.wall-ocean{background:radial-gradient(900px 600px at 20% 10%,rgba(53,208,25
 body.wall-ember{background:radial-gradient(900px 600px at 80% 10%,rgba(255,140,40,.45),transparent 60%),linear-gradient(160deg,#2b1206,#0d0502 75%)}
 button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer}
 :focus-visible{outline:2px solid var(--cyan);outline-offset:2px;border-radius:6px}
+[hidden]{display:none!important} /* hidden always wins over inline display (licenseModal trap fix) */
 
 /* ── Menu bar ─────────────────────────────── */
 #menubar{position:fixed;inset:0 0 auto 0;height:32px;z-index:9000;display:flex;align-items:center;
@@ -842,20 +843,23 @@ document.getElementById("installApp").addEventListener("click",async()=>{try{con
 addEventListener("appinstalled",()=>{try{const s=JSON.parse(localStorage.getItem("glassos-stats")||"{}");s["downloads:installed"]=(s["downloads:installed"]||0)+1;localStorage.setItem("glassos-stats",JSON.stringify(s));}catch(_){} document.getElementById("installApp").hidden=true;});
 </script>
 <button id="licenseChip" style="position:fixed;left:14px;bottom:96px;z-index:9999;padding:10px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(22,26,38,.85);color:#f5f7ff;font:600 14px system-ui;cursor:pointer;backdrop-filter:blur(12px)">Trial FREE · Full UNSET</button>
-<div id="licenseModal" hidden style="position:fixed;inset:0;z-index:10000;background:rgba(4,6,14,.72);display:flex;align-items:center;justify-content:center;padding:18px">
+<div id="licenseModal" hidden role="dialog" aria-modal="true" aria-label="D3M13N Glass OS trial and licensing" style="position:fixed;inset:0;z-index:10000;background:rgba(4,6,14,.72);display:flex;align-items:center;justify-content:center;padding:18px">
  <div style="max-width:460px;width:100%;background:rgba(22,26,38,.96);border:1px solid rgba(255,255,255,.25);border-radius:20px;padding:22px;color:#f5f7ff;font:15px/1.55 system-ui">
   <h2 style="margin:0 0 10px">D3M13N Glass OS</h2>
   <p><b>Trial download — FREE.</b> Tap Install Glass OS, or Add to Home Screen. Offline after first load.</p>
   <p><b>Full version — amount UNSET.</b> Purchase not open yet; no payment collected.</p>
   <p><b>Fees:</b> trial FREE · full UNSET · trial updates included · full updates UNSET.</p>
   <p style="opacity:.75">Owner: Erik Ivan Rivera. Not Apple, not Mac.</p>
-  <button id="licenseClose" style="margin-top:8px;padding:9px 18px;border-radius:999px;border:0;background:#7c5cff;color:#fff;font:600 14px system-ui;cursor:pointer">Close</button>
+  <button type="button" id="licenseClose" aria-label="Close trial and licensing dialog" style="margin-top:8px;min-height:44px;min-width:44px;padding:12px 22px;border-radius:999px;border:0;background:#7c5cff;color:#fff;font:600 14px system-ui;cursor:pointer">Close</button>
  </div>
 </div>
 <script>
-document.getElementById("licenseChip").addEventListener("click",()=>{document.getElementById("licenseModal").hidden=false;});
-document.getElementById("licenseClose").addEventListener("click",()=>{document.getElementById("licenseModal").hidden=true;});
-document.getElementById("licenseModal").addEventListener("click",e=>{if(e.target.id==="licenseModal")e.target.hidden=true;});
+const licenseModal=document.getElementById("licenseModal"),licenseChip=document.getElementById("licenseChip"),licenseClose=document.getElementById("licenseClose");
+function closeLicense(){licenseModal.hidden=true;licenseChip.focus();}
+licenseChip.addEventListener("click",()=>{licenseModal.hidden=false;licenseClose.focus();});
+licenseClose.addEventListener("click",closeLicense);
+licenseModal.addEventListener("click",e=>{if(e.target===licenseModal)closeLicense();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!licenseModal.hidden)closeLicense();});
 </script>
 </body>
 </html>
