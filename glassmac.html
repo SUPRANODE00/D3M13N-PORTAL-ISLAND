@@ -108,12 +108,6 @@ textarea{height:calc(100% - 34px);resize:none;line-height:1.5}
   padding:12px;white-space:pre-wrap;word-break:break-word}
 .term .in{display:flex;gap:7px;align-items:center}
 .term input{flex:1;background:none;border:0;outline:0;color:#d6ffe2;font-family:var(--mono);font-size:13px;padding:2px}
-.calc{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.calc output{grid-column:1/-1;text-align:right;font-size:34px;font-variant-numeric:tabular-nums;
-  padding:8px 6px;min-height:56px;word-break:break-all}
-.calc button{padding:14px 0;border-radius:50%;aspect-ratio:1;background:rgba(255,255,255,.14);font-size:17px}
-.calc button:hover{background:rgba(255,255,255,.26)}
-.calc button.op{background:#f59e0b;color:#fff}.calc button.fn{background:rgba(255,255,255,.35);color:#111}
 .row{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:9px 0;
   border-bottom:1px solid rgba(255,255,255,.1)}
 .swatch{width:44px;height:30px;border-radius:8px;border:2px solid transparent}
@@ -123,8 +117,6 @@ textarea{height:calc(100% - 34px);resize:none;line-height:1.5}
   background:#fff;transition:left .18s}
 .toggle[aria-pressed="true"]{background:var(--green)}
 .toggle[aria-pressed="true"]::after{left:23px}
-.bigclock{font-size:52px;font-weight:750;text-align:center;font-variant-numeric:tabular-nums;margin:8px 0 2px}
-.bigdate{text-align:center;color:var(--dim);margin-bottom:14px}
 iframe.frame{width:100%;height:calc(100% - 46px);border:0;border-radius:9px;background:#0a0f24}
 .addr{display:flex;gap:8px;margin-bottom:9px}.addr input{flex:1}
 .btn{padding:8px 14px;border-radius:9px;background:var(--accent);font-weight:650;white-space:nowrap}
@@ -168,8 +160,6 @@ iframe.frame{width:100%;height:calc(100% - 46px);border:0;border-radius:9px;back
 .g-notes{background:linear-gradient(145deg,#ffd60a,#f59e0b);color:#3a2a00!important}
 .g-term{background:linear-gradient(145deg,#1c2b22,#050807);color:#7dffb0!important}
 .g-web{background:linear-gradient(145deg,#35e08a,#0a84ff)}
-.g-calc{background:linear-gradient(145deg,#48484f,#17171c)}
-.g-clock{background:linear-gradient(145deg,#f5f7ff,#9aa6c4);color:#141b3d!important}
 .g-book{background:linear-gradient(145deg,#3a0d2e,#0d0210);color:#ff4fd8!important}
 .g-ultra{background:linear-gradient(145deg,#35d0ff,#ff4fd8)}
 .g-set{background:linear-gradient(145deg,#8e8ea3,#3c3c46)}
@@ -284,9 +274,7 @@ body.osk-open #licenseChip,body.osk-open #installApp{display:none!important}
 
 <main id="desktop" aria-label="Desktop">
   <button class="dicon" style="top:14px;right:14px" data-open="files"><span class="glyph g-files">▦</span>Portal Files</button>
-  <button class="dicon" style="top:118px;right:14px" data-open="book"><span class="glyph g-book">𖤐</span>Black Book</button>
-  <button class="dicon" style="top:222px;right:14px" data-open="ultra"><span class="glyph g-ultra">◐</span>ULTRUM</button>
-  <button class="dicon" style="top:326px;right:14px" data-open="about"><span class="glyph g-portal">◆</span>About</button>
+  <button class="dicon" style="top:118px;right:14px" data-open="about"><span class="glyph g-portal">◆</span>About</button>
   <div id="windows"></div>
 </main>
 
@@ -332,8 +320,6 @@ const APPS = [
   {id:"web",     name:"Browser",  glyph:"◎", cls:"g-web",    w:760,h:540, x:110, y:44},
   {id:"notes",   name:"Notes",    glyph:"✎", cls:"g-notes",  w:480,h:420, x:230, y:100},
   {id:"terminal",name:"Terminal", glyph:">_",cls:"g-term",   w:600,h:400, x:190, y:130},
-  {id:"calc",    name:"Calc",     glyph:"±", cls:"g-calc",   w:300,h:460, x:420, y:70},
-  {id:"clock",   name:"Clock",    glyph:"◷", cls:"g-clock",  w:380,h:380, x:330, y:90},
   {id:"settings",name:"Settings", glyph:"⚙", cls:"g-set",    w:500,h:440, x:260, y:76},
   {id:"support", name:"Support",  glyph:"✚", cls:"g-files",  w:560,h:520, x:200, y:60},
   {id:"peripherals",name:"Peripherals",glyph:"ᛒ",cls:"g-peri", w:580,h:560, x:170, y:52},
@@ -412,13 +398,6 @@ function bodyHTML(id){
   if(id==="notes") return `<p class="dim">In-tab only — saved to this browser's local storage, never sent anywhere.</p>
     <textarea id="note" placeholder="Type a note…" aria-label="Note"></textarea>`;
   if(id==="terminal") return `<div class="term" id="termout" style="height:100%;border-radius:9px"></div>`;
-  if(id==="calc") return `<div class="calc" id="calcgrid"><output id="calcout">0</output></div>`;
-  if(id==="clock") return `<div class="bigclock" id="bigclock">—</div>
-    <div class="bigdate" id="bigdate">—</div>
-    <div class="row"><span>Device time zone</span><b id="tz">—</b></div>
-    <div class="row"><span>UTC</span><b id="utc">—</b></div>
-    <div class="row"><span>Unix epoch (s)</span><b id="epoch">—</b></div>
-    <p class="dim" style="margin-top:10px">Real values from this device's clock — labelled device time, not verified cloud sync.</p>`;
   if(id==="settings") return `<h2 style="margin-top:0">Wallpaper</h2>
     <div style="display:flex;gap:10px;margin:8px 0 4px">
       ${[["","linear-gradient(145deg,#7c5cff,#35d0ff)","Portal"],
@@ -640,7 +619,6 @@ function makeWindow(app){
     t.addEventListener("input", () => { try{ localStorage.setItem("glassos-note", t.value); }catch(_){} });
   }
   if(app.id==="terminal") initTerm(el);
-  if(app.id==="calc") initCalc(el);
   if(app.id==="web") initWeb(el);
   if(app.id==="settings") initSettings(el);
   if(app.id==="support") initSupport(el);
@@ -660,10 +638,8 @@ function focus(id){
 function openApp(id){
   statsBump("opens:"+id);
   if(id==="keyboard"){ toggleOSK(); const aa=$("#active-app"); if(aa) aa.textContent="Keyboard"; markDock(); return; }
-  const app = APPS.find(a=>a.id===id) || {id:"book",name:"Black Book"};
-  if(id==="book" || id==="ultra"){
-    openApp("web"); loadPage(id==="book" ? "black-book.html" : "ultrum.html"); return;
-  }
+  const app = APPS.find(a=>a.id===id);
+  if(!app) return; /* removed/unknown app — essential registry only */
   const el = wins[id] || makeWindow(app);
   el.classList.add("open"); el.style.display = "flex";
   focus(id); markDock();
@@ -873,32 +849,6 @@ function initTerm(el){
     else print("command not in emulator allowlist: " + cmd);
     out.scrollTop = out.scrollHeight;
   });
-}
-
-/* ── Calculator ────────────────────────────── */
-function initCalc(el){
-  const grid = el.querySelector("#calcgrid"), out = el.querySelector("#calcout");
-  let cur = "0", acc = null, op = null, fresh = true;
-  const keys = ["C","±","%","÷","7","8","9","×","4","5","6","−","1","2","3","+","0",".","⌫","="];
-  keys.forEach(k=>{
-    const b=document.createElement("button"); b.textContent=k;
-    if("÷×−+=".includes(k)) b.className="op"; if("C±%".includes(k)) b.className="fn";
-    b.addEventListener("click",()=>press(k)); grid.appendChild(b);
-  });
-  const calc=(a,o,b)=> o==="+"?a+b : o==="−"?a-b : o==="×"?a*b : o==="÷"?(b===0?NaN:a/b) : b;
-  function press(k){
-    if(/[0-9]/.test(k)){ cur = fresh||cur==="0" ? k : cur+k; fresh=false; }
-    else if(k==="."){ if(fresh){cur="0.";fresh=false;} else if(!cur.includes(".")) cur+="."; }
-    else if(k==="C"){ cur="0"; acc=null; op=null; fresh=true; }
-    else if(k==="±") cur = String(-parseFloat(cur)||0);
-    else if(k==="%") cur = String((parseFloat(cur)||0)/100);
-    else if(k==="⌫") cur = cur.length>1 ? cur.slice(0,-1) : "0";
-    else if(k==="="){ if(op!==null&&acc!==null){ cur=String(calc(acc,op,parseFloat(cur))); acc=null;op=null;fresh=true; } }
-    else { const v=parseFloat(cur);
-      acc = (op!==null&&acc!==null&&!fresh) ? calc(acc,op,v) : v;
-      op=k; cur=String(acc); fresh=true; }
-    out.textContent = cur.length>14 ? Number(cur).toPrecision(10) : cur;
-  }
 }
 
 /* ── Settings ──────────────────────────────── */
@@ -1624,13 +1574,6 @@ function tick(){
   $("#clock").textContent =
     now.toLocaleDateString([], {weekday:"short",month:"short",day:"numeric"}) + "  " +
     now.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});
-  const bc=$("#bigclock"); if(bc){
-    bc.textContent = now.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",second:"2-digit"});
-    $("#bigdate").textContent = now.toLocaleDateString([], {weekday:"long",year:"numeric",month:"long",day:"numeric"});
-    $("#tz").textContent = Intl.DateTimeFormat().resolvedOptions().timeZone || "UNAVAILABLE";
-    $("#utc").textContent = now.toISOString().slice(11,19) + " UTC";
-    $("#epoch").textContent = Math.floor(now.getTime()/1000);
-  }
 }
 tick(); setInterval(tick, 1000);
 function net(){ $("#netstat").innerHTML = "net <b>" + (navigator.onLine ? "online" : "offline") + "</b>"; }
