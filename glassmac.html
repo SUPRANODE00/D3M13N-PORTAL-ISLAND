@@ -284,6 +284,50 @@ body.osk-open #licenseChip,body.osk-open #installApp{display:none!important}
   .dicon{width:72px}.dock-item{width:46px;height:46px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ── Developer Tools + code Terminal + Source editor (2026-12-27) ──
+   Real in-tab tools by ERIK IVAN RIVERA AKA "S𖤐S" DBA
+   "D3M13N 𖤐 CAPSULECRAFT". Ember Red/Black, essentials preserved. */
+.g-dev{background:linear-gradient(145deg,#e1061f,#2b0208);color:#ffd7db!important}
+.g-source{background:linear-gradient(145deg,#8f0f1e,#0d0103);color:#ffb3ab!important;font-size:17px!important}
+.devbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.devbar .btn{padding:7px 11px;font-size:12.5px}
+.devbar select,.devbar input[type=text]{background:rgba(0,0,0,.45);color:var(--text);
+  border:1px solid var(--border);border-radius:8px;padding:7px 9px;font-size:12.5px;width:auto}
+.devtabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}
+.devtabs button{padding:7px 10px;border-radius:8px 8px 0 0;background:rgba(255,255,255,.08);
+  font-size:12.5px;font-weight:650;color:var(--dim)}
+.devtabs button.on{background:var(--accent);color:#fff}
+.devpanel{font-size:13px}
+.devlog{font-family:var(--mono);font-size:12px;background:rgba(0,0,0,.42);border:1px solid var(--border);
+  border-radius:9px;padding:9px 11px;overflow:auto;white-space:pre-wrap;word-break:break-word;line-height:1.55}
+.devlog .err{color:#ff8a94}.devlog .warn{color:#ffb020}.devlog .ok{color:#ffb3ab}
+.devlog .dim2{color:var(--dim)}
+.devtree{font-family:var(--mono);font-size:12px;overflow:auto;max-height:300px;
+  background:rgba(0,0,0,.35);border:1px solid var(--border);border-radius:9px;padding:8px}
+.devtree button{display:block;width:100%;text-align:left;padding:2px 6px;border-radius:5px;
+  font-family:var(--mono);font-size:12px;color:#ffd7db;white-space:nowrap}
+.devtree button:hover,.devtree button.sel{background:rgba(225,6,31,.4);color:#fff}
+.devtable{width:100%;border-collapse:collapse;font-size:12.5px}
+.devtable td,.devtable th{border-bottom:1px solid rgba(255,255,255,.1);padding:6px 7px;
+  text-align:left;vertical-align:top;word-break:break-word}
+.devtable th{color:var(--dim);font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+textarea.code{font-family:var(--mono);font-size:12.5px;line-height:1.5;height:170px;resize:vertical;
+  white-space:pre;overflow:auto}
+textarea.code.tall{height:300px}
+.termwrap{display:flex;flex-direction:column;height:100%}
+.termwrap .term{flex:1;overflow:auto;border-radius:9px;min-height:120px}
+.term .cmd{color:#fff}.term .err{color:#ff8a94}.term .warn{color:#ffb020}.term .ret{color:#ffd7db}
+.term .in textarea{flex:1;background:none;border:0;outline:0;color:#fff1f0;
+  font-family:var(--mono);font-size:13px;padding:2px;resize:none;height:auto;min-height:20px}
+.srcgrid{display:grid;grid-template-columns:1fr;gap:8px}
+.srcgrid label{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+#src-preview{width:100%;height:240px;border:1px solid var(--border);border-radius:9px;background:#fff}
+.vargrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:8px 0}
+.vargrid label{font-size:12px;color:var(--dim);display:flex;flex-direction:column;gap:4px}
+.vargrid input{background:rgba(0,0,0,.45);color:var(--text);border:1px solid var(--border);
+  border-radius:8px;padding:7px 9px;font-family:var(--mono);font-size:12px;width:100%}
+@media (max-width:640px){textarea.code{height:140px}textarea.code.tall{height:220px}}
 </style>
 </head>
 <body>
@@ -318,6 +362,7 @@ var _th=localStorage.getItem("glassos-theme");if(_th&&_th!=="ember")document.bod
 </nav>
 <nav class="dropdown" id="m-file" role="menu">
   <button data-act="open:notes">New Note <span class="kbd">in-tab</span></button>
+  <button data-act="open:source">Source editor</button>
   <button data-act="open:files">Open Files</button>
   <div class="sep"></div>
   <button data-act="closefront">Close window <span class="kbd">Esc</span></button>
@@ -348,7 +393,9 @@ var _th=localStorage.getItem("glassos-theme");if(_th&&_th!=="ember")document.bod
 </nav>
 <nav class="dropdown" id="m-help" role="menu">
   <button data-act="open:about">Emulator help</button>
-  <button data-act="open:terminal">Terminal commands</button>
+  <button data-act="open:terminal">Terminal — run your code <span class="kbd">Ctrl `</span></button>
+  <button data-act="open:devtools">Developer Tools <span class="kbd">F12</span></button>
+  <button data-act="open:source">Source editor</button>
   <button data-act="open:peripherals">Bluetooth &amp; Peripherals</button>
   <button data-act="keyboard">Onscreen keyboard <span class="kbd">⌨</span></button>
 </nav>
@@ -412,7 +459,9 @@ const APPS = [
   {id:"files",   name:"Files",    glyph:"▦", cls:"g-files",  w:600,h:440, x:150, y:80},
   {id:"web",     name:"Browser",  glyph:"◎", cls:"g-web",    w:760,h:540, x:110, y:44},
   {id:"notes",   name:"Notes",    glyph:"✎", cls:"g-notes",  w:480,h:420, x:230, y:100},
-  {id:"terminal",name:"Terminal", glyph:">_",cls:"g-term",   w:600,h:400, x:190, y:130},
+  {id:"terminal",name:"Terminal", glyph:">_",cls:"g-term",   w:680,h:460, x:170, y:110},
+  {id:"devtools",name:"DevTools", glyph:"⌬", cls:"g-dev",    w:880,h:580, x:90,  y:40},
+  {id:"source",  name:"Source",   glyph:"</>",cls:"g-source", w:840,h:580, x:110, y:44},
   {id:"settings",name:"Settings", glyph:"⚙", cls:"g-set",    w:500,h:440, x:260, y:76},
   {id:"support", name:"Support",  glyph:"✚", cls:"g-files",  w:560,h:520, x:200, y:60},
   {id:"peripherals",name:"Peripherals",glyph:"ᛒ",cls:"g-peri", w:580,h:560, x:170, y:52},
@@ -519,7 +568,7 @@ function bodyHTML(id){
     <h2>Try it</h2><p>Drag title bars. Red closes, yellow minimizes to the
     dock, green zooms. Hover the dock — icons magnify. Press
     <b>Ctrl/⌘ K</b> to search, <b>Alt+Tab</b> or ⧉ for D3M13N Switch,
-    <b>Alt+1–4</b> for workspaces I Compartment · II Bridge · III Ladder · IV Zenith. Desktop icons and the Files app open the real
+    <b>Alt+1–4</b> for workspaces I Compartment · II Bridge · III Ladder · IV Zenith. Terminal runs your own JavaScript (sandboxed) and optional Python; <b>F12</b> opens Developer Tools; Source edits and previews GlassMac source. Desktop icons and the Files app open the real
     Portal Island pages inside the Browser window.</p>
     <p><button class="btn" type="button" onclick="window.openLicense&&window.openLicense(this)">Trial FREE · Full UNSET — licensing</button> <a class="btn" href="legal.html" target="_blank" rel="noopener">Citations · Rights · Disclaimer</a> <a class="btn" href="download.html" target="_blank" rel="noopener">⬇ Download / Install GlassMac</a></p>
     <p class="dim">by ERIK IVAN RIVERA AKA "S𖤐S" DBA "D3M13N 𖤐 CAPSULECRAFT"</p>`;
@@ -539,6 +588,7 @@ function bodyHTML(id){
       <button class="nav" id="breader" aria-label="Reader mode" title="Reader">📖</button>
       <button class="nav" id="bhist" aria-label="History" title="History">🕘</button>
       <button class="nav" id="bpriv" aria-label="Private mode" title="Private" aria-pressed="false">🔒</button>
+      <button class="nav" id="bdevtools" aria-label="Developer Tools" title="Developer Tools (F12)">⌬ DevTools</button>
       <select id="bengine" aria-label="Default search engine">
         <option value="d3m13n">D3M13N Search</option><option value="google">Google</option>
         <option value="bing">Bing</option><option value="ddg">DuckDuckGo</option><option value="brave">Brave</option>
@@ -552,7 +602,20 @@ function bodyHTML(id){
     <p id="bstatus" title="External sites may refuse framing — never bypassed. Browser chrome loads 0 trackers/ads; framed-site content is governed by that site.">⌂ Start · 0 trackers in chrome</p>`;
   if(id==="notes") return `<p class="dim">In-tab only — saved to this browser's local storage, never sent anywhere.</p>
     <textarea id="note" placeholder="Type a note…" aria-label="Note"></textarea>`;
-  if(id==="terminal") return `<div class="term" id="termout" style="height:100%;border-radius:9px"></div>`;
+  if(id==="terminal") return `<div class="termwrap">
+    <div class="devbar"><label class="dim">Mode
+      <select id="term-mode" aria-label="Code run mode">
+        <option value="sandbox">Sandbox (default)</option>
+        <option value="page">Page — warned</option></select></label>
+      <button class="btn alt" type="button" id="term-python">Load Python (Pyodide CDN)</button>
+      <button class="btn alt" type="button" id="term-help">help</button>
+      <button class="btn alt" type="button" id="term-clear">clear</button>
+      <span class="dim">JS REPL · Enter runs · Shift+Enter new line</span></div>
+    <div class="term" id="termout" aria-live="polite"></div>
+    <div class="term" style="border-radius:0 0 9px 9px;padding-top:4px"><div class="in"><span>glass@portal&nbsp;~&nbsp;%</span><textarea id="termin" rows="1" aria-label="Terminal input — type JavaScript or a command, help for list" autocomplete="off" spellcheck="false" placeholder="help · 1+2 · console.log('𖤐')"></textarea></div></div>
+    </div>`;
+  if(id==="devtools") return devBodyHTML();
+  if(id==="source") return sourceBodyHTML();
   if(id==="settings") return `<h2 style="margin-top:0">Wallpaper</h2>
     <div style="display:flex;gap:10px;margin:8px 0 4px">
       ${[["","url(assets/glass-os-ouroboros-background.svg) center/cover,#0a0205","Ouroboros (default)"],
@@ -790,6 +853,8 @@ function makeWindow(app){
     t.addEventListener("input", () => { try{ localStorage.setItem("glassos-note", t.value); }catch(_){} });
   }
   if(app.id==="terminal") initTerm(el);
+  if(app.id==="devtools") initDevTools(el);
+  if(app.id==="source") initSource(el);
   if(app.id==="web") initWeb(el);
   if(app.id==="settings") initSettings(el);
   if(app.id==="support") initSupport(el);
@@ -942,6 +1007,7 @@ function initWeb(el){
   el.querySelector("#breload").onclick=()=>{try{frame.contentWindow.location.reload();}
     catch(_){frame.src=bTabs[bActive].url;}};
   el.querySelector("#bhome").onclick=()=>loadPage("start.html");
+  const bdev=el.querySelector("#bdevtools"); if(bdev) bdev.onclick=()=>openApp("devtools");
   el.querySelector("#bstar").onclick=()=>{if(bPrivate){
       status.textContent="🔒 Private: not saved.";return;}
     const cur=bTabs[bActive];let m=bStore.get("glassos-browser-bookmarks",[]);
@@ -988,40 +1054,7 @@ function initWeb(el){
   if(bTabs[bActive]&&bTabs[bActive].url!=="start.html")loadPage(bTabs[bActive].url);
 }
 
-/* ── Terminal emulator (allowlist, no exec) ── */
-function initTerm(el){
-  const out = el.querySelector("#termout");
-  const print = s => { const d=document.createElement("div"); d.textContent=s; out.insertBefore(d, out.lastChild); };
-  out.innerHTML = `<div>D3M13N Glass OS terminal — emulator, no shell, no network.</div>
-    <div>Type <b>help</b>. external_actions_enabled=false</div>
-    <div class="in"><span>glass@portal&nbsp;~&nbsp;%</span><input id="termin" aria-label="Terminal input" autocomplete="off" spellcheck="false"></div>`;
-  const input = out.querySelector("#termin");
-  out.addEventListener("click", ()=>input.focus());
-  const cmds = {
-    help: () => "commands: help · about · date · status · apps · open <app> · echo <text> · clear",
-    about:() => "Glass OS browser emulator. Not Apple/macOS/iOS. No Apple assets.",
-    date: () => new Date().toString(),
-    status:() => `online=${navigator.onLine} telemetry=UNAVAILABLE external_actions_enabled=false`,
-    apps: () => APPS.map(a=>a.id).join("  "),
-    clear:() => { [...out.children].slice(0,-1).forEach(n=>n.remove()); return null; },
-  };
-  input.addEventListener("keydown", e => {
-    if(e.key !== "Enter") return;
-    const line = input.value.trim(); input.value = "";
-    print("glass@portal ~ % " + line);
-    const [cmd, ...rest] = line.split(/\s+/);
-    if(!cmd) return;
-    if(cmd==="echo") print(rest.join(" "));
-    else if(cmd==="open"){
-      const t = (rest[0]||"").toLowerCase();
-      if(APPS.some(a=>a.id===t)){ openApp(t); print("opened " + t); }
-      else print("unknown app: " + t + " — try: apps");
-    }
-    else if(cmds[cmd]){ const r = cmds[cmd](); if(r) print(r); }
-    else print("command not in emulator allowlist: " + cmd);
-    out.scrollTop = out.scrollHeight;
-  });
-}
+/* Terminal code-runner: initTerm is defined in the Developer potentials module below. */
 
 /* ── Settings ──────────────────────────────── */
 let magnify = true;
@@ -1055,6 +1088,746 @@ function initSettings(el){
     if(on) dockItems().forEach(i=>i.style.transform="");
   });
 }
+
+
+/* ── Developer potentials: code Terminal + DevTools + Source ──────
+   Erik directive 2026-12-27: "Use the GlassMac to run your own code
+   in its terminal, so empower its source. Add a Developer tools
+   potentials to D3M13N𖤐 browser."
+   Real in-tab tools. JavaScript runs sandboxed by default (opaque-
+   origin iframe, allow-scripts only); page mode is warned and runs
+   with page access. Optional Python = Pyodide from CDN, loaded only
+   on Erik's explicit tap. bash/gh/Termux shell is UNAVAILABLE in a
+   browser tab — never faked; that stays in Termux/CoCalc.
+   external_actions_enabled=false. No credentials/tokens handled.
+   by ERIK IVAN RIVERA AKA "S𖤐S" DBA "D3M13N 𖤐 CAPSULECRAFT" */
+const GLASS_ATTRIB='by ERIK IVAN RIVERA AKA "S𖤐S" DBA "D3M13N 𖤐 CAPSULECRAFT"';
+const devConsoleLog=[], devNetLog=[];
+function devStamp(){ return new Date().toLocaleTimeString([], {hour12:false}); }
+function fmtVal(v,depth){
+  depth=depth||0;
+  if(v===undefined) return "undefined";
+  if(v===null) return "null";
+  if(typeof v==="string") return depth?JSON.stringify(v):v;
+  if(typeof v==="number"||typeof v==="boolean"||typeof v==="bigint") return String(v);
+  if(typeof v==="symbol") return v.toString();
+  if(typeof v==="function") return "[function "+(v.name||"anonymous")+"]";
+  if(v instanceof Error) return v.name+": "+v.message;
+  if(typeof Element!=="undefined"&&v instanceof Element)
+    return "<"+v.tagName.toLowerCase()+(v.id?"#"+v.id:"")+"> "+(v.textContent||"").trim().slice(0,80);
+  try{ const seen=new WeakSet();
+    return JSON.stringify(v,(k,val)=>{ if(typeof val==="object"&&val!==null){
+      if(seen.has(val)) return "[circular]"; seen.add(val);} return val; },1);
+  }catch(_){ return String(v); }
+}
+(function installDevCapture(){
+  const orig={};
+  ["log","info","warn","error","debug"].forEach(k=>{ orig[k]=console[k].bind(console);
+    console[k]=function(){ const args=[...arguments];
+      devConsoleLog.push({at:devStamp(),level:k,text:args.map(a=>fmtVal(a)).join(" ")});
+      if(devConsoleLog.length>500) devConsoleLog.shift();
+      orig[k].apply(null,args); }; });
+  addEventListener("error",e=>{ devConsoleLog.push({at:devStamp(),level:"error",
+    text:"window error: "+(e.message||e.type)+(e.filename?" @ "+e.filename+":"+e.lineno:"")}); });
+  addEventListener("unhandledrejection",e=>{ devConsoleLog.push({at:devStamp(),level:"error",
+    text:"unhandled rejection: "+fmtVal(e.reason)}); });
+  if(window.fetch&&!window.__glassFetchWrapped){ window.__glassFetchWrapped=true;
+    const of=window.fetch.bind(window);
+    window.fetch=async function(input,init){
+      const url=typeof input==="string"?input:(input&&input.url)||String(input);
+      const method=(init&&init.method)||(input&&input.method)||"GET";
+      const t0=performance.now();
+      try{ const r=await of(input,init);
+        const len=r.headers&&r.headers.get("content-length");
+        devNetLog.unshift({at:devStamp(),method,url,status:r.status,
+          ms:Math.round(performance.now()-t0),size:len?Number(len):null,
+          type:(r.headers&&r.headers.get("content-type"))||""});
+        if(devNetLog.length>200) devNetLog.pop();
+        return r;
+      }catch(err){ devNetLog.unshift({at:devStamp(),method,url,status:"ERROR",
+          ms:Math.round(performance.now()-t0),size:null,type:String(err&&err.message||err)});
+        if(devNetLog.length>200) devNetLog.pop();
+        throw err; } };
+  }
+})();
+/* Sandboxed JS runner: opaque-origin iframe, allow-scripts only.
+   Variables persist in the sandbox global between runs. */
+let sandboxFrame=null, sandboxSeq=0; const sandboxWaiters={};
+function ensureSandbox(){
+  if(sandboxFrame&&sandboxFrame.isConnected) return sandboxFrame;
+  const f=document.createElement("iframe");
+  f.setAttribute("sandbox","allow-scripts"); f.title="GlassMac code sandbox";
+  f.style.cssText="position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:-10px;top:-10px";
+  const runner=[
+    "const fmt=function(v,d){d=d||0;if(v===undefined)return 'undefined';if(v===null)return 'null';",
+    "if(typeof v==='string')return d?JSON.stringify(v):v;",
+    "if(typeof v==='number'||typeof v==='boolean'||typeof v==='bigint')return String(v);",
+    "if(typeof v==='function')return '[function '+(v.name||'anonymous')+']';",
+    "if(v instanceof Error)return v.name+': '+v.message;",
+    "try{const s=new WeakSet();return JSON.stringify(v,function(k,val){",
+    "if(typeof val==='object'&&val!==null){if(s.has(val))return '[circular]';s.add(val);}return val;},1);}",
+    "catch(e){return String(v);}};",
+    "let curId=null;",
+    "['log','info','warn','error','debug'].forEach(function(k){console[k]=function(){",
+    "parent.postMessage({glassSandbox:1,id:curId,kind:'log',level:k,",
+    "text:[].slice.call(arguments).map(function(a){return fmt(a);}).join(' ')},'*');};});",
+    "addEventListener('message',async function(e){const d=e.data;",
+    "if(!d||d.glassRun!==1)return;curId=d.id;",
+    "try{let result;",
+    "if(/\\bawait\\b/.test(d.code)){const AF=Object.getPrototypeOf(async function(){}).constructor;",
+    "try{result=await new AF('return ('+d.code+')')();}",
+    "catch(syn){if(syn instanceof SyntaxError){result=await new AF(d.code)();}else throw syn;}}",
+    "else{result=(0,eval)(d.code);if(result&&typeof result.then==='function')result=await result;}",
+    "parent.postMessage({glassSandbox:1,id:d.id,kind:'result',text:fmt(result)},'*');}",
+    "catch(err){parent.postMessage({glassSandbox:1,id:d.id,kind:'error',",
+    "text:(err&&err.name?err.name+': ':'')+(err&&err.message?err.message:String(err))},'*');}",
+    "curId=null;});",
+    "parent.postMessage({glassSandbox:1,kind:'ready'},'*');"
+  ].join("\n");
+  f.srcdoc="<!DOCTYPE html><html><body><script>"+runner+"<\/script></body></html>";
+  document.body.appendChild(f); sandboxFrame=f;
+  return f;
+}
+addEventListener("message",e=>{
+  const d=e.data; if(!d||d.glassSandbox!==1) return;
+  if(sandboxFrame&&e.source!==sandboxFrame.contentWindow) return;
+  const w=sandboxWaiters[d.id]; if(!w) return;
+  if(d.kind==="log") w.onLog(d.level,d.text);
+  else if(d.kind==="result"){ delete sandboxWaiters[d.id]; w.resolve(d.text); }
+  else if(d.kind==="error"){ delete sandboxWaiters[d.id]; w.reject(new Error(d.text)); }
+});
+function runSandboxJS(code,onLog){
+  return new Promise((resolve,reject)=>{
+    const f=ensureSandbox(); const id=++sandboxSeq;
+    const timer=setTimeout(()=>{ delete sandboxWaiters[id];
+      reject(new Error("sandbox timeout after 8s — code may be in a long loop; sandbox reset"));
+      if(sandboxFrame){ sandboxFrame.remove(); sandboxFrame=null; } },8000);
+    sandboxWaiters[id]={onLog:onLog||(()=>{}),
+      resolve:v=>{clearTimeout(timer);resolve(v);},
+      reject:e=>{clearTimeout(timer);reject(e);}};
+    const send=()=>{ try{ f.contentWindow.postMessage({glassRun:1,id,code},"*"); }
+      catch(err){ clearTimeout(timer); delete sandboxWaiters[id]; reject(err); } };
+    if(f.dataset.ready) send();
+    else{ const iv=setInterval(()=>{ if(f.contentWindow){ clearInterval(iv);
+      f.dataset.ready="1"; setTimeout(send,30); } },30);
+      setTimeout(()=>clearInterval(iv),3000); }
+  });
+}
+let pageModeWarned=false;
+async function runPageJS(code,onLog){
+  if(!pageModeWarned){
+    if(!confirm("PAGE MODE warning: this code runs with full access to the GlassMac page "+
+      "(its storage and DOM), like pasting into a browser console. Only run code you trust — "+
+      "your own code. Continue?")) throw new Error("page mode cancelled by user");
+    pageModeWarned=true;
+  }
+  const levels=["log","info","warn","error","debug"]; const saved={};
+  levels.forEach(k=>{ saved[k]=console[k];
+    console[k]=function(){ onLog&&onLog(k,[...arguments].map(a=>fmtVal(a)).join(" "));
+      saved[k].apply(console,arguments); }; });
+  try{ let result;
+    if(/\bawait\b/.test(code)){ const AF=Object.getPrototypeOf(async function(){}).constructor;
+      try{ result=await new AF("return ("+code+")")(); }
+      catch(syn){ if(syn instanceof SyntaxError) result=await new AF(code)(); else throw syn; } }
+    else{ result=(0,eval)(code);
+      if(result&&typeof result.then==="function") result=await result; }
+    return fmtVal(result);
+  }finally{ levels.forEach(k=>{ console[k]=saved[k]; }); }
+}
+/* Optional Python: Pyodide, CDN, only on explicit tap. */
+let pyodideState="not-loaded", pyodideObj=null;
+async function loadPyodideRuntime(status){
+  if(pyodideState==="ready") return pyodideObj;
+  if(pyodideState==="loading") throw new Error("Python still loading…");
+  pyodideState="loading"; status&&status("loading Python runtime from jsDelivr CDN (Pyodide)…");
+  try{
+    await new Promise((res,rej)=>{ const s=document.createElement("script");
+      s.src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js";
+      s.onload=res; s.onerror=()=>rej(new Error("CDN script failed to load (offline/blocked?)"));
+      document.head.appendChild(s); });
+    pyodideObj=await window.loadPyodide({
+      indexURL:"https://cdn.jsdelivr.net/pyodide/v0.26.4/full/"});
+    pyodideState="ready"; status&&status("Python ready — real CPython in this tab (Pyodide/WebAssembly).");
+    return pyodideObj;
+  }catch(err){ pyodideState="failed";
+    status&&status("Python UNAVAILABLE: "+err.message);
+    throw err; }
+}
+async function runPython(code,onLog){
+  const py=await loadPyodideRuntime(t=>onLog&&onLog("info",t));
+  py.setStdout({batched:s=>onLog&&onLog("log",s)});
+  py.setStderr({batched:s=>onLog&&onLog("error",s)});
+  const result=await py.runPythonAsync(code);
+  return result===undefined?"None":String(result);
+}
+function downloadText(name,text,type){
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([text],{type:type||"text/plain"}));
+  a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+
+/* ── Terminal: runs Erik's own code (JS REPL + optional Python) ─── */
+function initTerm(el){
+  const out=el.querySelector("#termout"), input=el.querySelector("#termin");
+  const modeSel=el.querySelector("#term-mode"), pyBtn=el.querySelector("#term-python");
+  const hist=[]; let histPos=-1;
+  const print=(s,cls)=>{ const d=document.createElement("div");
+    if(cls) d.className=cls; d.textContent=s; out.appendChild(d);
+    out.scrollTop=out.scrollHeight; return d; };
+  const onLog=(level,text)=>print(text, level==="error"?"err":level==="warn"?"warn":"");
+  print("D3M13N GlassMac Terminal — runs YOUR code in this browser tab.");
+  print("JavaScript REPL ready (sandboxed by default). Type help. Try: 1+2  ·  console.log('𖤐')  ·  await Promise.resolve(4179)");
+  print("bash / gh / Termux shell: UNAVAILABLE in-tab — that stays in Termux/CoCalc. Never faked here.","warn");
+  print(GLASS_ATTRIB+" · external_actions_enabled=false");
+  const helpText=[
+    "commands:",
+    "  help                 this list",
+    "  js <code> / run <code>   run JavaScript (or just type JS directly)",
+    "  py <code>            run Python (loads Pyodide from CDN on first use, your tap)",
+    "  mode sandbox|page    sandbox = isolated iframe (default); page = warned, page access",
+    "  clear · apps · open <app> · echo <text> · date · about · status · history",
+    "  theme [ember|portal|abyss]   show or set GlassMac theme",
+    "  battery              real Battery API reading, or UNAVAILABLE",
+    "  net                  browser online state + connection info where exposed",
+    "  storage              localStorage keys for this origin (names + sizes)",
+    "  fetch <url>          real fetch: status, timing, size, first text (CORS shown honestly)",
+    "  source [file]        open Source editor (optionally load glassmac.html/start.html/search.html)",
+    "  devtools [panel]     open Developer Tools (console|elements|network|sources|storage|performance|application|device|checks)",
+    "multi-line: Shift+Enter for a new line, Enter runs. ↑/↓ = history.",
+    "bash/gh/Termux shell is UNAVAILABLE in a browser tab — use Termux/CoCalc for shell work."
+  ].join("\n");
+  async function runJS(code){
+    const mode=modeSel?modeSel.value:"sandbox";
+    try{ const r=mode==="page"?await runPageJS(code,onLog):await runSandboxJS(code,onLog);
+      if(r!=="undefined") print("← "+r,"ret");
+    }catch(err){ print("✗ "+err.message,"err"); }
+  }
+  async function handle(line){
+    const trimmed=line.trim(); if(!trimmed) return;
+    const sp=trimmed.indexOf(" ");
+    const cmd=(sp<0?trimmed:trimmed.slice(0,sp)).toLowerCase();
+    const rest=sp<0?"":trimmed.slice(sp+1);
+    switch(cmd){
+      case "help": print(helpText); return;
+      case "clear": out.innerHTML=""; return;
+      case "about": print("GlassMac / D3M13N Glass OS — Erik's browser desktop. Not Apple/macOS/iOS. "+GLASS_ATTRIB); return;
+      case "date": print(new Date().toString()); return;
+      case "status": print("online="+navigator.onLine+" mode="+(modeSel?modeSel.value:"sandbox")+
+        " python="+pyodideState+" telemetry=UNAVAILABLE external_actions_enabled=false"); return;
+      case "apps": print(APPS.map(a=>a.id).join("  ")); return;
+      case "echo": print(rest); return;
+      case "history": print(hist.map((h,i)=>(i+1)+"  "+h).join("\n")||"(empty)"); return;
+      case "open": { const t=rest.trim().toLowerCase();
+        if(APPS.some(a=>a.id===t)){ openApp(t); print("opened "+t); }
+        else print("unknown app: "+t+" — try: apps","err"); return; }
+      case "mode": { const m=rest.trim().toLowerCase();
+        if(m==="sandbox"||m==="page"){ if(modeSel)modeSel.value=m;
+          print("mode="+m+(m==="page"?" — WARNING: code runs with page access":" — isolated iframe")); }
+        else print("mode="+(modeSel?modeSel.value:"sandbox")+" (use: mode sandbox|page)"); return; }
+      case "theme": { const t=rest.trim().toLowerCase();
+        if(["ember","portal","abyss"].includes(t)){ applyTheme(t); print("theme="+t); }
+        else print("theme="+currentTheme()+" (ember|portal|abyss)"); return; }
+      case "battery": if(!navigator.getBattery) print("battery UNAVAILABLE in this browser — never faked","warn");
+        else try{ const b=await navigator.getBattery();
+          print("battery "+Math.round(b.level*100)+"%"+(b.charging?" charging ⚡":" not charging")); }
+          catch(e){ print("battery UNAVAILABLE: "+e.message,"warn"); } return;
+      case "net": { const c=navigator.connection||{};
+        print("online="+navigator.onLine+(c.effectiveType?" effective="+c.effectiveType:"")+
+          (c.downlink?" downlink≈"+c.downlink+"Mbps":"")+(c.type?" type="+c.type:"")+
+          (c.effectiveType?"":" (connection details UNAVAILABLE in this browser)")); return; }
+      case "storage": try{ const rows=[];
+          for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i);
+            rows.push(k+"  ("+(localStorage.getItem(k)||"").length+" chars)"); }
+          print(rows.length?rows.join("\n"):"(no localStorage keys for this origin)"); }
+        catch(e){ print("storage UNAVAILABLE: "+e.message,"warn"); } return;
+      case "fetch": { const url=rest.trim();
+        if(!url){ print("usage: fetch <url>","err"); return; }
+        const t0=performance.now();
+        try{ const r=await fetch(url);
+          const ms=Math.round(performance.now()-t0);
+          const ct=r.headers.get("content-type")||"";
+          let extra="";
+          if(/text|json|html|xml|javascript/.test(ct)){
+            const txt=await r.text();
+            extra="\n"+txt.slice(0,500)+(txt.length>500?"\n… ("+txt.length+" chars total)":"");
+            print("fetch "+r.status+" "+r.statusText+" · "+ms+"ms · "+ct+" · "+txt.length+" chars"+extra);
+          } else { const buf=await r.arrayBuffer();
+            print("fetch "+r.status+" "+r.statusText+" · "+ms+"ms · "+ct+" · "+buf.byteLength+" bytes (binary, not shown)"); }
+        }catch(e){ print("fetch FAILED ("+Math.round(performance.now()-t0)+"ms): "+e.message+
+          " — network/CORS refusal shown honestly, never bypassed","err"); } return; }
+      case "source": openApp("source");
+        if(rest.trim()&&window.__glassLoadSource) window.__glassLoadSource(rest.trim());
+        print("Source editor opened"+(rest.trim()?" — loading "+rest.trim():"")); return;
+      case "devtools": openApp("devtools");
+        if(rest.trim()&&window.__glassDevPanel) window.__glassDevPanel(rest.trim().toLowerCase());
+        print("Developer Tools opened"+(rest.trim()?" — panel "+rest.trim():"")); return;
+      case "js": case "run": await runJS(rest); return;
+      case "py": case "python":
+        try{ const r=await runPython(rest,onLog); if(r!=="None") print("← "+r,"ret"); }
+        catch(e){ print("✗ Python: "+e.message,"err"); } return;
+      default: await runJS(trimmed); return;
+    }
+  }
+  async function submit(){
+    const line=input.value; if(!line.trim()) return;
+    hist.push(line); histPos=hist.length; input.value=""; input.rows=1;
+    print("glass@portal ~ % "+line,"cmd");
+    await handle(line); out.scrollTop=out.scrollHeight; input.focus();
+  }
+  input.addEventListener("keydown",e=>{
+    if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); submit(); }
+    else if(e.key==="ArrowUp"&&input.selectionStart===0){ e.preventDefault();
+      if(histPos>0){ histPos--; input.value=hist[histPos]||""; } }
+    else if(e.key==="ArrowDown"&&input.selectionStart===input.value.length){ e.preventDefault();
+      if(histPos<hist.length){ histPos++; input.value=hist[histPos]||""; } }
+  });
+  input.addEventListener("input",()=>{ input.rows=Math.min(6,Math.max(1,input.value.split("\n").length)); });
+  out.addEventListener("click",()=>input.focus());
+  if(modeSel) modeSel.addEventListener("change",()=>{
+    print("mode="+modeSel.value+(modeSel.value==="page"
+      ?" — WARNING: your code will run with full page access. Only run code you trust."
+      :" — isolated sandbox iframe, no page/storage access"), modeSel.value==="page"?"warn":""); });
+  if(pyBtn) pyBtn.addEventListener("click",async()=>{
+    pyBtn.disabled=true;
+    try{ await loadPyodideRuntime(t=>print(t));
+      print("try: py print(4179)  ·  py import sys; print(sys.version)"); }
+    catch(e){ print("✗ "+e.message,"err"); }
+    pyBtn.disabled=false; input.focus(); });
+  const helpBtn=el.querySelector("#term-help");
+  if(helpBtn) helpBtn.addEventListener("click",()=>print(helpText));
+  const clearBtn=el.querySelector("#term-clear");
+  if(clearBtn) clearBtn.addEventListener("click",()=>{ out.innerHTML=""; input.focus(); });
+  setTimeout(()=>input.focus(),60);
+}
+
+/* ── Developer Tools for the D3M13N Browser ─────────────────────── */
+function devBodyHTML(){
+  return `<p class="dim" style="margin-bottom:8px">Developer Tools — real in-tab inspection of GlassMac and the Browser start page. `+
+  `Local checks are labelled local, NOT Google Lighthouse. ${GLASS_ATTRIB}</p>`+
+  `<div class="devtabs" role="tablist" aria-label="Developer Tools panels">`+
+  ["console","elements","network","sources","storage","performance","application","device","checks"]
+    .map((p,i)=>`<button type="button" data-panel="${p}" class="${i===0?"on":""}">${p[0].toUpperCase()+p.slice(1)}</button>`).join("")+
+  `</div><div class="devpanel" id="devpanel"></div>`;
+}
+function initDevTools(el){
+  const panel=el.querySelector("#devpanel");
+  const tabs=[...el.querySelectorAll("[data-panel]")];
+  let current="console", highlightRestore=null;
+  function frameDoc(){ const f=document.querySelector("#frame");
+    try{ return f&&f.contentDocument?f.contentDocument:null; }catch(_){ return null; } }
+  function row(k,v){ return `<tr><td>${esc(k)}</td><td>${esc(String(v))}</td></tr>`; }
+  const renderers={
+    console(){
+      panel.innerHTML=`<div class="devbar"><button class="btn alt" id="dc-clear">Clear</button>
+        <button class="btn alt" id="dc-refresh">Refresh</button>
+        <span class="dim">Captured page console + errors since GlassMac loaded (${devConsoleLog.length}). Eval runs sandboxed.</span></div>
+        <div class="devlog" id="dc-log" style="max-height:300px">${
+          devConsoleLog.length?devConsoleLog.map(l=>
+            `<div class="${l.level==="error"?"err":l.level==="warn"?"warn":""}"><span class="dim2">${esc(l.at)} ${esc(l.level)}</span> ${esc(l.text)}</div>`).join("")
+          :'<span class="dim2">No console output captured yet — run code in Terminal or interact with the page.</span>'}</div>
+        <div class="devbar" style="margin-top:8px"><input type="text" id="dc-eval" placeholder="JS expression (sandboxed) — e.g. 4179*2" style="flex:1" aria-label="Console eval">
+        <button class="btn" id="dc-run">Run</button></div><div class="devlog" id="dc-out" hidden></div>`;
+      panel.querySelector("#dc-clear").onclick=()=>{ devConsoleLog.length=0; renderers.console(); };
+      panel.querySelector("#dc-refresh").onclick=()=>renderers.console();
+      const run=async()=>{ const code=panel.querySelector("#dc-eval").value.trim(); if(!code) return;
+        const out=panel.querySelector("#dc-out"); out.hidden=false; out.textContent="running…";
+        const lines=[];
+        try{ const r=await runSandboxJS(code,(lv,t)=>lines.push(t));
+          out.textContent=(lines.join("\n")+(lines.length?"\n":""))+"← "+r; }
+        catch(e){ out.textContent="✗ "+e.message; } };
+      panel.querySelector("#dc-run").onclick=run;
+      panel.querySelector("#dc-eval").addEventListener("keydown",e=>{ if(e.key==="Enter") run(); });
+      const log=panel.querySelector("#dc-log"); log.scrollTop=log.scrollHeight;
+    },
+    elements(){
+      panel.innerHTML=`<div class="devbar">
+        <select id="de-target" aria-label="Inspect target">
+          <option value="frame">Browser page (start.html)</option>
+          <option value="page">GlassMac page itself</option></select>
+        <button class="btn alt" id="de-refresh">Refresh tree</button>
+        <button class="btn alt" id="de-open">Open Browser</button>
+        <span class="dim">Click a node to highlight it live. Edit text/attributes of your own page below.</span></div>
+        <div class="devtree" id="de-tree"></div><div id="de-detail" style="margin-top:8px"></div>`;
+      const tree=panel.querySelector("#de-tree"), detail=panel.querySelector("#de-detail");
+      let selected=null;
+      function targetDoc(){ return panel.querySelector("#de-target").value==="page"?document:frameDoc(); }
+      function build(){
+        const doc=targetDoc(); tree.innerHTML=""; detail.innerHTML=""; selected=null;
+        if(!doc||!doc.body){ tree.innerHTML='<span class="dim">UNAVAILABLE — Browser page is cross-origin or not loaded. Open Browser on start.html (same origin) to inspect. Cross-origin DOM is never bypassed.</span>'; return; }
+        let count=0;
+        function walk(node,depth){
+          if(count>600||depth>9) return;
+          [...node.children].forEach(child=>{ count++;
+            const b=document.createElement("button"); b.type="button";
+            const label=child.tagName.toLowerCase()+(child.id?"#"+child.id:"")+
+              (child.className&&typeof child.className==="string"&&child.className.trim()
+                ?"."+child.className.trim().split(/\s+/).slice(0,3).join("."):"")+
+              (child.children.length===0&&child.textContent.trim()
+                ?"  “"+child.textContent.trim().slice(0,40)+"”":"");
+            b.textContent="  ".repeat(depth)+label; b.title=label;
+            b.onclick=()=>select(child,b);
+            tree.appendChild(b); walk(child,depth+1); });
+        }
+        walk(doc.body,0);
+        if(count>600){ const d=document.createElement("div");
+          d.textContent="… tree truncated at 600 nodes (honest limit)"; tree.appendChild(d); }
+      }
+      function select(node,btn){
+        [...tree.querySelectorAll("button")].forEach(x=>x.classList.remove("sel"));
+        btn.classList.add("sel"); selected=node;
+        if(highlightRestore) highlightRestore();
+        const prev=node.style.outline, prevOff=node.style.outlineOffset;
+        node.style.outline="3px solid #ff1a2e"; node.style.outlineOffset="2px";
+        highlightRestore=()=>{ try{ node.style.outline=prev; node.style.outlineOffset=prevOff; }catch(_){} };
+        try{ node.scrollIntoView({block:"nearest"}); }catch(_){}
+        const attrs=[...node.attributes].map(a=>a.name+'="'+a.value+'"').join(" ");
+        detail.innerHTML=`<div class="devlog">&lt;${esc(node.tagName.toLowerCase())} ${esc(attrs)}&gt;</div>
+          <div class="devbar" style="margin-top:8px">
+            <input type="text" id="de-attr-name" placeholder="attribute" aria-label="Attribute name">
+            <input type="text" id="de-attr-val" placeholder="value" aria-label="Attribute value" style="flex:1">
+            <button class="btn" id="de-attr-set">Set attribute</button></div>
+          <div class="devbar"><input type="text" id="de-text" placeholder="text content (leaf nodes)" aria-label="Text content" style="flex:1"
+            value="${node.children.length===0?esc(node.textContent.trim().slice(0,120)):""}">
+            <button class="btn" id="de-text-set" ${node.children.length?"disabled":""}>Set text</button>
+            <button class="btn alt" id="de-unhl">Remove highlight</button></div>
+          <p class="dim">Live edits apply to your own page in this tab only — reload restores the published source.</p>`;
+        detail.querySelector("#de-attr-set").onclick=()=>{
+          const n=detail.querySelector("#de-attr-name").value.trim();
+          if(!n||!selected) return;
+          selected.setAttribute(n,detail.querySelector("#de-attr-val").value); select(selected,btn); };
+        detail.querySelector("#de-text-set").onclick=()=>{
+          if(selected&&selected.children.length===0)
+            selected.textContent=detail.querySelector("#de-text").value; };
+        detail.querySelector("#de-unhl").onclick=()=>{ if(highlightRestore)highlightRestore(); };
+      }
+      panel.querySelector("#de-refresh").onclick=build;
+      panel.querySelector("#de-target").onchange=build;
+      panel.querySelector("#de-open").onclick=()=>{ openApp("web"); setTimeout(build,700); };
+      build();
+    },
+    network(){
+      const res=performance.getEntriesByType?performance.getEntriesByType("resource"):[];
+      panel.innerHTML=`<div class="devbar"><button class="btn alt" id="dn-refresh">Refresh</button>
+        <span class="dim">Fetches this page made (wrapped fetch log) + browser resource timing. Sizes only where the browser reports them.</span></div>
+        <h2>Fetch log (${devNetLog.length})</h2>
+        ${devNetLog.length?`<table class="devtable"><tr><th>Time</th><th>Method</th><th>URL</th><th>Status</th><th>ms</th><th>Size</th></tr>${
+          devNetLog.map(n=>`<tr><td>${esc(n.at)}</td><td>${esc(n.method)}</td><td>${esc(n.url)}</td><td>${esc(n.status)}</td><td>${n.ms}</td><td>${n.size==null?"—":n.size+" B"}</td></tr>`).join("")}</table>`
+          :'<p class="dim">No fetches yet — try Terminal: fetch start.html, or Sources → Load.</p>'}
+        <h2>Resource timing (${res.length})</h2>
+        ${res.length?`<table class="devtable"><tr><th>Resource</th><th>Type</th><th>ms</th><th>Transfer</th></tr>${
+          res.slice(-40).map(r=>`<tr><td>${esc(r.name.split("/").pop()||r.name)}</td><td>${esc(r.initiatorType||"")}</td><td>${Math.round(r.duration)}</td><td>${r.transferSize?r.transferSize+" B":"—"}</td></tr>`).join("")}</table>`
+          :'<p class="dim">UNAVAILABLE — no resource timing entries.</p>'}`;
+      panel.querySelector("#dn-refresh").onclick=()=>renderers.network();
+    },
+    sources(){
+      panel.innerHTML=`<div class="devbar">
+        <select id="ds-file" aria-label="Source file">
+          <option>glassmac.html</option><option>start.html</option><option>search.html</option>
+          <option>legal.html</option><option>download.html</option></select>
+        <button class="btn" id="ds-load">Load source</button>
+        <input type="text" id="ds-q" placeholder="Search in source…" aria-label="Search in source">
+        <span class="dim" id="ds-meta">Your own published source, fetched from this origin (service-worker cache may serve it).</span></div>
+        <textarea class="code tall" id="ds-text" readonly aria-label="Source code" placeholder="Load a file to view its source…"></textarea>
+        <div class="devbar" style="margin-top:8px">
+          <button class="btn alt" id="ds-copy">Copy source</button>
+          <button class="btn alt" id="ds-dl">Download source</button>
+          <button class="btn alt" id="ds-edit">Open in Source editor</button>
+          <a class="btn alt" href="legal.html" target="_blank" rel="noopener" style="text-decoration:none">Legal · Citations</a></div>`;
+      const text=panel.querySelector("#ds-text"), meta=panel.querySelector("#ds-meta");
+      panel.querySelector("#ds-load").onclick=async()=>{
+        const file=panel.querySelector("#ds-file").value;
+        meta.textContent="fetching "+file+"…";
+        try{ const r=await fetch(file); const t=await r.text();
+          text.value=t;
+          meta.textContent=file+" · HTTP "+r.status+" · "+t.length+" chars · "+t.split("\n").length+" lines";
+        }catch(e){ meta.textContent="UNAVAILABLE: "+e.message; } };
+      panel.querySelector("#ds-q").addEventListener("input",e=>{
+        const q=e.target.value; if(!q||!text.value) return;
+        const idx=text.value.toLowerCase().indexOf(q.toLowerCase());
+        const count=text.value.toLowerCase().split(q.toLowerCase()).length-1;
+        meta.textContent=count?count+" match(es) — first at char "+idx:"no matches";
+        if(idx>=0){ text.focus(); text.setSelectionRange(idx,idx+q.length); } });
+      panel.querySelector("#ds-copy").onclick=async()=>{
+        try{ await navigator.clipboard.writeText(text.value); meta.textContent="copied "+text.value.length+" chars"; }
+        catch(e){ text.select(); meta.textContent="clipboard UNAVAILABLE — source selected, copy manually"; } };
+      panel.querySelector("#ds-dl").onclick=()=>{
+        const file=panel.querySelector("#ds-file").value;
+        downloadText(file,"<!-- "+GLASS_ATTRIB+" -->\n"+text.value,"text/html"); };
+      panel.querySelector("#ds-edit").onclick=()=>{ openApp("source");
+        if(window.__glassLoadSource) window.__glassLoadSource(panel.querySelector("#ds-file").value); };
+    },
+    storage(){
+      function dump(store,name){
+        let rows=""; try{ for(let i=0;i<store.length;i++){ const k=store.key(i);
+            const v=store.getItem(k)||"";
+            rows+=`<tr><td>${esc(k)}</td><td>${v.length} chars</td>
+              <td><button class="btn alt" data-view="${esc(name)}:${esc(k)}">View</button>
+              <button class="btn alt" data-del="${esc(name)}:${esc(k)}">Delete</button></td></tr>`; } }
+        catch(e){ return `<p class="dim">${name} UNAVAILABLE: ${esc(e.message)}</p>`; }
+        return rows?`<table class="devtable"><tr><th>Key</th><th>Size</th><th></th></tr>${rows}</table>`
+          :`<p class="dim">No ${name} keys for this origin.</p>`;
+      }
+      panel.innerHTML=`<div class="devbar"><button class="btn alt" id="dst-refresh">Refresh</button>
+        <span class="dim">This origin only (${esc(location.origin)}). Deleting GlassMac keys resets those settings.</span></div>
+        <h2>localStorage</h2>${dump(localStorage,"local")}
+        <h2>sessionStorage</h2>${dump(sessionStorage,"session")}
+        <div class="devlog" id="dst-view" hidden style="margin-top:8px;max-height:200px"></div>`;
+      panel.querySelector("#dst-refresh").onclick=()=>renderers.storage();
+      panel.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>{
+        const [which,...rest]=b.dataset.view.split(":"); const k=rest.join(":");
+        const store=which==="local"?localStorage:sessionStorage;
+        const view=panel.querySelector("#dst-view"); view.hidden=false;
+        view.textContent=k+" =\n"+String(store.getItem(k)).slice(0,4000); });
+      panel.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{
+        const [which,...rest]=b.dataset.del.split(":"); const k=rest.join(":");
+        if(!confirm("Delete "+which+"Storage key “"+k+"”?")) return;
+        (which==="local"?localStorage:sessionStorage).removeItem(k); renderers.storage(); });
+    },
+    performance(){
+      const nav=performance.getEntriesByType?performance.getEntriesByType("navigation")[0]:null;
+      const res=performance.getEntriesByType?performance.getEntriesByType("resource"):[];
+      const heap=performance.memory?performance.memory:null;
+      const transfer=res.reduce((s,r)=>s+(r.transferSize||0),0);
+      panel.innerHTML=`<div class="devbar"><button class="btn alt" id="dp-refresh">Refresh</button>
+        <span class="dim">Real browser timing for this tab. JS heap only where the browser exposes it.</span></div>
+        <table class="devtable">
+        ${nav?row("Navigation type",nav.type)+row("DOM interactive",Math.round(nav.domInteractive)+" ms")+
+          row("DOM content loaded",Math.round(nav.domContentLoadedEventEnd)+" ms")+
+          row("Load event",nav.loadEventEnd?Math.round(nav.loadEventEnd)+" ms":"not finished")+
+          row("Response start (TTFB)",Math.round(nav.responseStart)+" ms")
+          :row("Navigation timing","UNAVAILABLE")}
+        ${row("Resources loaded",res.length)}
+        ${row("Total transfer (reported)",transfer?transfer+" B":"UNAVAILABLE / cached")}
+        ${heap?row("JS heap used",Math.round(heap.usedJSHeapSize/1048576*10)/10+" MB")+
+               row("JS heap limit",Math.round(heap.jsHeapSizeLimit/1048576)+" MB")
+              :row("JS heap","UNAVAILABLE in this browser — never estimated")}
+        ${row("Viewport",innerWidth+"×"+innerHeight+" @ DPR "+(devicePixelRatio||1))}
+        ${row("CPU cores (reported)",navigator.hardwareConcurrency||"UNAVAILABLE")}
+        ${row("Device memory (reported)",navigator.deviceMemory?navigator.deviceMemory+" GB":"UNAVAILABLE")}
+        </table>`;
+      panel.querySelector("#dp-refresh").onclick=()=>renderers.performance();
+    },
+    async application(){
+      panel.innerHTML='<p class="dim">Reading service worker, caches, manifest…</p>';
+      let sw="UNAVAILABLE — no serviceWorker API", cachesHtml="UNAVAILABLE";
+      try{ if("serviceWorker" in navigator){ const r=await navigator.serviceWorker.getRegistration();
+          sw=r?("registered · scope "+r.scope+" · state "+
+            ((r.active&&r.active.state)||(r.waiting&&"waiting")||(r.installing&&"installing")||"unknown"))
+            :"not registered yet — reload once"; } }catch(e){ sw="UNAVAILABLE: "+e.message; }
+      try{ if(window.caches){ const names=await caches.keys();
+          const parts=[];
+          for(const n of names){ const c=await caches.open(n);
+            parts.push(n+" ("+(await c.keys()).length+" entries)"); }
+          cachesHtml=parts.length?parts.join("\n"):"no caches yet"; } }catch(e){ cachesHtml="UNAVAILABLE: "+e.message; }
+      const man=document.querySelector('link[rel="manifest"]');
+      let estimate="UNAVAILABLE";
+      try{ if(navigator.storage&&navigator.storage.estimate){ const est=await navigator.storage.estimate();
+          estimate=Math.round((est.usage||0)/1024)+" KB used of "+
+            Math.round((est.quota||0)/1048576)+" MB quota (browser-reported)"; } }catch(_){}
+      panel.innerHTML=`<table class="devtable">
+        ${row("Service worker",sw)}${row("Caches",cachesHtml)}
+        ${row("Manifest",man?man.getAttribute("href"):"none linked")}
+        ${row("Storage estimate",estimate)}
+        ${row("Secure context",window.isSecureContext?"yes":"no")}
+        ${row("Display mode",matchMedia("(display-mode: standalone)").matches?"standalone (installed)":"browser tab")}
+        </table>
+        <div class="devbar" style="margin-top:8px"><button class="btn alt" id="da-refresh">Refresh</button>
+        <a class="btn alt" href="legal.html" target="_blank" rel="noopener" style="text-decoration:none">Legal · Citations</a></div>`;
+      panel.querySelector("#da-refresh").onclick=()=>renderers.application();
+    },
+    device(){
+      const presets=[["Full",""],["Phone 390×844","390x844"],["Phone 360×740","360x740"],
+        ["Tablet 768×1024","768x1024"],["Desktop 1280×800","1280x800"]];
+      panel.innerHTML=`<p class="dim">Resize the Browser pane to a device viewport (CSS pixels). The framed page reflows for real.</p>
+        <div class="devbar">${presets.map(([n,v])=>
+          `<button class="btn alt" data-preset="${v}">${n}</button>`).join("")}
+          <button class="btn alt" id="dd-rotate">Rotate</button>
+          <button class="btn" id="dd-open">Open Browser</button></div>
+        <p class="dim" id="dd-meta">Current frame: full pane.</p>`;
+      const meta=panel.querySelector("#dd-meta");
+      function apply(w,h){ const f=document.querySelector("#frame");
+        if(!f){ meta.textContent="Browser not open yet — tap Open Browser first."; return; }
+        if(!w){ f.style.width=""; f.style.height=""; f.style.margin=""; f.style.display="";
+          meta.textContent="Current frame: full pane."; return; }
+        f.style.width=w+"px"; f.style.maxWidth="100%"; f.style.height=h+"px";
+        f.style.margin="0 auto"; f.style.display="block";
+        meta.textContent="Current frame: "+w+"×"+h+" CSS px (pane may cap width on small screens)."; }
+      panel.querySelectorAll("[data-preset]").forEach(b=>b.onclick=()=>{
+        if(!b.dataset.preset){ apply(0,0); return; }
+        const [w,h]=b.dataset.preset.split("x").map(Number); apply(w,h); });
+      panel.querySelector("#dd-rotate").onclick=()=>{ const f=document.querySelector("#frame");
+        if(!f||!f.style.width){ meta.textContent="Pick a preset first, then rotate."; return; }
+        apply(parseInt(f.style.height,10),parseInt(f.style.width,10)); };
+      panel.querySelector("#dd-open").onclick=()=>openApp("web");
+    },
+    checks(){
+      function checkDoc(doc,label){
+        const out=[]; const add=(name,ok,detail)=>out.push({label,name,ok:!!ok,detail});
+        if(!doc){ add("document access",false,"UNAVAILABLE — cross-origin or not loaded"); return out; }
+        add("title",doc.title&&doc.title.trim().length>2,doc.title||"(empty)");
+        add("lang attribute",!!doc.documentElement.lang,doc.documentElement.lang||"missing");
+        const vp=doc.querySelector('meta[name="viewport"]');
+        add("meta viewport",!!vp,vp?vp.getAttribute("content"):"missing");
+        const desc=doc.querySelector('meta[name="description"]');
+        add("meta description",!!desc,desc?"present":"missing");
+        const imgs=[...doc.querySelectorAll("img")];
+        const noAlt=imgs.filter(i=>!i.hasAttribute("alt")).length;
+        add("image alt text",noAlt===0,imgs.length+" images, "+noAlt+" without alt");
+        const btns=[...doc.querySelectorAll("button")];
+        const noName=btns.filter(b=>!(b.textContent.trim()||b.getAttribute("aria-label"))).length;
+        add("button accessible names",noName===0,btns.length+" buttons, "+noName+" unnamed");
+        add("h1 present",!!doc.querySelector("h1"),doc.querySelector("h1")?"present":"missing");
+        try{ const cs=getComputedStyle(doc.body);
+          add("body text/background set",!!cs.color&&!!cs.backgroundColor,cs.color+" on "+cs.backgroundColor);
+        }catch(_){ add("body text/background set",false,"UNAVAILABLE"); }
+        return out;
+      }
+      const all=[...checkDoc(document,"GlassMac"),...checkDoc(frameDoc(),"Browser page")];
+      const passed=all.filter(c=>c.ok).length;
+      panel.innerHTML=`<div class="devbar"><button class="btn alt" id="dch-refresh">Re-run</button>
+        <span class="dim">Local honest checks in this tab — NOT Google Lighthouse, no lab score claimed.
+        ${passed}/${all.length} passing.</span></div>
+        <table class="devtable"><tr><th>Where</th><th>Check</th><th>Result</th><th>Detail</th></tr>
+        ${all.map(c=>`<tr><td>${esc(c.label)}</td><td>${esc(c.name)}</td>
+          <td>${c.ok?"✓ pass":"✗ check"}</td><td>${esc(c.detail)}</td></tr>`).join("")}</table>`;
+      panel.querySelector("#dch-refresh").onclick=()=>renderers.checks();
+    }
+  };
+  function show(name){
+    if(!renderers[name]) name="console";
+    current=name;
+    tabs.forEach(t=>t.classList.toggle("on",t.dataset.panel===name));
+    renderers[name]();
+  }
+  tabs.forEach(t=>t.onclick=()=>show(t.dataset.panel));
+  window.__glassDevPanel=show;
+  show("console");
+}
+
+/* ── Source editor: empower GlassMac's own source ───────────────── */
+const THEME_VARS=["--accent","--cyan","--magenta","--green","--text","--dim","--border","--glow"];
+function applyPersistedThemeVars(){
+  try{ const vars=JSON.parse(localStorage.getItem("glassos-theme-vars")||"{}");
+    Object.entries(vars).forEach(([k,v])=>{
+      if(THEME_VARS.includes(k)) document.documentElement.style.setProperty(k,v); });
+  }catch(_){}
+}
+applyPersistedThemeVars();
+function sourceBodyHTML(){
+  return `<p class="dim" style="margin-bottom:8px">Source — edit HTML/CSS/JS, run it in a sandboxed preview, `+
+  `load GlassMac's own source, tune theme variables live. Snippets save in this browser only. ${GLASS_ATTRIB} `+
+  `<a href="legal.html" target="_blank" rel="noopener">Legal · Citations</a></p>`+
+  `<div class="devbar">
+     <button class="btn" id="src-run">▶ Run preview</button>
+     <button class="btn alt" id="src-load-glass">Load glassmac.html</button>
+     <button class="btn alt" id="src-load-start">Load start.html</button>
+     <button class="btn alt" id="src-download">Download .html</button>
+     <span class="dim" id="src-meta">Preview is sandboxed (scripts only, no page/storage access).</span></div>
+   <div class="srcgrid">
+     <label>HTML<textarea class="code tall" id="src-html" spellcheck="false" aria-label="HTML editor"></textarea></label>
+     <label>CSS<textarea class="code" id="src-css" spellcheck="false" aria-label="CSS editor"></textarea></label>
+     <label>JavaScript<textarea class="code" id="src-js" spellcheck="false" aria-label="JavaScript editor"></textarea></label>
+   </div>
+   <h2>Preview</h2><iframe id="src-preview" sandbox="allow-scripts" title="Source preview (sandboxed)"></iframe>
+   <h2>Snippets (this browser)</h2>
+   <div class="devbar"><input type="text" id="src-snip-name" placeholder="Snippet name" aria-label="Snippet name">
+     <button class="btn" id="src-snip-save">Save snippet</button>
+     <select id="src-snip-list" aria-label="Saved snippets"></select>
+     <button class="btn alt" id="src-snip-load">Load</button>
+     <button class="btn alt" id="src-snip-del">Delete</button></div>
+   <h2>Theme variables — live</h2>
+   <p class="dim">Applies instantly to GlassMac and persists in this browser. Reset returns to Ember Red/Black defaults.</p>
+   <div class="vargrid" id="src-vars"></div>
+   <div class="devbar"><button class="btn alt" id="src-vars-reset">Reset theme variables</button></div>`;
+}
+function initSource(el){
+  const htmlEl=el.querySelector("#src-html"), cssEl=el.querySelector("#src-css"),
+        jsEl=el.querySelector("#src-js"), meta=el.querySelector("#src-meta"),
+        preview=el.querySelector("#src-preview");
+  if(!htmlEl.value){
+    htmlEl.value="<h1>𖤐 D3M13N</h1>\n<p>Edit me, then Run preview.</p>\n<p>"+GLASS_ATTRIB+"</p>";
+    cssEl.value="body{background:#0a0205;color:#fff5f5;font-family:system-ui;padding:20px}\nh1{color:#ff4657}";
+    jsEl.value="console.log('GlassMac Source preview running');";
+  }
+  function assembled(){
+    return "<!DOCTYPE html>\n<!-- "+GLASS_ATTRIB+" -->\n<html lang=\"en\"><head><meta charset=\"UTF-8\">"+
+      "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"+
+      "<title>D3M13N Source snippet</title><style>"+cssEl.value+"</style></head><body>"+
+      htmlEl.value+"<script>"+jsEl.value+"<\/script></body></html>";
+  }
+  el.querySelector("#src-run").onclick=()=>{ preview.srcdoc=assembled();
+    meta.textContent="Preview running sandboxed — "+new Date().toLocaleTimeString(); };
+  async function loadFile(file){
+    meta.textContent="fetching "+file+"…";
+    try{ const r=await fetch(file); const t=await r.text();
+      htmlEl.value=t; cssEl.value=""; jsEl.value="";
+      meta.textContent=file+" loaded into HTML editor · HTTP "+r.status+" · "+t.length+
+        " chars. Edit freely — published source is untouched until Erik pushes a new version.";
+    }catch(e){ meta.textContent="UNAVAILABLE: "+e.message; }
+  }
+  window.__glassLoadSource=file=>{ if(/^[\w.-]+\.html$/.test(file)) loadFile(file); };
+  el.querySelector("#src-load-glass").onclick=()=>loadFile("glassmac.html");
+  el.querySelector("#src-load-start").onclick=()=>loadFile("start.html");
+  el.querySelector("#src-download").onclick=()=>{
+    downloadText("d3m13n-source-snippet.html",assembled(),"text/html");
+    meta.textContent="Downloaded assembled .html with attribution."; };
+  const snipKey="glassos-snippets";
+  function snips(){ try{ return JSON.parse(localStorage.getItem(snipKey)||"{}"); }catch(_){ return {}; } }
+  function renderSnips(){ const list=el.querySelector("#src-snip-list");
+    const names=Object.keys(snips());
+    list.innerHTML=names.length?names.map(n=>`<option>${esc(n)}</option>`).join("")
+      :'<option value="">(no snippets)</option>'; }
+  el.querySelector("#src-snip-save").onclick=()=>{
+    const name=el.querySelector("#src-snip-name").value.trim();
+    if(!name){ meta.textContent="Name the snippet first."; return; }
+    const all=snips(); all[name]={html:htmlEl.value,css:cssEl.value,js:jsEl.value,
+      at:new Date().toISOString(),attribution:GLASS_ATTRIB};
+    try{ localStorage.setItem(snipKey,JSON.stringify(all));
+      meta.textContent="Snippet “"+name+"” saved in this browser."; renderSnips(); }
+    catch(e){ meta.textContent="Save UNAVAILABLE: "+e.message; } };
+  el.querySelector("#src-snip-load").onclick=()=>{
+    const name=el.querySelector("#src-snip-list").value; const s=snips()[name];
+    if(!s){ meta.textContent="No snippet selected."; return; }
+    htmlEl.value=s.html||""; cssEl.value=s.css||""; jsEl.value=s.js||"";
+    meta.textContent="Snippet “"+name+"” loaded ("+(s.at||"")+")."; };
+  el.querySelector("#src-snip-del").onclick=()=>{
+    const name=el.querySelector("#src-snip-list").value; if(!name) return;
+    if(!confirm("Delete snippet “"+name+"”?")) return;
+    const all=snips(); delete all[name];
+    try{ localStorage.setItem(snipKey,JSON.stringify(all)); }catch(_){}
+    renderSnips(); meta.textContent="Snippet deleted."; };
+  renderSnips();
+  const varsEl=el.querySelector("#src-vars");
+  function renderVars(){
+    const cs=getComputedStyle(document.documentElement);
+    varsEl.innerHTML=THEME_VARS.map(v=>
+      `<label>${v}<input type="text" data-var="${v}" value="${esc(cs.getPropertyValue(v).trim())}" spellcheck="false"></label>`).join("");
+    varsEl.querySelectorAll("[data-var]").forEach(inp=>{
+      inp.addEventListener("input",()=>{
+        document.documentElement.style.setProperty(inp.dataset.var,inp.value);
+        try{ const vars=JSON.parse(localStorage.getItem("glassos-theme-vars")||"{}");
+          vars[inp.dataset.var]=inp.value;
+          localStorage.setItem("glassos-theme-vars",JSON.stringify(vars)); }catch(_){}
+        meta.textContent=inp.dataset.var+" = "+inp.value+" (live + saved in this browser)"; }); });
+  }
+  renderVars();
+  el.querySelector("#src-vars-reset").onclick=()=>{
+    THEME_VARS.forEach(v=>document.documentElement.style.removeProperty(v));
+    try{ localStorage.removeItem("glassos-theme-vars"); }catch(_){}
+    renderVars(); meta.textContent="Theme variables reset to Ember Red/Black defaults."; };
+}
+/* Developer shortcuts: F12 / Ctrl+Shift+I DevTools, Ctrl+Shift+J
+   Console panel, Ctrl+` Terminal. */
+document.addEventListener("keydown",e=>{
+  const k=(e.key||"").toLowerCase();
+  if(e.key==="F12"||((e.ctrlKey||e.metaKey)&&e.shiftKey&&k==="i")){
+    e.preventDefault(); openApp("devtools"); }
+  else if((e.ctrlKey||e.metaKey)&&e.shiftKey&&k==="j"){
+    e.preventDefault(); openApp("devtools");
+    if(window.__glassDevPanel) window.__glassDevPanel("console"); }
+  else if((e.ctrlKey||e.metaKey)&&e.key==="`"){
+    e.preventDefault(); openApp("terminal"); }
+});
 
 /* ── Dock ──────────────────────────────────── */
 const dock = $("#dock");
@@ -1912,6 +2685,7 @@ applyWorkspaces();
 if(!essentialsOn()){ openApp("files"); openApp("about"); }
 /* Deep link: glassmac.html?app=web&q=… opens Browser on D3M13N Search */
 try{const bp=new URLSearchParams(location.search);
+ if(["terminal","devtools","source"].includes(bp.get("app"))) openApp(bp.get("app"));
  if(bp.get("app")==="web"){openApp("web");
   const bq=bp.get("q"); loadPage(bq?("search.html?q="+encodeURIComponent(bq)):"search.html");}}catch(_){}
 </script>
