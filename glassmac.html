@@ -183,11 +183,13 @@ iframe.frame{width:100%;height:calc(100% - 46px);border:0;border-radius:9px;back
 
 <header id="menubar" role="menubar" aria-label="Menu bar">
   <button class="brand" data-menu="m-brand" aria-haspopup="true" aria-expanded="false">◆ D3M13N <span>Glass OS</span></button>
+  <span class="stat" id="active-app" aria-live="polite" title="Active app — follows window focus">Glass OS</span>
   <button class="menu-btn" data-menu="m-file" aria-haspopup="true" aria-expanded="false">File</button>
   <button class="menu-btn" data-menu="m-view" aria-haspopup="true" aria-expanded="false">View</button>
   <button class="menu-btn" data-menu="m-win" aria-haspopup="true" aria-expanded="false">Window</button>
   <button class="menu-btn" data-menu="m-help" aria-haspopup="true" aria-expanded="false">Help</button>
   <div class="spacer"></div>
+  <span class="stat hide-s" id="shared-badge" title="Shared Display SSE on 127.0.0.1:8090 — LIVE only on a real connection; UNAVAILABLE otherwise">shared display <b>UNAVAILABLE</b></span>
   <span class="stat hide-s" id="netstat" title="Browser-reported connection">net <b>—</b></span>
   <span class="stat hide-s" id="battstat" title="Battery API, where the browser exposes it">battery <b>UNAVAILABLE</b></span>
   <button class="menu-btn" id="searchbtn" aria-label="Search apps (Control K)">⌕</button>
@@ -529,6 +531,8 @@ function makeWindow(app){
 }
 function focus(id){
   front = id;
+  const aa = $("#active-app"), app = APPS.find(a=>a.id===id);
+  if(aa && app) aa.textContent = app.name;
   Object.entries(wins).forEach(([k,el]) => el.classList.toggle("focused", k===id));
   if(wins[id]) wins[id].style.zIndex = ++zTop;
 }
@@ -804,6 +808,20 @@ function tick(){
 tick(); setInterval(tick, 1000);
 function net(){ $("#netstat").innerHTML = "net <b>" + (navigator.onLine ? "online" : "offline") + "</b>"; }
 net(); addEventListener("online",net); addEventListener("offline",net);
+/* Shared Display chip: real SSE to 127.0.0.1:8090/events, attempted only
+   from a loopback origin (where Shared Display actually runs); from any
+   other origin (e.g. GitHub Pages) it honestly stays UNAVAILABLE. */
+(function(){
+  const badge = $("#shared-badge");
+  const loopback = ["127.0.0.1","localhost","::1"].includes(location.hostname);
+  if(!badge || !loopback || typeof EventSource !== "function") return;
+  try{
+    const sd = new EventSource("http://127.0.0.1:8090/events");
+    const live = () => { badge.innerHTML = "shared display <b>LIVE</b>"; };
+    sd.onopen = live; sd.onmessage = live;
+    sd.onerror = () => { badge.innerHTML = "shared display <b>UNAVAILABLE</b>"; };
+  }catch(_){ /* stays UNAVAILABLE */ }
+})();
 if(navigator.getBattery){
   navigator.getBattery().then(b=>{
     const show=()=>{ $("#battstat").innerHTML =
