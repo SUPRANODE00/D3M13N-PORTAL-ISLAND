@@ -12,6 +12,9 @@
 <meta name="apple-mobile-web-app-title" content="Glass OS">
 <link rel="icon" href="assets/glass-os-logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/glass-os-logo.svg">
+<meta name="author" content="Erik Ivan Rivera AKA S𖤐S DBA D3M13N 𖤐 CAPSULECRAFT">
+<meta name="copyright" content="© 2026 Erik Ivan Rivera DBA D3M13N 𖤐 CAPSULECRAFT. All rights reserved unless a file states otherwise.">
+<link rel="license" href="legal.html">
 <meta name="description" content="Apple OS-like browser desktop emulator: menu bar, dock, draggable windows. Original emulation, no Apple assets.">
 <style>
 :root{ /* Ember Red/Black — Erik's default theme, emblem-matched */
@@ -518,7 +521,7 @@ function bodyHTML(id){
     <b>Ctrl/⌘ K</b> to search, <b>Alt+Tab</b> or ⧉ for D3M13N Switch,
     <b>Alt+1–4</b> for workspaces I Compartment · II Bridge · III Ladder · IV Zenith. Desktop icons and the Files app open the real
     Portal Island pages inside the Browser window.</p>
-    <p><button class="btn" type="button" onclick="window.openLicense&&window.openLicense(this)">Trial FREE · Full UNSET — licensing</button></p>
+    <p><button class="btn" type="button" onclick="window.openLicense&&window.openLicense(this)">Trial FREE · Full UNSET — licensing</button> <a class="btn" href="legal.html" target="_blank" rel="noopener">Citations · Rights · Disclaimer</a></p>
     <p class="dim">by ERIK IVAN RIVERA AKA "S𖤐S" DBA "D3M13N 𖤐 CAPSULECRAFT"</p>`;
   if(id==="files") return `<p class="dim" style="margin-bottom:10px">Portal Island pages — open in the Browser window, or Ctrl-click for a new tab.</p>
     <div class="grid">${PAGES.map(p=>
@@ -575,6 +578,7 @@ function bodyHTML(id){
     <div class="row"><span>Essentials only homescreen</span>
       <button class="toggle" id="tgl-essentials" aria-pressed="${essentialsOn()}" aria-label="Essentials only homescreen"></button></div>
     <p class="dim">On: clean homescreen — emblem, menu bar, essential dock. Attribution, Trial chip, desktop icons and boot windows move inside About/Settings. Off restores them.</p>
+    <div class="row"><span>Citations / rights</span><a class="btn" href="legal.html" target="_blank" rel="noopener">Legal · Cite</a></div>
     <div class="row"><span>Trial / licensing</span>
       <button class="btn" type="button" id="settings-trial">Trial FREE · Full UNSET</button></div>
     <div class="row"><span>Dock magnification</span>
@@ -584,7 +588,7 @@ function bodyHTML(id){
     <div class="row"><span>External actions</span><span class="chip">external_actions_enabled=<b>false</b></span></div>
     <div class="row"><span>Telemetry</span><span class="chip"><b>UNAVAILABLE</b></span></div>
     <p class="dim" style="margin-top:10px">Settings live in this tab only. Nothing is uploaded, tracked, or phoned home.</p>`;
-  if(id==="support") return `<h2 style="margin-top:0">Serialization</h2>
+  if(id==="support") return `<p class="dim"><a href="legal.html" target="_blank" rel="noopener">Citations · Rights · Disclaimer &amp; Trade-Secret Legend</a> — by ERIK IVAN RIVERA AKA "S𖤐S" DBA "D3M13N 𖤐 CAPSULECRAFT"</p><h2 style="margin-top:0">Serialization</h2>
     <div class="row"><span>Serial</span><b id="sup-serial">—</b></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0">
       <button class="btn" id="sup-export">Export state JSON</button>

@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use or reference these creations, inventions, or concepts, please cite them as below."
+title: "D3M13N 𖤐 CAPSULECRAFT — Creations, Productive Inventions & Concepts"
+abstract: "Umbrella citation for the creations, productive inventions, and concepts of Erik Ivan Rivera AKA S𖤐S DBA D3M13N 𖤐 CAPSULECRAFT, including D3M13N Glass OS / GlassMac, D3M13N Search, Portal Island, Capsulecraft concepts, and emblem artwork. All rights reserved unless a file states otherwise; see NOTICE.md and legal.html."
+authors:
+  - family-names: "Rivera"
+    given-names: "Erik Ivan"
+    alias: "S𖤐S"
+keywords:
+  - D3M13N
+  - CAPSULECRAFT
+  - Glass OS
+  - GlassMac
+  - Portal Island
+date-released: 2026-12-27
+url: "https://supranode00.github.io/D3M13N-PORTAL-ISLAND/"
+repository-code: "https://github.com/SUPRANODE00/D3M13N-PORTAL-ISLAND"
+preferred-citation:
+  type: generic
+  authors:
+    - family-names: "Rivera"
+      given-names: "Erik Ivan"
+      alias: "S𖤐S"
+  title: "D3M13N 𖤐 CAPSULECRAFT — Creations, Productive Inventions & Concepts"
+  year: 2026
+  url: "https://supranode00.github.io/D3M13N-PORTAL-ISLAND/"
