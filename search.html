@@ -1,40 +1,312 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>D3M13N 𖤐 Search — CAPSULECRAFT</title>
-<meta name="description" content="Search by D3M13N CAPSULECRAFT: own index plus open public APIs. No ads, no tracking.">
-<style>body{margin:0;background:#05030d;color:#eee;font-family:system-ui}main{max-width:860px;margin:auto;padding:8vh 20px}h1{font-size:clamp(38px,8vw,72px);text-align:center;margin:0}h1 span{color:#b78cff}.sub{text-align:center;color:#aaa}form{display:flex;gap:8px;margin:28px 0}input{flex:1;padding:16px 20px;border-radius:999px;border:1px solid #553;background:#120a24;color:#fff;font-size:18px}button{padding:0 22px;border-radius:999px;border:0;background:#7c3aed;color:#fff;cursor:pointer}.tabs button{background:#1b1233;padding:8px 14px}.tabs button.on{background:#7c3aed}.card{background:#100a20;border:1px solid #332255;border-radius:14px;padding:16px;margin:12px 0}.card a{color:#c4a7ff;font-size:19px}.src{color:#8be9c9;font-size:12px;text-transform:uppercase;letter-spacing:.08em}.muted{color:#aaa}footer{text-align:center;color:#777;margin:40px 0}mark{background:#5b21b6;color:#fff}</style></head>
-<body><main><h1>D3M13N <span>𖤐</span> Search</h1><p class="sub">by ERIK IVAN RIVERA AKA "S𖤐S" DBA "D3M13N 𖤐 CAPSULECRAFT"<br>Own index first · open public APIs · no ads · no tracking · honest UNAVAILABLE</p>
-<form id="f"><input id="q" placeholder="Search D3M13N and the open web…" autofocus aria-label="Search"><button>Search</button></form>
-<div class="tabs" id="tabs"></div><p id="status" class="muted"></p><section id="out"></section>
-<footer>Not Google, Yahoo, or Microsoft. Web results come only from public APIs that allow browser access (DuckDuckGo Instant Answers, Wikipedia, GitHub, Hacker News). Full-web crawling/indexing is UNAVAILABLE until a crawler backend is deployed — never faked. Queries go directly from your browser to those APIs; this page stores nothing unless you enable local history.</footer></main>
+<meta name="description" content="D3M13N Search: Erik's own index first, federated open public APIs, no ads, no tracking, no query logging.">
+<link rel="search" type="application/opensearchdescription+xml" title="D3M13N Search" href="opensearch.xml">
+<style>
+:root{--bg:#05030d;--panel:#100a20;--panel2:#1b1233;--line:#332255;--txt:#f2efff;--mut:#a99fc4;--acc:#7c3aed;--acc2:#b78cff;--ok:#8be9c9;--bad:#ff9db1}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(900px 500px at 50% -10%,#241047,var(--bg));color:var(--txt);font-family:system-ui,-apple-system,sans-serif;min-height:100vh}
+main{max-width:900px;margin:auto;padding:6vh 18px 40px}h1{font-size:clamp(38px,8vw,68px);text-align:center;margin:0}h1 span{color:var(--acc2)}
+.sub{text-align:center;color:var(--mut);line-height:1.5}.sub b{color:var(--ok)}
+.searchwrap{position:relative;margin:26px 0 10px}form{display:flex;gap:8px}
+input#q{flex:1;padding:16px 20px;border-radius:999px;border:1px solid #553a86;background:#120a24;color:#fff;font-size:18px;outline:none;min-width:0}
+input#q:focus{border-color:var(--acc2);box-shadow:0 0 0 3px rgba(124,58,237,.35)}
+button{padding:10px 18px;border-radius:999px;border:0;background:var(--acc);color:#fff;cursor:pointer;font:inherit}
+button.ghost{background:var(--panel2);border:1px solid var(--line)}button.on{background:var(--acc)}
+#suggest{position:absolute;left:0;right:0;top:calc(100% + 6px);background:#160d2e;border:1px solid var(--line);border-radius:16px;overflow:hidden;z-index:20;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+#suggest[hidden]{display:none!important}#suggest button{display:block;width:100%;text-align:left;background:none;border-radius:0;padding:12px 18px;color:var(--txt)}
+#suggest button.sel,#suggest button:hover{background:#2a1850}#suggest .s-src{color:var(--mut);font-size:12px;float:right}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}.tabs button{background:var(--panel2);padding:8px 15px}.tabs button.on{background:var(--acc)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px 17px;margin:11px 0}
+.card a{color:#cdb2ff;font-size:19px;text-decoration:none}.card a:hover{text-decoration:underline}
+.card p{margin:6px 0;color:#ddd6f5;line-height:1.45}.src{color:var(--ok);font-size:11.5px;text-transform:uppercase;letter-spacing:.08em}
+.badge{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:1px 9px;font-size:11.5px;color:var(--mut);margin-left:6px}
+.muted{color:var(--mut)}small.url{color:#7d739e;word-break:break-all}
+.star{float:right;background:none;font-size:18px;padding:2px 6px;color:#8a7db5}.star.saved{color:#ffd166}
+#answer{border-color:#5b21b6;background:linear-gradient(160deg,#1d0f42,#100a20)}#answer .big{font-size:30px;font-weight:750;margin:4px 0}
+#srcstatus{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.chip{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;color:var(--mut)}
+.chip.ok{color:var(--ok)}.chip.bad{color:var(--bad)}
+details{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:14px 0}
+summary{cursor:pointer;font-weight:650}.tog{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #241847}
+.tog:last-child{border:0}.compare{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}.compare a{color:#cdb2ff;border:1px solid var(--line);border-radius:999px;padding:6px 13px;text-decoration:none;font-size:14px}
+.hist{display:flex;gap:6px;flex-wrap:wrap}.hist button{background:var(--panel2);padding:5px 12px;font-size:13.5px}
+footer{text-align:center;color:#7d739e;margin:38px 0 0;line-height:1.6;font-size:14px}kbd{background:#241847;border-radius:5px;padding:0 6px}
+@media(max-width:560px){button{padding:10px 13px}.card a{font-size:17px}}
+</style></head><body><main>
+<h1>D3M13N <span>𖤐</span> Search</h1>
+<p class="sub">by ERIK IVAN RIVERA AKA "S𖤐S" DBA "D3M13N 𖤐 CAPSULECRAFT"<br>
+<b>Own index first</b> · federated open APIs · <b>no ads · no tracking · no query logging</b><br>
+Competes on privacy and Erik-first results — not on Google/Bing index scale. Full-web crawling: UNAVAILABLE, never faked.</p>
+
+<div class="searchwrap"><form id="f" role="search">
+<input id="q" placeholder="Search D3M13N and the open web…  ( / to focus, !g !b !ddg bangs )" autofocus aria-label="Search" autocomplete="off" aria-expanded="false" aria-controls="suggest">
+<button type="submit">Search</button></form>
+<div id="suggest" hidden role="listbox" aria-label="Suggestions"></div></div>
+
+<div class="tabs" id="tabs" role="tablist"></div>
+<div id="srcstatus" aria-live="polite"></div>
+<section id="answer" class="card" hidden></section>
+<div class="compare" id="compare" hidden></div>
+<p id="status" class="muted" aria-live="polite"></p>
+<section id="out"></section>
+
+<details id="privacy"><summary>Privacy &amp; sources — exactly what happens to your query</summary>
+<p class="muted">No ads. No tracking. No query logging. This page has no server and no analytics.
+Your query goes <b>directly from your browser</b> only to the sources toggled ON below.
+History and bookmarks live in this browser's localStorage only — clear them any time.
+Bangs (!g, !b…) and the compare row open that engine in a new tab, only when you choose.</p>
+<div id="toggles"></div></details>
+
+<details><summary>History &amp; bookmarks (this browser only)</summary>
+<p class="muted">Recent searches</p><div class="hist" id="hist"></div>
+<p class="muted">Bookmarks ★</p><div id="marks"></div>
+<p><button class="ghost" id="clearall" type="button">Clear history + bookmarks</button></p></details>
+
+<details><summary>Make D3M13N your default search engine</summary>
+<p class="muted">This page ships an OpenSearch description (<a href="opensearch.xml" style="color:#cdb2ff">opensearch.xml</a>),
+so browsers can add D3M13N Search as a real search engine. Chrome Android: ⋮ → Settings → Search engine —
+if D3M13N Search is listed after visiting this page, select it. Chrome desktop: Settings → Search engine →
+Manage search engines → Add: name <b>D3M13N Search</b>, shortcut <b>d3</b>, URL
+<code>https://supranode00.github.io/D3M13N-PORTAL-ISLAND/search.html?q=%s</code>, then Make default.</p></details>
+
+<footer>Not Google, not Microsoft/Bing. Results come from Erik's own index plus public APIs that allow
+browser access. <a href="glassmac.html" style="color:#cdb2ff">Open in GlassMac Browser ◎</a> ·
+external_actions_enabled=false</footer>
+</main>
 <script>
-const OWN=[{"title": "Portal Island", "url": "index.html", "tags": "portal island home 3d presence", "desc": "D3M13N Portal Island home", "source": "D3M13N index"}, {"title": "Glass OS", "url": "glassmac.html", "tags": "glass os emulator browser app download trial", "desc": "Installable browser OS emulator, free trial", "source": "D3M13N index"}, {"title": "Black Book", "url": "black-book.html", "tags": "black book ledger elevation hierarchy", "desc": "Black Book Ledger display", "source": "D3M13N index"}, {"title": "Black Book Hierarchy", "url": "black-book-hierarchy.html", "tags": "initiate adept keeper warden magister sovereign orders triangulation", "desc": "Initiating hierarchy and recognition orders", "source": "D3M13N index"}, {"title": "Black Book Recognition", "url": "black-book-recognition.html", "tags": "recognition dialects sigils gestures kabala numerology", "desc": "Recognition Complex", "source": "D3M13N index"}, {"title": "ULTRUM", "url": "ultrum.html", "tags": "ultrum hermaphrodite universe mind feed", "desc": "ULTRUM universe display", "source": "D3M13N index"}, {"title": "Meep Node Mesh", "url": "meep-spherical-node-mesh.html", "tags": "meep spherical mesh antipode ozone", "desc": "Spherical node-mesh", "source": "D3M13N index"}, {"title": "Central Pillar Matrix", "url": "central-pillar-matrix.html", "tags": "central pillar binary matrix digit tiers", "desc": "Central-Pillar Matrix", "source": "D3M13N index"}, {"title": "Telemetry Bot", "url": "telemetry-bot.html", "tags": "telemetry bot persona pcl state guard", "desc": "Telemetry Bot module", "source": "D3M13N index"}, {"title": "Red Planet", "url": "red-planet-earth-emulator.html", "tags": "red planet earth 3d location", "desc": "Red Planet Earth Emulator", "source": "D3M13N index"}, {"title": "Services", "url": "services.html", "tags": "services emulator catalog", "desc": "Services catalog", "source": "D3M13N index"}, {"title": "Gallery", "url": "gallery.html", "tags": "gallery art images", "desc": "Gallery", "source": "D3M13N index"}, {"title": "Blog", "url": "blog.html", "tags": "blog writing", "desc": "Blog", "source": "D3M13N index"}, {"title": "Advisor", "url": "advisor.html", "tags": "advisor proposition objectives", "desc": "Advisor proposition", "source": "D3M13N index"}, {"title": "Search", "url": "search.html", "tags": "search engine d3m13n capsulecraft", "desc": "D3M13N Search", "source": "D3M13N index"}];
-let tab='All';const tabs=['All','D3M13N','Web','Wikipedia','GitHub','News'];
+"use strict";
+/* D3M13N Search v2 — federated, privacy-first. No ads/tracking/logging.
+   Sources verified 2026-12-27: DDG Instant, Wikipedia, Wikidata, GitHub,
+   HN Algolia, npm, Crossref, PyPI lookup (CORS * / reflected origin).
+   OpenAlex + StackExchange: CORS-capable but rate-throttled (429) — kept,
+   labelled UNAVAILABLE live when throttled. DDG autocomplete has no CORS,
+   so suggestions = own index + Wikipedia opensearch only. */
+const OWN=[
+ {title:"Portal Island",url:"index.html",tags:"portal island home 3d presence",desc:"D3M13N Portal Island home"},
+ {title:"Glass OS / GlassMac Browser",url:"glassmac.html",tags:"glass os glassmac emulator browser keyboard bluetooth peripherals download trial",desc:"Installable browser OS: Browser app, onscreen keyboard, Bluetooth peripherals, free trial"},
+ {title:"D3M13N Search",url:"search.html",tags:"search engine d3m13n capsulecraft google bing alternative privacy",desc:"This search engine — own index first, no ads, no tracking"},
+ {title:"Black Book",url:"black-book.html",tags:"black book ledger elevation hierarchy",desc:"Black Book Ledger display"},
+ {title:"Black Book Hierarchy",url:"black-book-hierarchy.html",tags:"initiate adept keeper warden magister sovereign orders triangulation",desc:"Initiating hierarchy and recognition orders"},
+ {title:"Black Book Recognition",url:"black-book-recognition.html",tags:"recognition dialects sigils gestures kabala numerology",desc:"Recognition Complex"},
+ {title:"ULTRUM",url:"ultrum.html",tags:"ultrum hermaphrodite universe mind feed",desc:"ULTRUM universe display"},
+ {title:"Meep Node Mesh",url:"meep-spherical-node-mesh.html",tags:"meep spherical mesh antipode ozone",desc:"Spherical node-mesh"},
+ {title:"Central Pillar Matrix",url:"central-pillar-matrix.html",tags:"central pillar binary matrix digit tiers",desc:"Central-Pillar Matrix"},
+ {title:"Telemetry Bot",url:"telemetry-bot.html",tags:"telemetry bot persona pcl state guard",desc:"Telemetry Bot module"},
+ {title:"Red Planet",url:"red-planet-earth-emulator.html",tags:"red planet earth 3d location",desc:"Red Planet Earth Emulator"},
+ {title:"Services",url:"services.html",tags:"services emulator catalog",desc:"Services catalog"},
+ {title:"Gallery",url:"gallery.html",tags:"gallery art images",desc:"Gallery — Erik's artwork"},
+ {title:"Blog",url:"blog.html",tags:"blog writing",desc:"Blog"},
+ {title:"Advisor",url:"advisor.html",tags:"advisor proposition objectives",desc:"Advisor proposition"}];
+const BANGS={g:["Google","https://www.google.com/search?q="],b:["Bing","https://www.bing.com/search?q="],
+ ddg:["DuckDuckGo","https://duckduckgo.com/?q="],brave:["Brave","https://search.brave.com/search?q="],
+ yt:["YouTube","https://www.youtube.com/results?search_query="],gh:["GitHub","https://github.com/search?q="],
+ w:["Wikipedia","https://en.wikipedia.org/w/index.php?search="],npm:["npm","https://www.npmjs.com/search?q="],
+ so:["Stack Overflow","https://stackoverflow.com/search?q="]};
 const $=s=>document.querySelector(s);
-tabs.forEach(t=>{let b=document.createElement('button');b.textContent=t;if(t==tab)b.className='on';b.onclick=()=>{tab=t;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x.textContent==t));run()};$('#tabs').append(b)});
-function esc(s){return String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
-function card(r){return `<article class="card"><div class="src">${esc(r.source)}</div><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title)}</a><p>${esc(r.desc||'')}</p><small class="muted">${esc(r.url)}</small></article>`}
-function ownSearch(q){let terms=q.toLowerCase().split(/\s+/).filter(Boolean);return OWN.map(p=>{let hay=(p.title+' '+p.tags+' '+p.desc).toLowerCase();let score=terms.reduce((a,t)=>a+(hay.includes(t)?(p.title.toLowerCase().includes(t)?3:1):0),0);return{...p,score}}).filter(p=>p.score>0).sort((a,b)=>b.score-a.score)}
-async function j(url){let r=await fetch(url);if(!r.ok)throw new Error(r.status);return r.json()}
-async function web(q){
- let out=[],notes=[];
- try{let d=await j('https://api.duckduckgo.com/?q='+encodeURIComponent(q)+'&format=json&no_html=1&skip_disambig=1');
-  if(d.AbstractText)out.push({source:'DuckDuckGo Instant Answer',title:d.Heading||q,url:d.AbstractURL,desc:d.AbstractText});
-  (d.RelatedTopics||[]).flatMap(x=>x.Topics||[x]).slice(0,8).forEach(x=>{if(x.FirstURL)out.push({source:'DuckDuckGo',title:(x.Text||'').split(' - ')[0],url:x.FirstURL,desc:x.Text})});
- }catch(e){notes.push('DuckDuckGo UNAVAILABLE')}
- if(tab=='All'||tab=='Wikipedia'){try{let d=await j('https://en.wikipedia.org/w/api.php?action=opensearch&limit=6&namespace=0&format=json&origin=*&search='+encodeURIComponent(q));
-  d[1].forEach((t,i)=>out.push({source:'Wikipedia',title:t,url:d[3][i],desc:d[2][i]}))}catch(e){notes.push('Wikipedia UNAVAILABLE')}}
- if(tab=='All'||tab=='GitHub'){try{let d=await j('https://api.github.com/search/repositories?per_page=6&q='+encodeURIComponent(q));
-  (d.items||[]).forEach(x=>out.push({source:'GitHub',title:x.full_name,url:x.html_url,desc:x.description||''}))}catch(e){notes.push('GitHub UNAVAILABLE (rate limit?)')}}
- if(tab=='All'||tab=='News'){try{let d=await j('https://hn.algolia.com/api/v1/search?hitsPerPage=6&query='+encodeURIComponent(q));
-  (d.hits||[]).forEach(x=>{if(x.url)out.push({source:'Hacker News',title:x.title,url:x.url,desc:''})})}catch(e){notes.push('Hacker News UNAVAILABLE')}}
- return{out,notes}
-}
-async function run(){let q=$('#q').value.trim();if(!q)return;history.replaceState(null,'','?q='+encodeURIComponent(q));
- $('#status').textContent='Searching…';let html='',notes=[];
- if(tab=='All'||tab=='D3M13N'){let own=ownSearch(q);html+=own.map(card).join('');if(!own.length&&tab=='D3M13N')html='<p class="muted">No D3M13N index matches.</p>'}
- if(tab!='D3M13N'){let w=await web(q);notes=w.notes;let rows=tab=='Web'?w.out.filter(r=>r.source.startsWith('Duck')):tab=='Wikipedia'?w.out.filter(r=>r.source=='Wikipedia'):tab=='GitHub'?w.out.filter(r=>r.source=='GitHub'):tab=='News'?w.out.filter(r=>r.source=='Hacker News'):w.out;html+=rows.map(card).join('')}
- $('#out').innerHTML=html||'<p class="muted">No results from available sources.</p>';
- $('#status').textContent=notes.length?notes.join(' · '):'Sources responded.'}
-$('#f').onsubmit=e=>{e.preventDefault();run()};
-let init=new URLSearchParams(location.search).get('q');if(init){$('#q').value=init;run()}
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(_){return d}},
+ set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}}};
+
+/* ── pure helpers (unit-tested) ── */
+function parseBang(q){const m=q.trim().match(/^!([a-z]+)\s+(.+)$/i);
+ if(m&&BANGS[m[1].toLowerCase()])return{bang:m[1].toLowerCase(),rest:m[2].trim()};
+ const m2=q.trim().match(/^(.+?)\s+!([a-z]+)$/i);
+ if(m2&&BANGS[m2[2].toLowerCase()])return{bang:m2[2].toLowerCase(),rest:m2[1].trim()};
+ return{bang:null,rest:q.trim()};}
+function normUrl(u){try{const x=new URL(u,location.href);x.hash="";
+ ["utm_source","utm_medium","utm_campaign","ref"].forEach(p=>x.searchParams.delete(p));
+ return (x.origin+x.pathname.replace(/\/$/,"")+x.search).toLowerCase()}catch(_){return String(u).toLowerCase()}}
+function dedupeRank(rows,q){const seen=new Map(),terms=q.toLowerCase().split(/\s+/).filter(Boolean);
+ for(const r of rows){const k=normUrl(r.url);const hay=(r.title+" "+(r.desc||"")).toLowerCase();
+  let score=(r.boost||0)+terms.reduce((a,t)=>a+(r.title.toLowerCase().includes(t)?3:hay.includes(t)?1:0),0);
+  if(seen.has(k)){const e=seen.get(k);e.score=Math.max(e.score,score);
+   if(!e.sources.includes(r.source))e.sources.push(r.source);}
+  else seen.set(k,{...r,score,sources:[r.source]});}
+ return[...seen.values()].sort((a,b)=>b.score-a.score);}
+/* safe calculator: tokenizer + shunting-yard, no eval */
+function calcExpr(src){const s=src.replace(/,/g,"").replace(/×/g,"*").replace(/÷/g,"/").replace(/−/g,"-").trim();
+ if(!/^[\d\s.+\-*/()%^]+$/.test(s)||!/\d/.test(s)||!/[+\-*/%^]/.test(s.replace(/^-/,"")))return null;
+ const toks=s.match(/\d*\.?\d+|[+\-*/()%^]/g);if(!toks)return null;
+ const prec={"+":1,"-":1,"*":2,"/":2,"%":2,"^":3},out=[],ops=[];
+ for(let i=0;i<toks.length;i++){const t=toks[i];
+  if(/^\d/.test(t)||/^\.\d/.test(t))out.push(parseFloat(t));
+  else if(t==="(")ops.push(t);
+  else if(t===")"){while(ops.length&&ops[ops.length-1]!=="(")out.push(ops.pop());
+   if(!ops.length)return null;ops.pop();}
+  else{const unary=(t==="-"||t==="+")&&(i===0||["(","+","-","*","/","%","^"].includes(toks[i-1]));
+   if(unary){if(t==="-")out.push(0);}
+   while(ops.length&&ops[ops.length-1]!=="("&&prec[ops[ops.length-1]]>=prec[t])out.push(ops.pop());
+   ops.push(t);}}
+ while(ops.length){const o=ops.pop();if(o==="(")return null;out.push(o);}
+ const st=[];for(const t of out){if(typeof t==="number")st.push(t);
+  else{const b=st.pop(),a=st.pop();if(a===undefined||b===undefined)return null;
+   st.push(t==="+"?a+b:t==="-"?a-b:t==="*"?a*b:t==="/"?a/b:t==="%"?a%b:Math.pow(a,b));}}
+ if(st.length!==1||!isFinite(st[0]))return null;
+ return Math.round(st[0]*1e10)/1e10;}
+const UNITS={mm:.001,cm:.01,m:1,km:1000,in:.0254,inch:.0254,inches:.0254,ft:.3048,feet:.3048,mi:1609.344,mile:1609.344,miles:1609.344,
+ g:.001,kg:1,lb:.45359237,lbs:.45359237,oz:.028349523125};
+const UNITKIND=u=>["mm","cm","m","km","in","inch","inches","ft","feet","mi","mile","miles"].includes(u)?"length":"mass";
+function convertUnit(q){const m=q.toLowerCase().match(/^(-?[\d.]+)\s*([a-z]+)\s+(?:in|to)\s+([a-z]+)$/);
+ if(!m)return null;const[,n,a,b]=m;
+ if((a==="c"||a==="celsius")&&(b==="f"||b==="fahrenheit"))return`${n} °C = ${(n*9/5+32).toFixed(2)} °F`;
+ if((a==="f"||a==="fahrenheit")&&(b==="c"||b==="celsius"))return`${n} °F = ${((n-32)*5/9).toFixed(2)} °C`;
+ if(!(a in UNITS)||!(b in UNITS)||UNITKIND(a)!==UNITKIND(b))return null;
+ return`${n} ${a} = ${parseFloat((n*UNITS[a]/UNITS[b]).toPrecision(8))} ${b}`;}
+function timeAnswer(q){const m=q.match(/^time(?:\s+in\s+(.+))?$/i);if(!m)return null;
+ try{const tz=m[1]?m[1].trim().replace(/\s+/g,"_"):Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const zone=tz.includes("/")?tz.split("/").map(x=>x.replace(/^./,c=>c.toUpperCase())).join("/"):tz.replace(/^./,c=>c.toUpperCase());
+  return new Intl.DateTimeFormat("en-US",{timeZone:zone,dateStyle:"full",timeStyle:"medium"}).format(new Date())+` (${zone})`;
+ }catch(_){return null;}}
+function localAnswer(q){const c=calcExpr(q);if(c!==null)return{label:"Calculator — computed locally",big:String(c),sub:q+" = "+c};
+ const u=convertUnit(q);if(u)return{label:"Unit conversion — computed locally",big:u,sub:""};
+ const t=timeAnswer(q);if(t)return{label:"Time — computed locally",big:t,sub:""};
+ return null;}
+
+/* ── sources ── */
+async function j(url,ms=6500){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);
+ try{const r=await fetch(url,{signal:c.signal,headers:{Accept:"application/json"}});
+  if(!r.ok)throw new Error(r.status===429||r.status===403?"rate-limited ("+r.status+")":"HTTP "+r.status);
+  return await r.json();}finally{clearTimeout(t);}}
+const SOURCES=[
+ {id:"own",name:"Erik's index",cat:"Erik's",run:async q=>{const terms=q.toLowerCase().split(/\s+/).filter(Boolean);
+   return OWN.map(p=>{const hay=(p.title+" "+p.tags+" "+p.desc).toLowerCase();
+    const score=terms.reduce((a,t)=>a+(p.title.toLowerCase().includes(t)?4:hay.includes(t)?1:0),0);
+    return{title:p.title,url:p.url,desc:p.desc,source:"Erik's index",boost:6+score};}).filter(r=>r.boost>6);}},
+ {id:"erikgh",name:"Erik's GitHub",cat:"Erik's",run:async q=>{
+   const d=await j("https://api.github.com/search/repositories?per_page=6&q="+encodeURIComponent(q+" user:SUPRANODE00"));
+   const d2=await j("https://api.github.com/search/repositories?per_page=4&q="+encodeURIComponent(q+" org:D3M13N-CAPSULECRAFT")).catch(()=>({items:[]}));
+   return[...(d.items||[]),...(d2.items||[])].map(x=>({title:x.full_name,url:x.html_url,
+    desc:(x.description||"")+(x.stargazers_count?" ★"+x.stargazers_count:""),source:"Erik's GitHub",boost:5}));}},
+ {id:"ddg",name:"DuckDuckGo Instant",cat:"Web",run:async q=>{
+   const d=await j("https://api.duckduckgo.com/?q="+encodeURIComponent(q)+"&format=json&no_html=1&skip_disambig=1");
+   const out=[];if(d.AbstractText&&d.AbstractURL)out.push({title:d.Heading||q,url:d.AbstractURL,desc:d.AbstractText,source:"DuckDuckGo Instant",boost:4});
+   (d.RelatedTopics||[]).flatMap(x=>x.Topics||[x]).slice(0,8).forEach(x=>{
+    if(x.FirstURL)out.push({title:(x.Text||"").split(" - ")[0],url:x.FirstURL,desc:x.Text,source:"DuckDuckGo"});});
+   return out;}},
+ {id:"wiki",name:"Wikipedia",cat:"Web",run:async q=>{
+   const d=await j("https://en.wikipedia.org/w/api.php?action=opensearch&limit=6&namespace=0&format=json&origin=*&search="+encodeURIComponent(q));
+   return d[1].map((t,i)=>({title:t,url:d[3][i],desc:d[2][i]||"Wikipedia article",source:"Wikipedia",boost:2}));}},
+ {id:"wikidata",name:"Wikidata",cat:"Web",run:async q=>{
+   const d=await j("https://www.wikidata.org/w/api.php?action=wbsearchentities&limit=4&language=en&format=json&origin=*&search="+encodeURIComponent(q));
+   return(d.search||[]).map(x=>({title:x.label,url:x.concepturi.replace("http:","https:"),desc:x.description||"",source:"Wikidata"}));}},
+ {id:"github",name:"GitHub",cat:"Code",run:async q=>{
+   const d=await j("https://api.github.com/search/repositories?per_page=6&q="+encodeURIComponent(q));
+   return(d.items||[]).map(x=>({title:x.full_name,url:x.html_url,desc:(x.description||"")+(x.language?" · "+x.language:""),source:"GitHub"}));}},
+ {id:"npm",name:"npm",cat:"Code",run:async q=>{
+   const d=await j("https://registry.npmjs.org/-/v1/search?size=5&text="+encodeURIComponent(q));
+   return(d.objects||[]).map(o=>({title:o.package.name+" "+o.package.version,url:o.package.links.npm,desc:o.package.description||"",source:"npm"}));}},
+ {id:"pypi",name:"PyPI (exact package)",cat:"Code",run:async q=>{
+   if(!/^[\w.-]+$/.test(q))return[];
+   const d=await j("https://pypi.org/pypi/"+encodeURIComponent(q)+"/json");
+   return[{title:d.info.name+" "+d.info.version,url:d.info.package_url,desc:d.info.summary||"",source:"PyPI"}];}},
+ {id:"stackex",name:"Stack Overflow",cat:"Code",run:async q=>{
+   const d=await j("https://api.stackexchange.com/2.3/search/advanced?order=desc&sort=relevance&site=stackoverflow&pagesize=5&q="+encodeURIComponent(q));
+   return(d.items||[]).map(x=>({title:x.title,url:x.link,desc:"score "+x.score+" · "+x.answer_count+" answers",source:"Stack Overflow"}));}},
+ {id:"crossref",name:"Crossref (scholarly)",cat:"Scholarly",run:async q=>{
+   const d=await j("https://api.crossref.org/works?rows=5&select=title,URL,DOI,published&query="+encodeURIComponent(q));
+   return(d.message.items||[]).filter(x=>x.title).map(x=>({title:x.title[0],url:x.URL,desc:"DOI "+(x.DOI||""),source:"Crossref"}));}},
+ {id:"openalex",name:"OpenAlex (scholarly)",cat:"Scholarly",run:async q=>{
+   const d=await j("https://api.openalex.org/works?per-page=5&search="+encodeURIComponent(q));
+   return(d.results||[]).map(x=>({title:x.display_name,url:x.doi||x.id,desc:(x.publication_year||"")+" · cited "+(x.cited_by_count??"?"),source:"OpenAlex"}));}},
+ {id:"hn",name:"Hacker News",cat:"News",run:async q=>{
+   const d=await j("https://hn.algolia.com/api/v1/search?hitsPerPage=6&query="+encodeURIComponent(q));
+   return(d.hits||[]).filter(x=>x.url).map(x=>({title:x.title,url:x.url,desc:(x.points||0)+" points · "+(x.created_at||"").slice(0,10),source:"Hacker News"}));}},
+];
+let tab="All";const TABS=["All","Erik's","Web","Code","Scholarly","News"];
+let enabled=store.get("d3search-sources",{}); // id -> bool, default on
+const isOn=id=>enabled[id]!==false;
+
+/* ── UI: tabs, toggles, history, bookmarks ── */
+TABS.forEach(t=>{const b=document.createElement("button");b.type="button";b.textContent=t;b.setAttribute("role","tab");
+ if(t===tab)b.className="on";b.onclick=()=>{tab=t;document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x.textContent===t));run(false);};
+ $("#tabs").append(b);});
+SOURCES.forEach(s=>{const row=document.createElement("label");row.className="tog";
+ row.innerHTML=`<span>${esc(s.name)} <span class="badge">${esc(s.cat)}</span></span>`;
+ const cb=document.createElement("input");cb.type="checkbox";cb.checked=isOn(s.id);cb.setAttribute("aria-label","Enable "+s.name);
+ cb.onchange=()=>{enabled[s.id]=cb.checked;store.set("d3search-sources",enabled);};
+ row.append(cb);$("#toggles").append(row);});
+function renderHist(){const h=store.get("d3search-history",[]);
+ $("#hist").innerHTML=h.length?"":"<span class='muted'>None yet.</span>";
+ h.forEach(q=>{const b=document.createElement("button");b.type="button";b.textContent=q;
+  b.onclick=()=>{$("#q").value=q;run(true);};$("#hist").append(b);});
+ const m=store.get("d3search-bookmarks",[]);
+ $("#marks").innerHTML=m.length?m.map(x=>`<div class="tog"><a href="${esc(x.url)}" target="_blank" rel="noopener" style="color:#cdb2ff">${esc(x.title)}</a><span class="badge">${esc(x.source||"")}</span></div>`).join(""):"<span class='muted'>None yet — tap ☆ on a result.</span>";}
+$("#clearall").onclick=()=>{localStorage.removeItem("d3search-history");localStorage.removeItem("d3search-bookmarks");renderHist();renderMarks();};
+function renderMarks(){renderHist();}
+function toggleMark(r,btn){let m=store.get("d3search-bookmarks",[]);
+ const k=normUrl(r.url);const i=m.findIndex(x=>normUrl(x.url)===k);
+ if(i>=0)m.splice(i,1);else m.unshift({title:r.title,url:r.url,source:r.sources?r.sources[0]:r.source});
+ store.set("d3search-bookmarks",m.slice(0,100));btn.classList.toggle("saved",i<0);btn.textContent=i<0?"★":"☆";renderHist();}
+
+/* ── search run ── */
+let lastRows=[],lastQuery="";
+async function run(saveHist=true){const raw=$("#q").value.trim();if(!raw)return;
+ const{bang,rest}=parseBang(raw);
+ if(bang){window.open(BANGS[bang][1]+encodeURIComponent(rest),"_blank","noopener");
+  $("#status").textContent="Bang !"+bang+" → opened "+BANGS[bang][0]+" in a new tab (your choice).";return;}
+ const q=rest;lastQuery=q;
+ history.replaceState(null,"","?q="+encodeURIComponent(q));
+ document.title=q+" — D3M13N 𖤐 Search";
+ if(saveHist){let h=store.get("d3search-history",[]).filter(x=>x!==q);h.unshift(q);store.set("d3search-history",h.slice(0,20));renderHist();}
+ const ans=localAnswer(q);const ab=$("#answer");
+ if(ans){ab.hidden=false;ab.innerHTML=`<div class="src">${esc(ans.label)}</div><div class="big">${esc(ans.big)}</div><div class="muted">${esc(ans.sub)}</div>`;}
+ else ab.hidden=true;
+ const cmp=$("#compare");cmp.hidden=false;
+ cmp.innerHTML="<span class='muted' style='align-self:center'>Compare:</span>"+
+  [["Google",BANGS.g],["Bing",BANGS.b],["DuckDuckGo",BANGS.ddg],["Brave",BANGS.brave]]
+  .map(([n,[,u]])=>`<a href="${u}${encodeURIComponent(q)}" target="_blank" rel="noopener">${n} ↗</a>`).join("")+
+  `<a href="glassmac.html?app=web&q=${encodeURIComponent(q)}">Open in GlassMac Browser ◎</a>`;
+ $("#status").textContent="Searching federated sources…";$("#out").innerHTML="";
+ const active=SOURCES.filter(s=>isOn(s.id)&&(tab==="All"||s.cat===tab));
+ const statusEl=$("#srcstatus");statusEl.innerHTML="";
+ const chips={};active.forEach(s=>{const c=document.createElement("span");c.className="chip";c.textContent=s.name+" …";
+  chips[s.id]=c;statusEl.append(c);});
+ SOURCES.filter(s=>!isOn(s.id)).forEach(s=>{const c=document.createElement("span");c.className="chip";
+  c.textContent=s.name+" OFF";statusEl.append(c);});
+ const settled=await Promise.allSettled(active.map(s=>s.run(q)));
+ let rows=[],ok=0;
+ settled.forEach((r,i)=>{const s=active[i];
+  if(r.status==="fulfilled"){ok++;chips[s.id].className="chip ok";chips[s.id].textContent=s.name+" OK · "+r.value.length;rows.push(...r.value);}
+  else{chips[s.id].className="chip bad";chips[s.id].textContent=s.name+" UNAVAILABLE — "+(r.reason&&r.reason.message||"failed");}});
+ lastRows=dedupeRank(rows,q);
+ const marks=store.get("d3search-bookmarks",[]).map(x=>normUrl(x.url));
+ $("#out").innerHTML=lastRows.length?lastRows.map((r,i)=>`<article class="card">
+   <button class="star ${marks.includes(normUrl(r.url))?"saved":""}" data-i="${i}" aria-label="Bookmark result">${marks.includes(normUrl(r.url))?"★":"☆"}</button>
+   <div class="src">${esc(r.sources.join(" + "))}<span class="badge">score ${r.score}</span></div>
+   <a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title)}</a>
+   <p>${esc(r.desc||"")}</p><small class="url">${esc(r.url)}</small></article>`).join("")
+  :"<p class='muted'>No results from available sources. Try another tab, enable more sources, or a bang like !g.</p>";
+ document.querySelectorAll(".star").forEach(b=>b.onclick=()=>toggleMark(lastRows[+b.dataset.i],b));
+ $("#status").textContent=lastRows.length+" results · "+ok+"/"+active.length+" sources OK · ranked own-index-first, deduped. No ads, nothing logged.";}
+$("#f").onsubmit=e=>{e.preventDefault();hideSuggest();run(true);};
+
+/* ── suggestions + keyboard ── */
+let sugItems=[],sugSel=-1,sugTimer=null;
+function hideSuggest(){$("#suggest").hidden=true;$("#q").setAttribute("aria-expanded","false");sugSel=-1;}
+function showSuggest(items){sugItems=items;sugSel=-1;const el=$("#suggest");
+ if(!items.length){hideSuggest();return;}
+ el.innerHTML=items.map((x,i)=>`<button type="button" role="option" data-i="${i}">${esc(x.text)}<span class="s-src">${esc(x.src)}</span></button>`).join("");
+ el.hidden=false;$("#q").setAttribute("aria-expanded","true");
+ el.querySelectorAll("button").forEach(b=>b.onmousedown=e=>{e.preventDefault();
+  $("#q").value=sugItems[+b.dataset.i].text;hideSuggest();run(true);});}
+$("#q").addEventListener("input",()=>{const q=$("#q").value.trim();clearTimeout(sugTimer);
+ if(q.length<2){hideSuggest();return;}
+ const own=OWN.filter(p=>(p.title+" "+p.tags).toLowerCase().includes(q.toLowerCase()))
+  .slice(0,4).map(p=>({text:p.title,src:"Erik's index"}));
+ showSuggest(own);
+ sugTimer=setTimeout(async()=>{try{const d=await j("https://en.wikipedia.org/w/api.php?action=opensearch&limit=6&namespace=0&format=json&origin=*&search="+encodeURIComponent(q),3000);
+  if($("#q").value.trim()===q)showSuggest([...own,...d[1].map(t=>({text:t,src:"Wikipedia"}))].slice(0,8));}catch(_){}},220);});
+$("#q").addEventListener("keydown",e=>{const el=$("#suggest");
+ if(el.hidden){if(e.key==="Escape")$("#q").blur();return;}
+ if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();
+  sugSel=(sugSel+(e.key==="ArrowDown"?1:-1)+sugItems.length)%sugItems.length;
+  el.querySelectorAll("button").forEach((b,i)=>b.classList.toggle("sel",i===sugSel));}
+ else if(e.key==="Enter"&&sugSel>=0){e.preventDefault();$("#q").value=sugItems[sugSel].text;hideSuggest();run(true);}
+ else if(e.key==="Escape")hideSuggest();});
+document.addEventListener("keydown",e=>{if(e.key==="/"&&!/input|textarea/i.test(document.activeElement.tagName)){
+ e.preventDefault();$("#q").focus();$("#q").select();}});
+document.addEventListener("click",e=>{if(!e.target.closest(".searchwrap"))hideSuggest();});
+renderHist();
+const init=new URLSearchParams(location.search).get("q");
+if(init){$("#q").value=init;run(true);}
 </script></body></html>

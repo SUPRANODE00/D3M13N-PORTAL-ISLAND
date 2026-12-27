@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<OpenSearchDescription xmlns="http://a9.com/-/spec/opensearch/1.1/">
+  <ShortName>D3M13N Search</ShortName>
+  <Description>D3M13N Search by ERIK IVAN RIVERA AKA "S𖤐S" DBA "D3M13N 𖤐 CAPSULECRAFT" — own index first, federated open APIs, no ads, no tracking, no query logging.</Description>
+  <InputEncoding>UTF-8</InputEncoding>
+  <Url type="text/html" method="get" template="https://supranode00.github.io/D3M13N-PORTAL-ISLAND/search.html?q={searchTerms}"/>
+  <Url type="application/x-suggestions+json" method="get" template="https://en.wikipedia.org/w/api.php?action=opensearch&amp;limit=6&amp;namespace=0&amp;format=json&amp;origin=*&amp;search={searchTerms}"/>
+</OpenSearchDescription>
