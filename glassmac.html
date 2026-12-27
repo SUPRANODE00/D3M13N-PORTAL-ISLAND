@@ -532,27 +532,24 @@ function bodyHTML(id){
       <button class="nav" id="bback" aria-label="Back">←</button>
       <button class="nav" id="bfwd" aria-label="Forward">→</button>
       <button class="nav" id="breload" aria-label="Reload">↻</button>
-      <button class="nav" id="bhome" aria-label="Home — D3M13N Search">⌂</button>
-      <form id="addrform"><input type="text" id="addr" value="search.html" aria-label="Address or search" spellcheck="false" placeholder="Address or search D3M13N…">
+      <button class="nav" id="bhome" aria-label="Home — Start">⌂</button>
+      <form id="addrform"><input type="text" id="addr" value="start.html" aria-label="Address or search" spellcheck="false" placeholder="⌕ Address / search">
       <button class="btn" type="submit">Go</button></form>
       <button class="nav" id="bstar" aria-label="Bookmark this page">☆</button>
-      <button class="nav" id="breader" aria-label="Reader mode">Reader</button>
-      <button class="nav" id="bhist" aria-label="History">History</button>
-      <button class="nav" id="bpriv" aria-label="Private mode" aria-pressed="false">Private</button>
+      <button class="nav" id="breader" aria-label="Reader mode" title="Reader">📖</button>
+      <button class="nav" id="bhist" aria-label="History" title="History">🕘</button>
+      <button class="nav" id="bpriv" aria-label="Private mode" title="Private" aria-pressed="false">🔒</button>
       <select id="bengine" aria-label="Default search engine">
         <option value="d3m13n">D3M13N Search</option><option value="google">Google</option>
         <option value="bing">Bing</option><option value="ddg">DuckDuckGo</option><option value="brave">Brave</option>
       </select>
     </div>
     <div class="bmarks" id="bmarks" aria-label="Bookmarks bar"></div>
-    <div class="bbar" id="bfindbar" hidden><input type="text" id="bfind" placeholder="Find in Reader / own page…" aria-label="Find in page">
+    <div class="bbar" id="bfindbar" hidden><input type="text" id="bfind" placeholder="Find…" aria-label="Find in page">
       <span class="dim" id="bfindcount"></span><button class="nav" id="bfindclose">✕</button></div>
-    <iframe class="frame" id="frame" title="Browser viewport" src="search.html"></iframe>
+    <iframe class="frame" id="frame" title="Browser viewport" src="start.html"></iframe>
     <div id="reader" hidden></div>
-    <p id="bstatus">Home = D3M13N Search (no ads, no tracking). Portal Island pages load here;
-    external sites may refuse framing (X-Frame-Options) — if blank, use Open in new tab. Never bypassed.
-    Shield: GlassMac Browser chrome loads 0 trackers/ads itself; content inside a framed site is governed
-    by that site and is not counted — no fake blocked counts.</p>`;
+    <p id="bstatus" title="External sites may refuse framing — never bypassed. Browser chrome loads 0 trackers/ads; framed-site content is governed by that site.">⌂ Start · 0 trackers in chrome</p>`;
   if(id==="notes") return `<p class="dim">In-tab only — saved to this browser's local storage, never sent anywhere.</p>
     <textarea id="note" placeholder="Type a note…" aria-label="Note"></textarea>`;
   if(id==="terminal") return `<div class="term" id="termout" style="height:100%;border-radius:9px"></div>`;
@@ -872,7 +869,7 @@ function omniboxTarget(v,engine){
 const bStore={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(_){return d}},
  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}}};
 let bTabs=bStore.get("glassos-browser-tabs",null);
-if(!Array.isArray(bTabs)||!bTabs.length) bTabs=[{url:"search.html",title:"D3M13N Search"}];
+if(!Array.isArray(bTabs)||!bTabs.length) bTabs=[{url:"start.html",title:"Start"}];
 let bActive=0, bPrivate=false, bHistStack=[bTabs[0].url], bHistPos=0;
 let bEngine=bStore.get("glassos-search-engine","d3m13n");
 function bPersist(){ if(bPrivate) return; /* private: nothing persisted */
@@ -899,19 +896,19 @@ function renderBrowserChrome(){
     const x=document.createElement("button"); x.className="x"; x.textContent="✕";
     x.setAttribute("aria-label","Close tab");
     x.onclick=ev=>{ev.stopPropagation();
-      if(bTabs.length===1){bTabs=[{url:"search.html",title:"D3M13N Search"}];bActive=0;}
+      if(bTabs.length===1){bTabs=[{url:"start.html",title:"Start"}];bActive=0;}
       else{bTabs.splice(i,1);bActive=Math.max(0,Math.min(bActive,bTabs.length-1));}
       bPersist(); loadPage(bTabs[bActive].url);};
     d.append(sp,x); tabsEl.append(d);});
   const plus=document.createElement("button"); plus.className="nav"; plus.textContent="+ Tab";
-  plus.onclick=()=>{bTabs.push({url:"search.html",title:"D3M13N Search"});
-    bActive=bTabs.length-1; bPersist(); loadPage("search.html");};
+  plus.onclick=()=>{bTabs.push({url:"start.html",title:"Start"});
+    bActive=bTabs.length-1; bPersist(); loadPage("start.html");};
   tabsEl.append(plus);
   const back=$("#bback"),fwd=$("#bfwd");
   if(back)back.disabled=bHistPos<=0; if(fwd)fwd.disabled=bHistPos>=bHistStack.length-1;
   const marks=bPrivate?[]:bStore.get("glassos-browser-bookmarks",[]);
   const bm=$("#bmarks");
-  if(bm){bm.innerHTML=marks.length?"":"<span class='dim' style='font-size:12.5px'>Bookmarks bar — ☆ saves the current page (this browser only)</span>";
+  if(bm){bm.innerHTML=marks.length?"":"<span class='dim' style='font-size:12.5px' title='Bookmarks — ☆ saves page, this browser only'>☆</span>";
     marks.forEach(m=>{const b=document.createElement("button");b.textContent="★ "+(m.title||m.url);b.title=m.url;
       b.onclick=()=>loadPage(m.url);
       b.oncontextmenu=ev=>{ev.preventDefault();
@@ -923,7 +920,7 @@ function renderBrowserChrome(){
   const priv=$("#bpriv");
   if(priv){priv.setAttribute("aria-pressed",String(bPrivate));
     priv.classList.toggle("priv-on",bPrivate);
-    priv.textContent=bPrivate?"Private ON":"Private";}
+    priv.textContent=bPrivate?"🔒 ON":"🔒";}
 }
 function initWeb(el){
   const frame=el.querySelector("#frame"), addr=el.querySelector("#addr");
@@ -944,22 +941,20 @@ function initWeb(el){
     bTabs[bActive]={url:u,title:u};frame.src=u;addr.value=u;reader.hidden=true;frame.hidden=false;renderBrowserChrome();}};
   el.querySelector("#breload").onclick=()=>{try{frame.contentWindow.location.reload();}
     catch(_){frame.src=bTabs[bActive].url;}};
-  el.querySelector("#bhome").onclick=()=>loadPage("search.html");
+  el.querySelector("#bhome").onclick=()=>loadPage("start.html");
   el.querySelector("#bstar").onclick=()=>{if(bPrivate){
-      status.textContent="Private mode: bookmarks are not saved while Private is ON (in-tab only).";return;}
+      status.textContent="🔒 Private: not saved.";return;}
     const cur=bTabs[bActive];let m=bStore.get("glassos-browser-bookmarks",[]);
     if(m.some(x=>x.url===cur.url))m=m.filter(x=>x.url!==cur.url);
     else m.unshift({url:cur.url,title:cur.title||cur.url});
     bStore.set("glassos-browser-bookmarks",m.slice(0,100));renderBrowserChrome();};
   el.querySelector("#bpriv").onclick=()=>{bPrivate=!bPrivate;renderBrowserChrome();
-    status.textContent=bPrivate?
-      "Private ON — tabs/history/bookmarks/engine choices are NOT persisted while on (in-tab only; the framed site itself may still see your visit).":
-      "Private OFF — tabs/history/bookmarks persist in this browser only.";};
+    status.textContent=bPrivate?"🔒 Private ON — nothing persisted (in-tab only).":"🔒 Private OFF — saved in this browser only.";};
   el.querySelector("#bhist").onclick=()=>{reader.hidden=false;frame.hidden=true;
     el.querySelector("#bfindbar").hidden=false;
-    if(bPrivate){reader.textContent="History — Private mode ON: nothing is recorded or shown.";return;}
+    if(bPrivate){reader.textContent="🕘 🔒 — nothing recorded.";return;}
     const h=bStore.get("glassos-browser-history",[]);
-    reader.textContent=h.length?("History (this browser only)\n\n"+
+    reader.textContent=h.length?("🕘\n\n"+
       h.map(x=>new Date(x.at).toLocaleString()+"  "+x.url).join("\n")):"History is empty.";
     const clr=document.createElement("button");clr.className="btn";clr.textContent="Clear history";
     clr.style.display="block";clr.style.marginTop="14px";
@@ -969,8 +964,7 @@ function initWeb(el){
     try{doc=frame.contentDocument;}catch(_){doc=null;}
     if(!doc||!doc.body||!doc.body.innerText||doc.body.innerText.trim().length<20){
       reader.hidden=false;frame.hidden=true;
-      reader.textContent="Reader Mode UNAVAILABLE for this page — cross-origin framing or no extractable text. "+
-        "Open it in a new tab instead; GlassMac never bypasses site framing rules.";return;}
+      reader.textContent="📖 UNAVAILABLE — cross-origin / no text. Open in new tab ↗";return;}
     reader.hidden=false;frame.hidden=true;el.querySelector("#bfindbar").hidden=false;
     reader.textContent=(doc.title?doc.title+"\n\n":"")+doc.body.innerText.trim();};
   const find=el.querySelector("#bfind");
@@ -979,7 +973,7 @@ function initWeb(el){
     if(!q){count.textContent="";return;}
     const hay=(reader.hidden?"":reader.textContent).toLowerCase();
     count.textContent=hay?((hay.split(q).length-1)+" match(es) in Reader text")
-      :"Open Reader first — find works on Reader / own pages, not cross-origin frames.";});
+      :"📖 first — Reader text only.";});
   el.querySelector("#bfindclose").onclick=()=>{el.querySelector("#bfindbar").hidden=true;};
   frame.addEventListener("load",()=>{let title=null,sameOrigin=false;
     try{title=frame.contentDocument&&frame.contentDocument.title;sameOrigin=!!title;}catch(_){}
@@ -991,7 +985,7 @@ function initWeb(el){
     const nb=el.querySelector("#bopennew");
     if(nb)nb.onclick=()=>window.open(cur,"_blank","noopener");});
   renderBrowserChrome();
-  if(bTabs[bActive]&&bTabs[bActive].url!=="search.html")loadPage(bTabs[bActive].url);
+  if(bTabs[bActive]&&bTabs[bActive].url!=="start.html")loadPage(bTabs[bActive].url);
 }
 
 /* ── Terminal emulator (allowlist, no exec) ── */
