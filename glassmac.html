@@ -160,6 +160,39 @@ iframe.frame{width:100%;height:calc(100% - 46px);border:0;border-radius:9px;back
 #attrib{position:fixed;right:10px;bottom:88px;z-index:5;font-size:10.5px;color:rgba(255,255,255,.62);
   text-shadow:0 1px 4px #000;text-align:right;pointer-events:none;max-width:70vw}
 
+
+/* ── Onscreen keyboard + Peripherals ──────── */
+.g-kbd{background:linear-gradient(145deg,#35d0ff,#7c5cff)}
+.g-peri{background:linear-gradient(145deg,#0a84ff,#35e08a)}
+#osk{position:fixed;left:50%;transform:translateX(-50%);bottom:86px;z-index:9400;
+  width:min(880px,98vw);max-height:54vh;overflow:auto;border-radius:18px;padding:10px 12px 12px;
+  background:rgba(16,20,34,.88);border:1px solid var(--border);
+  backdrop-filter:blur(30px) saturate(180%);-webkit-backdrop-filter:blur(30px) saturate(180%);
+  box-shadow:0 26px 60px rgba(0,0,0,.65)}
+body.osk-open #licenseChip,body.osk-open #installApp{display:none!important}
+.osk-head{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:13px}
+.osk-head .spacer{flex:1}
+.osk-head button{min-height:44px;padding:8px 14px;border-radius:10px;background:rgba(255,255,255,.12);font-weight:650}
+.osk-head button[aria-pressed="true"]{background:var(--accent)}
+#osk-close{min-width:44px;font-size:16px}
+.osk-prevrow{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.osk-prevrow input{flex:1;min-height:44px}
+#osk-msg{font-size:12px;color:var(--dim);white-space:nowrap}
+.osk-row{display:flex;gap:6px;margin-bottom:6px}
+.osk-key{flex:1 1 0;min-width:0;min-height:46px;border-radius:10px;background:rgba(255,255,255,.14);
+  font-size:16px;font-weight:600;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.osk-key:hover{background:rgba(255,255,255,.24)}
+.osk-key.hit{background:var(--accent)}
+.osk-key.wide{flex:1.8 1 0;font-size:13px}
+.osk-key.space{flex:5 1 0}
+.osk-key.on{background:var(--accent)}
+.btn.alt{background:rgba(255,255,255,.16)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.peri-log{font-family:var(--mono);font-size:12px;background:rgba(0,0,0,.35);border:1px solid var(--border);
+  border-radius:9px;padding:9px 11px;max-height:180px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+.cpu-src{font-family:var(--mono);font-size:11px;color:var(--dim)}
+@media (max-width:640px){.osk-key{min-height:44px;font-size:15px}#osk{bottom:78px;max-height:58vh}}
+
 /* ── Search overlay ───────────────────────── */
 #search{position:fixed;inset:0;z-index:9500;display:none;place-items:start center;padding-top:16vh;
   background:rgba(4,6,15,.45);backdrop-filter:blur(8px)}
@@ -193,6 +226,7 @@ iframe.frame{width:100%;height:calc(100% - 46px);border:0;border-radius:9px;back
   <span class="stat hide-s" id="shared-badge" title="Shared Display SSE on 127.0.0.1:8090 — LIVE only on a real connection; UNAVAILABLE otherwise">shared display <b>UNAVAILABLE</b></span>
   <span class="stat hide-s" id="netstat" title="Browser-reported connection">net <b>—</b></span>
   <span class="stat hide-s" id="battstat" title="Battery API, where the browser exposes it">battery <b>UNAVAILABLE</b></span>
+  <button class="menu-btn" id="oskbtn" aria-label="Toggle onscreen keyboard" aria-pressed="false" title="Onscreen keyboard">⌨</button>
   <button class="menu-btn" id="searchbtn" aria-label="Search apps (Control K)">⌕</button>
   <span class="stat" id="clock">—</span>
 </header>
@@ -228,6 +262,8 @@ iframe.frame{width:100%;height:calc(100% - 46px);border:0;border-radius:9px;back
 <nav class="dropdown" id="m-help" role="menu">
   <button data-act="open:about">Emulator help</button>
   <button data-act="open:terminal">Terminal commands</button>
+  <button data-act="open:peripherals">Bluetooth &amp; Peripherals</button>
+  <button data-act="keyboard">Onscreen keyboard <span class="kbd">⌨</span></button>
 </nav>
 
 <main id="desktop" aria-label="Desktop">
@@ -242,6 +278,22 @@ iframe.frame{width:100%;height:calc(100% - 46px);border:0;border-radius:9px;back
 by ERIK IVAN RIVERA AKA "S𖤐S" DBA "D3M13N 𖤐 CAPSULECRAFT"</div>
 
 <nav id="dock" aria-label="Dock"></nav>
+
+<section id="osk" hidden aria-label="Onscreen keyboard">
+  <div class="osk-head"><b>⌨ Keyboard</b>
+    <span class="dim" id="osk-target" style="color:var(--dim)">typing into: preview</span>
+    <span class="spacer"></span>
+    <button type="button" id="osk-auto" aria-pressed="false" title="Show keyboard automatically when a Glass OS text field is focused">Auto-show</button>
+    <button type="button" id="osk-copy">Copy preview</button>
+    <button type="button" id="osk-close" aria-label="Close onscreen keyboard">✕</button>
+  </div>
+  <div class="osk-prevrow">
+    <input type="text" id="osk-preview" placeholder="Preview — keys type here when no Glass OS field is focused" aria-label="Keyboard preview text" autocomplete="off">
+    <span id="osk-msg" aria-live="polite"></span>
+  </div>
+  <div id="osk-keys" role="group" aria-label="Keyboard keys"></div>
+</section>
+
 
 <div id="search" role="dialog" aria-modal="true" aria-label="Search">
   <div class="box">
@@ -268,6 +320,8 @@ const APPS = [
   {id:"clock",   name:"Clock",    glyph:"◷", cls:"g-clock",  w:380,h:380, x:330, y:90},
   {id:"settings",name:"Settings", glyph:"⚙", cls:"g-set",    w:500,h:440, x:260, y:76},
   {id:"support", name:"Support",  glyph:"✚", cls:"g-files",  w:560,h:520, x:200, y:60},
+  {id:"peripherals",name:"Peripherals",glyph:"ᛒ",cls:"g-peri", w:580,h:560, x:170, y:52},
+  {id:"keyboard",name:"Keyboard", glyph:"⌨", cls:"g-kbd",    w:520,h:300, x:220, y:120},
 ];
 const PAGES = [
   {name:"Portal Island — home",        href:"index.html",                        glyph:"◆",cls:"g-portal"},
@@ -379,6 +433,33 @@ function bodyHTML(id){
     </div>
     <p class="dim">Issues are open now. If Discussions shows not found, the owner enables it in repo Settings → Features → Discussions.</p>
     <p class="dim">by ERIK IVAN RIVERA AKA "S𖤐S" DBA "D3M13N 𖤐 CAPSULECRAFT"</p>`;
+  if(id==="keyboard") return `<p>Onscreen keyboard is a bottom sheet, not a window.</p>
+    <button class="btn" onclick="toggleOSK(true)">Show keyboard</button>
+    <p class="dim" style="margin-top:10px">Toggle any time from the dock ⌨, the menu bar ⌨, or Help menu. Escape or ✕ closes it; it never blocks the home window.</p>`;
+  if(id==="peripherals") return `<h2 style="margin-top:0">Bluetooth &amp; Peripherals — auto-essential</h2>
+    <p class="dim">Auto = auto-detect what this browser exposes + remembered devices + one-tap reconnect.
+    Browsers require your tap before any Bluetooth/HID picker — silent auto-connect is not permitted, and a browser tab cannot
+    hardwire or control the OS CPU or system peripherals beyond the APIs below. In-tab only;
+    external_actions_enabled=<b>false</b>. No MAC address is ever collected, shown, or stored (Web Bluetooth does not expose it).</p>
+    <h2>Auto-detect</h2><div id="peri-detect"><p class="dim">Detecting…</p></div>
+    <h2>Connect (your tap = consent)</h2>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0">
+      <button class="btn" id="peri-bt">ᛒ Connect Bluetooth</button>
+      <button class="btn alt" id="peri-bt-disconnect" hidden>Disconnect Bluetooth</button>
+      <button class="btn" id="peri-hid">Connect HID peripheral</button>
+      <button class="btn alt" id="peri-refresh">Re-detect</button>
+    </div>
+    <p class="dim" id="peri-msg" aria-live="polite">Ring R01L 4179: close the vendor app first, then Connect Bluetooth and pick the ring. Heart-rate / battery read only if the device exposes those standard services.</p>
+    <h2>Remembered (this browser only)</h2><div id="peri-remembered"><p class="dim">None yet.</p></div>
+    <h2>Connected</h2><div id="peri-devices"><p class="dim">Nothing connected.</p></div>
+    <h2>Gamepad</h2><div id="peri-gamepad"><p class="dim">No gamepad seen. Connect one and press a button. While this panel is open: A = Enter / open focused, B = Escape / close front window, D-pad = move dock focus (in-tab only).</p></div>
+    <h2>Peripheral event log</h2>
+    <div class="peri-log" id="peri-log">No peripheral events yet.</div>
+    <div style="margin:8px 0"><button class="btn alt" id="peri-clear-log">Clear log</button></div>
+    <h2>CPU relevants — real browser-exposed values only</h2>
+    <p class="dim">Wired to the APIs named on each row. Anything this browser does not expose reads UNAVAILABLE — never guessed.</p>
+    <div id="cpu-rows"><p class="dim">Reading…</p></div>
+    <p class="dim" style="margin-top:10px">by ERIK IVAN RIVERA AKA "S𖤐S" DBA "D3M13N 𖤐 CAPSULECRAFT"</p>`;
   return "";
 }
 
@@ -525,6 +606,7 @@ function makeWindow(app){
   if(app.id==="web") initWeb(el);
   if(app.id==="settings") initSettings(el);
   if(app.id==="support") initSupport(el);
+  if(app.id==="peripherals") initPeripherals(el);
   if(app.id==="files") el.querySelectorAll("[data-page]").forEach(a =>
     a.addEventListener("click", e => { if(e.ctrlKey||e.metaKey) return;
       e.preventDefault(); openApp("web"); loadPage(a.dataset.page); }));
@@ -539,6 +621,7 @@ function focus(id){
 }
 function openApp(id){
   statsBump("opens:"+id);
+  if(id==="keyboard"){ toggleOSK(); const aa=$("#active-app"); if(aa) aa.textContent="Keyboard"; markDock(); return; }
   const app = APPS.find(a=>a.id===id) || {id:"book",name:"Black Book"};
   if(id==="book" || id==="ultra"){
     openApp("web"); loadPage(id==="book" ? "black-book.html" : "ultrum.html"); return;
@@ -703,6 +786,7 @@ const sep=document.createElement("div"); sep.className="dock-sep"; dock.appendCh
 const dockItems = () => [...dock.querySelectorAll(".dock-item")];
 function markDock(){
   dockItems().forEach(b=>{
+    if(b.dataset.app==="keyboard"){ const o=$("#osk"); b.classList.toggle("running", !!(o && !o.hidden)); return; }
     const el = wins[b.dataset.app];
     b.classList.toggle("running", !!(el && el.classList.contains("open")));
   });
@@ -718,6 +802,584 @@ dock.addEventListener("pointermove", e=>{
   });
 });
 dock.addEventListener("pointerleave", ()=>dockItems().forEach(b=>b.style.transform=""));
+
+
+/* ── Onscreen keyboard ───────────────────────
+   Bottom sheet, never a trap: ✕ / Escape / dock ⌨ close it, [hidden]
+   always wins, keys use pointerdown+preventDefault so the target field
+   keeps focus and caret. Types into the last focused Glass OS field,
+   else its own preview. */
+const oskEl = $("#osk"), oskKeysEl = $("#osk-keys"), oskPreview = $("#osk-preview");
+const oskState = { shift:false, caps:false, symbols:false, target:null,
+  auto: (()=>{ try{ const v=localStorage.getItem("glassos-osk-auto");
+    if(v!==null) return v==="1"; }catch(_){}
+    return matchMedia("(pointer: coarse)").matches; })() };
+function oskTargetLabel(){
+  const t = oskState.target, lbl = $("#osk-target");
+  if(!lbl) return;
+  if(!t || t===oskPreview || !document.contains(t)){ lbl.textContent="typing into: preview"; return; }
+  lbl.textContent = "typing into: " + (t.getAttribute && (t.getAttribute("aria-label")||t.id||t.placeholder) || t.tagName || "field");
+}
+function oskLiveTarget(){
+  const t = oskState.target;
+  if(t && document.contains(t) && !t.disabled && !t.readOnly) return t;
+  return oskPreview;
+}
+function oskDispatch(t, type, key){
+  try{
+    const ev = (type==="input" && typeof InputEvent==="function")
+      ? new InputEvent("input",{bubbles:true,data:key||null,inputType:"insertText"})
+      : (typeof KeyboardEvent==="function" && type!=="input")
+        ? new KeyboardEvent(type,{bubbles:true,cancelable:true,key:key||""})
+        : new Event(type,{bubbles:true,cancelable:true});
+    return t.dispatchEvent(ev);
+  }catch(_){ return true; }
+}
+function oskInsert(text){
+  const t = oskLiveTarget(); if(!t) return;
+  oskDispatch(t,"keydown",text);
+  if(t.isContentEditable){
+    const sel = window.getSelection && window.getSelection();
+    if(sel && sel.rangeCount && t.contains(sel.anchorNode)){
+      const r = sel.getRangeAt(0); r.deleteContents();
+      const node = document.createTextNode(text); r.insertNode(node);
+      r.setStartAfter(node); r.collapse(true); sel.removeAllRanges(); sel.addRange(r);
+    } else t.textContent += text;
+  } else if(typeof t.value==="string"){
+    const a = (typeof t.selectionStart==="number") ? t.selectionStart : t.value.length;
+    const b = (typeof t.selectionEnd==="number") ? t.selectionEnd : a;
+    if(typeof t.setRangeText==="function"){ try{ t.setRangeText(text,a,b,"end"); }catch(_){ t.value=t.value.slice(0,a)+text+t.value.slice(b); } }
+    else t.value = t.value.slice(0,a)+text+t.value.slice(b);
+    try{ t.selectionStart = t.selectionEnd = a+text.length; }catch(_){}
+  }
+  oskDispatch(t,"input",text); oskDispatch(t,"keyup",text);
+}
+function oskBackspace(){
+  const t = oskLiveTarget(); if(!t) return;
+  oskDispatch(t,"keydown","Backspace");
+  if(t.isContentEditable){
+    const sel = window.getSelection && window.getSelection();
+    if(sel && sel.rangeCount && t.contains(sel.anchorNode)){
+      const r = sel.getRangeAt(0);
+      if(!r.collapsed) r.deleteContents();
+      else if(r.startOffset>0){ r.setStart(r.startContainer,r.startOffset-1); r.deleteContents(); }
+    } else t.textContent = t.textContent.slice(0,-1);
+  } else if(typeof t.value==="string"){
+    const a = (typeof t.selectionStart==="number") ? t.selectionStart : t.value.length;
+    const b = (typeof t.selectionEnd==="number") ? t.selectionEnd : a;
+    if(a!==b){ t.value=t.value.slice(0,a)+t.value.slice(b); }
+    else if(a>0){ t.value=t.value.slice(0,a-1)+t.value.slice(a); }
+    try{ t.selectionStart=t.selectionEnd=Math.max(0,(a!==b?a:a-1)); }catch(_){}
+  }
+  oskDispatch(t,"input",null); oskDispatch(t,"keyup","Backspace");
+}
+function oskEnter(){
+  const t = oskLiveTarget(); if(!t) return;
+  const notPrevented = oskDispatch(t,"keydown","Enter");
+  if(t.tagName==="TEXTAREA" || t.isContentEditable) oskInsert("\n");
+  else if(notPrevented && t.form && typeof t.form.requestSubmit==="function"){
+    try{ t.form.requestSubmit(); }catch(_){}
+  }
+  oskDispatch(t,"keyup","Enter");
+}
+function oskArrow(dir){
+  const t = oskLiveTarget(); if(!t) return;
+  const key = {left:"ArrowLeft",right:"ArrowRight",up:"ArrowUp",down:"ArrowDown"}[dir];
+  oskDispatch(t,"keydown",key);
+  if(typeof t.value==="string" && typeof t.selectionStart==="number"){
+    let a=t.selectionStart, b=t.selectionEnd;
+    if(dir==="left") a=b=Math.max(0,a-1);
+    if(dir==="right") a=b=Math.min(t.value.length,b+1);
+    if(dir==="up"){ const ls=t.value.lastIndexOf("\n",Math.max(0,a-1)); a=b=(ls<0?0:ls); }
+    if(dir==="down"){ const nl=t.value.indexOf("\n",a); a=b=(nl<0?t.value.length:nl+1); }
+    try{ t.selectionStart=a; t.selectionEnd=b; }catch(_){}
+  }
+  oskDispatch(t,"keyup",key);
+}
+function oskTab(){
+  const t = oskLiveTarget(); if(!t) return;
+  oskDispatch(t,"keydown","Tab");
+  if(t.tagName==="TEXTAREA" || t.isContentEditable || t===oskPreview) oskInsert("\t");
+  else {
+    const f=[...document.querySelectorAll("input,textarea,button,a[href],[contenteditable]")]
+      .filter(e=>!e.disabled && e.offsetParent!==null);
+    const i=f.indexOf(t); if(f.length) f[(i+1)%f.length].focus();
+  }
+  oskDispatch(t,"keyup","Tab");
+}
+const OSK_SHIFT_NUM = {"1":"!","2":"@","3":"#","4":"$","5":"%","6":"^","7":"&","8":"*","9":"(","0":")"};
+function oskLayout(){
+  const up = oskState.shift || oskState.caps;
+  const ch = c => up ? (OSK_SHIFT_NUM[c] || c.toUpperCase()) : c;
+  const row = str => [...str].map(c=>({label:ch(c), value:ch(c), aria:"Key "+ch(c)}));
+  const rows = oskState.symbols
+    ? [ row("1234567890"),
+        row("!@#$%^&*()"),
+        row("-_=+[]{};:'"),
+        [..."\"`,.<>/?\\|~"].map(c=>({label:c,value:c,aria:"Key "+c})) ]
+    : [ row("1234567890"),
+        row("qwertyuiop"),
+        row("asdfghjkl"),
+        row("zxcvbnm") ];
+  rows[0].push({label:"⌫", action:"backspace", cls:"wide", aria:"Backspace"});
+  rows[2].push({label:"Enter ⏎", action:"enter", cls:"wide", aria:"Enter"});
+  rows[3].unshift({label:"⇧ Shift", action:"shift", cls:"wide"+(oskState.shift?" on":""), aria:"Shift"});
+  rows[3].push({label:"⇪ Caps", action:"caps", cls:"wide"+(oskState.caps?" on":""), aria:"Caps lock"});
+  rows.push([
+    {label:"Esc", action:"escape", cls:"wide", aria:"Escape — close keyboard"},
+    {label:"Tab", action:"tab", cls:"wide", aria:"Tab"},
+    {label:oskState.symbols?"ABC":"123 !#", action:"symbols", cls:"wide"+(oskState.symbols?" on":""), aria:"Toggle symbols layer"},
+    {label:"Space", action:"space", cls:"space", aria:"Space"},
+    {label:"←", action:"left", aria:"Arrow left"},
+    {label:"↑", action:"up", aria:"Arrow up"},
+    {label:"↓", action:"down", aria:"Arrow down"},
+    {label:"→", action:"right", aria:"Arrow right"},
+  ]);
+  return rows;
+}
+let oskRepeat = null;
+function oskPress(k){
+  if(k.value!==undefined){
+    oskInsert(k.value);
+    if(oskState.shift && !oskState.caps){ oskState.shift=false; renderOSK(); }
+    return;
+  }
+  switch(k.action){
+    case "backspace": oskBackspace(); break;
+    case "enter": oskEnter(); break;
+    case "space": oskInsert(" "); break;
+    case "tab": oskTab(); break;
+    case "escape": hideOSK(); break;
+    case "left": case "right": case "up": case "down": oskArrow(k.action); break;
+    case "shift": oskState.shift=!oskState.shift; renderOSK(); break;
+    case "caps": oskState.caps=!oskState.caps; if(oskState.caps) oskState.shift=false; renderOSK(); break;
+    case "symbols": oskState.symbols=!oskState.symbols; renderOSK(); break;
+  }
+}
+function renderOSK(){
+  if(!oskKeysEl) return;
+  oskKeysEl.innerHTML = "";
+  oskLayout().forEach(keys=>{
+    const r = document.createElement("div"); r.className="osk-row";
+    keys.forEach(k=>{
+      const b = document.createElement("button");
+      b.type="button"; b.className="osk-key"+(k.cls?" "+k.cls:"");
+      b.textContent=k.label; b.setAttribute("aria-label",k.aria||k.label);
+      b.addEventListener("pointerdown", e=>{
+        e.preventDefault();
+        b.classList.add("hit"); setTimeout(()=>b.classList.remove("hit"),140);
+        oskPress(k);
+        if(k.action==="backspace"){
+          clearInterval(oskRepeat);
+          oskRepeat=setInterval(oskBackspace,110);
+        }
+      });
+      const stop=()=>{ if(oskRepeat){ clearInterval(oskRepeat); oskRepeat=null; } };
+      b.addEventListener("pointerup",stop); b.addEventListener("pointerleave",stop);
+      b.addEventListener("pointercancel",stop);
+      r.appendChild(b);
+    });
+    oskKeysEl.appendChild(r);
+  });
+  const autoBtn=$("#osk-auto");
+  if(autoBtn) autoBtn.setAttribute("aria-pressed",String(oskState.auto));
+  oskTargetLabel();
+}
+function showOSK(){
+  if(!oskEl) return;
+  oskEl.hidden=false; document.body.classList.add("osk-open");
+  const btn=$("#oskbtn"); if(btn) btn.setAttribute("aria-pressed","true");
+  renderOSK(); markDock();
+}
+function hideOSK(){
+  if(!oskEl || oskEl.hidden) return;
+  oskEl.hidden=true; document.body.classList.remove("osk-open");
+  const btn=$("#oskbtn"); if(btn) btn.setAttribute("aria-pressed","false");
+  if(oskRepeat){ clearInterval(oskRepeat); oskRepeat=null; }
+  markDock();
+}
+function toggleOSK(force){
+  if(force===true) showOSK();
+  else if(force===false) hideOSK();
+  else if(oskEl && oskEl.hidden) showOSK(); else hideOSK();
+}
+function oskIsEditable(e){
+  if(!e || e===oskPreview) return false;
+  if(e.isContentEditable) return true;
+  const tag=(e.tagName||"").toUpperCase();
+  if(tag==="TEXTAREA") return true;
+  if(tag==="INPUT") return ["text","search","url","email","tel","password","number",""].includes((e.type||"text").toLowerCase());
+  return false;
+}
+document.addEventListener("focusin", e=>{
+  if(oskIsEditable(e.target)){
+    oskState.target=e.target; oskTargetLabel();
+    if(oskState.auto && oskEl && oskEl.hidden) showOSK();
+  } else if(e.target===oskPreview){ oskState.target=oskPreview; oskTargetLabel(); }
+});
+(function wireOSK(){
+  const btn=$("#oskbtn"); if(btn) btn.addEventListener("click",()=>toggleOSK());
+  const close=$("#osk-close");
+  if(close){ close.addEventListener("pointerdown",e=>e.preventDefault());
+    close.addEventListener("click",hideOSK); }
+  const auto=$("#osk-auto");
+  if(auto){ auto.addEventListener("pointerdown",e=>e.preventDefault());
+    auto.addEventListener("click",()=>{
+      oskState.auto=!oskState.auto;
+      try{ localStorage.setItem("glassos-osk-auto", oskState.auto?"1":"0"); }catch(_){}
+      renderOSK();
+      const m=$("#osk-msg"); if(m) m.textContent="auto-show "+(oskState.auto?"on":"off");
+    }); }
+  const copy=$("#osk-copy");
+  if(copy){ copy.addEventListener("pointerdown",e=>e.preventDefault());
+    copy.addEventListener("click",async()=>{
+      const m=$("#osk-msg"), text=oskPreview?oskPreview.value:"";
+      try{ await navigator.clipboard.writeText(text); if(m) m.textContent="copied"; }
+      catch(_){ try{ oskPreview.select(); document.execCommand("copy"); if(m) m.textContent="copied"; }
+        catch(__){ if(m) m.textContent="copy UNAVAILABLE — select preview text manually"; } }
+    }); }
+  renderOSK();
+})();
+
+
+/* ── Bluetooth & Peripherals (auto-essential) + CPU relevants ──
+   Auto-detect + remembered + one-tap reconnect. Every connect is a
+   consent tap (browser rule). Real API values only; UNAVAILABLE where
+   not exposed. No MAC ever. In-tab control mapping only. */
+const periState = { btDevice:null, btServer:null, btInfo:null, hidDevices:[],
+  log:[], cpuExtra:{}, wired:false, padPrev:{}, padRaf:null };
+function periEl(id){ const w=wins["peripherals"]; return w ? w.querySelector("#"+id) : null; }
+function periMsg(t){ const m=periEl("peri-msg"); if(m) m.textContent=t; }
+function periLog(name,type,detail){
+  periState.log.unshift({name:name||"peripheral",type:type||"event",
+    detail:detail||"",time:new Date().toLocaleTimeString()});
+  periState.log=periState.log.slice(0,30); renderPeriLog();
+}
+function renderPeriLog(){
+  const el=periEl("peri-log"); if(!el) return;
+  el.textContent = periState.log.length
+    ? periState.log.map(e=>e.time+"  "+e.name+"  ["+e.type+"]  "+e.detail).join("\n")
+    : "No peripheral events yet.";
+}
+function periDetectRows(){
+  const secure = window.isSecureContext;
+  const row=(name,ok,ready,why)=>[name, ok ? "READY — "+ready
+    : "UNAVAILABLE — "+(secure?why:"needs secure context (HTTPS/localhost)")];
+  return [
+    row("Web Bluetooth", !!navigator.bluetooth, "tap Connect Bluetooth, pick device",
+        "this browser does not expose it (Chrome/Edge; Android Chrome yes, iOS Safari no)"),
+    row("WebHID", !!navigator.hid, "tap Connect HID peripheral",
+        "this browser does not expose it (Chrome/Edge desktop)"),
+    row("Gamepad API", typeof navigator.getGamepads==="function",
+        "connect a gamepad and press a button", "this browser does not expose it"),
+    row("Web Serial", !!navigator.serial, "exposed by browser (detection only here)",
+        "this browser does not expose it (Chrome/Edge desktop)"),
+    row("WebUSB", !!navigator.usb, "exposed by browser (detection only here)",
+        "this browser does not expose it (Chrome/Edge desktop)"),
+    row("NFC", "NDEFReader" in window, "exposed by browser (see Support app)",
+        "this browser/device does not expose it"),
+    ["MAC address","UNAVAILABLE — never collected, shown, or stored"],
+  ];
+}
+function renderPeriDetect(){
+  const el=periEl("peri-detect"); if(!el) return;
+  el.innerHTML=periDetectRows().map(([k,v])=>
+    `<div class="row"><span>${esc(k)}</span><span class="dim">${esc(v)}</span></div>`).join("");
+  const bt=periEl("peri-bt"); if(bt) bt.disabled=!navigator.bluetooth;
+  const hid=periEl("peri-hid"); if(hid) hid.disabled=!navigator.hid;
+}
+function periRemembered(){
+  try{ return JSON.parse(localStorage.getItem("glassos-peri-remembered")||"[]"); }catch(_){ return []; }
+}
+function periRemember(kind,name,id){
+  try{
+    const list=periRemembered().filter(x=>!(x.kind===kind && x.id===id));
+    list.unshift({kind,name:name||"unnamed device",id:id||"",last:new Date().toISOString()});
+    localStorage.setItem("glassos-peri-remembered",JSON.stringify(list.slice(0,8)));
+  }catch(_){}
+  renderPeriRemembered();
+}
+function renderPeriRemembered(){
+  const el=periEl("peri-remembered"); if(!el) return;
+  const list=periRemembered();
+  if(!list.length){ el.innerHTML=`<p class="dim">None yet. Connect once and the device name is remembered in this browser only (no MAC).</p>`; return; }
+  el.innerHTML=list.map((x,i)=>
+    `<div class="row"><span>${esc(x.kind)} · ${esc(x.name)}</span>
+     <span><span class="dim">last ${esc((x.last||"").slice(0,10))}</span>
+     <button class="btn alt" data-reconnect="${i}" style="margin-left:8px;padding:6px 12px">Reconnect</button></span></div>`).join("");
+}
+function renderPeriDevices(){
+  const el=periEl("peri-devices"); if(!el) return;
+  const rows=[];
+  if(periState.btInfo){
+    const b=periState.btInfo;
+    rows.push(["Bluetooth · "+b.name, b.connected
+      ? "connected"+(b.services&&b.services.length?" · services: "+b.services.join(", "):"")
+        +(b.battery!==undefined?" · battery "+b.battery+"%":"")
+        +(b.heartRate!==undefined?" · heart rate "+b.heartRate+" bpm (live notifications)":"")
+      : "disconnected"]);
+  }
+  periState.hidDevices.forEach(d=>{
+    rows.push(["HID · "+(d.productName||"unnamed HID device"),
+      (d.opened?"open":"granted, not open")+" · vendor "+(d.vendorId??"UNAVAILABLE")+" · product "+(d.productId??"UNAVAILABLE")]);
+  });
+  el.innerHTML = rows.length
+    ? rows.map(([k,v])=>`<div class="row"><span>${esc(k)}</span><span class="dim">${esc(v)}</span></div>`).join("")
+    : `<p class="dim">Nothing connected.</p>`;
+  const disc=periEl("peri-bt-disconnect");
+  if(disc) disc.hidden = !(periState.btDevice && periState.btDevice.gatt && periState.btDevice.gatt.connected);
+}
+async function periConnectBluetooth(existing){
+  if(!navigator.bluetooth){ periMsg("Bluetooth UNAVAILABLE in this browser (Chrome/Edge + HTTPS; Android Chrome yes, iOS Safari no)."); return; }
+  let device = existing || null;
+  if(!device){
+    const optionalServices=["heart_rate","battery_service","device_information","human_interface_device"];
+    try{
+      device=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices});
+    }catch(e){
+      if(e && e.name==="NotFoundError"){ periMsg("Bluetooth picker cancelled — nothing connected."); periLog("Bluetooth","picker","cancelled, nothing connected"); return; }
+      try{ device=await navigator.bluetooth.requestDevice({acceptAllDevices:true,
+        optionalServices:optionalServices.filter(x=>x!=="human_interface_device")}); }
+      catch(e2){
+        if(e2 && e2.name==="NotFoundError"){ periMsg("Bluetooth picker cancelled — nothing connected."); return; }
+        periMsg("Bluetooth connect failed: "+(e2&&e2.message||e2)); periLog("Bluetooth","error",String(e2&&e2.message||e2)); return;
+      }
+    }
+  }
+  periState.btDevice=device;
+  periState.btInfo={name:device.name||"unnamed Bluetooth device",connected:false,services:[]};
+  device.addEventListener("gattserverdisconnected",()=>{
+    if(periState.btInfo) periState.btInfo.connected=false;
+    periLog(periState.btInfo?periState.btInfo.name:"Bluetooth","disconnected","GATT server disconnected");
+    periMsg("Bluetooth device disconnected. Tap Reconnect (remembered) or Connect Bluetooth.");
+    renderPeriDevices();
+  });
+  try{
+    periMsg("Connecting to "+periState.btInfo.name+" …");
+    const server=await device.gatt.connect();
+    periState.btServer=server; periState.btInfo.connected=true;
+    periRemember("Bluetooth",device.name,device.id);
+    periLog(periState.btInfo.name,"connected","GATT connected");
+    try{
+      const services=await server.getPrimaryServices();
+      periState.btInfo.services=services.map(sv=>sv.uuid);
+      periLog(periState.btInfo.name,"services",services.length+" primary service(s) exposed");
+    }catch(e){ periLog(periState.btInfo.name,"services","service list UNAVAILABLE: "+(e.message||e)); }
+    try{
+      const svc=await server.getPrimaryService("battery_service");
+      const ch=await svc.getCharacteristic("battery_level");
+      const v=await ch.readValue();
+      periState.btInfo.battery=v.getUint8(0);
+      periLog(periState.btInfo.name,"battery",periState.btInfo.battery+"% (0x2A19)");
+    }catch(_){ /* battery service not exposed — stays absent, never faked */ }
+    try{
+      const svc=await server.getPrimaryService("heart_rate");
+      const ch=await svc.getCharacteristic("heart_rate_measurement");
+      await ch.startNotifications();
+      ch.addEventListener("characteristicvaluechanged",ev=>{
+        const v=ev.target.value, flags=v.getUint8(0);
+        periState.btInfo.heartRate=(flags&1)?v.getUint16(1,true):v.getUint8(1);
+        renderPeriDevices();
+      });
+      periLog(periState.btInfo.name,"heart-rate","notifications on (0x2A37) — values appear in Connected");
+    }catch(_){ /* heart-rate service not exposed — absent, never faked */ }
+    periMsg("Connected: "+periState.btInfo.name+". Services/battery/heart-rate shown only where the device exposes them.");
+  }catch(e){
+    periState.btInfo.connected=false;
+    periMsg("Bluetooth connect failed: "+(e.message||e));
+    periLog(periState.btInfo.name,"error",String(e.message||e));
+  }
+  renderPeriDevices();
+}
+async function periReconnect(i){
+  const x=periRemembered()[i]; if(!x) return;
+  if(x.kind==="Bluetooth"){
+    if(navigator.bluetooth && typeof navigator.bluetooth.getDevices==="function"){
+      try{
+        const devs=await navigator.bluetooth.getDevices();
+        const match=devs.find(d=>d.id===x.id);
+        if(match){ periMsg("Reconnecting to remembered "+x.name+" …"); return periConnectBluetooth(match); }
+      }catch(_){}
+    }
+    periMsg("One-tap reconnect not available for "+x.name+" in this browser — opening picker (your tap is the consent).");
+    return periConnectBluetooth(null);
+  }
+  if(x.kind==="HID") return periConnectHID();
+}
+const periHidWired=new WeakSet();
+function periWireHID(d){
+  if(periHidWired.has(d)) return; periHidWired.add(d);
+  d.addEventListener("inputreport",ev=>{
+    let hex=""; try{ const b=new Uint8Array(ev.data.buffer,ev.data.byteOffset,Math.min(ev.data.byteLength,8));
+      hex=[...b].map(x=>x.toString(16).padStart(2,"0")).join(" "); }catch(_){}
+    periLog(d.productName||"HID device","input report","report "+ev.reportId+" · "+ev.data.byteLength+" byte(s)"+(hex?" · "+hex:""));
+  });
+}
+async function periConnectHID(){
+  if(!navigator.hid){ periMsg("WebHID UNAVAILABLE in this browser (Chrome/Edge desktop)."); return; }
+  try{
+    const devs=await navigator.hid.requestDevice({filters:[]});
+    if(!devs.length){ periMsg("HID picker cancelled — nothing connected."); return; }
+    for(const d of devs){
+      if(!d.opened) await d.open();
+      periWireHID(d);
+      if(!periState.hidDevices.includes(d)) periState.hidDevices.push(d);
+      periRemember("HID",d.productName||"unnamed HID device",String(d.vendorId)+":"+String(d.productId));
+      periLog(d.productName||"HID device","connected","HID open; input reports logged here");
+    }
+    periMsg("HID connected: "+devs.map(d=>d.productName||"unnamed").join(", "));
+  }catch(e){
+    if(e && e.name==="NotFoundError") periMsg("HID picker cancelled — nothing connected.");
+    else periMsg("HID connect failed: "+(e.message||e));
+  }
+  renderPeriDevices();
+}
+function periPadAction(idx){
+  if(idx===0){ /* A: Enter / open focused */
+    const a=document.activeElement;
+    if(a && (oskIsEditable(a)||a===oskPreview)) oskEnter();
+    else if(a && typeof a.click==="function") a.click();
+    periLog("Gamepad","button A","Enter / open focused (in-tab)");
+  }
+  if(idx===1){ /* B: Escape / close front */
+    if(oskEl && !oskEl.hidden) hideOSK();
+    else if(front) closeWin(front);
+    periLog("Gamepad","button B","Escape / close front window (in-tab)");
+  }
+  if(idx>=12 && idx<=15){ /* D-pad: dock focus */
+    const items=dockItems(); if(!items.length) return;
+    const cur=items.indexOf(document.activeElement);
+    const delta=(idx===15||idx===13)?1:-1;
+    const next=items[(cur<0?0:(cur+delta+items.length)%items.length)];
+    next.focus();
+    periLog("Gamepad","d-pad","dock focus → "+(next.getAttribute("aria-label")||"dock item"));
+  }
+}
+function periPadLoop(){
+  periState.padRaf=null;
+  const w=wins["peripherals"];
+  if(!w || !w.classList.contains("open") || w.style.display==="none") return;
+  const el=periEl("peri-gamepad");
+  let pads=[]; try{ pads=[...(navigator.getGamepads?navigator.getGamepads():[])].filter(Boolean); }catch(_){}
+  if(el){
+    el.innerHTML = pads.length ? pads.map(g=>{
+      const pressed=g.buttons.map((b,i)=>b.pressed?i:null).filter(x=>x!==null);
+      const axes=g.axes.map(a=>a.toFixed(2)).join(", ");
+      return `<div class="row"><span>${esc(g.id||"gamepad")}</span><span class="dim">buttons pressed: ${pressed.length?pressed.join(", "):"none"} · axes: ${esc(axes)||"UNAVAILABLE"}</span></div>`;
+    }).join("") : `<p class="dim">No gamepad seen. Connect one and press a button. While this panel is open: A = Enter / open focused, B = Escape / close front window, D-pad = move dock focus (in-tab only).</p>`;
+  }
+  pads.forEach(g=>{
+    const prev=periState.padPrev[g.index]||[];
+    g.buttons.forEach((b,i)=>{ if(b.pressed && !prev[i]) periPadAction(i); });
+    periState.padPrev[g.index]=g.buttons.map(b=>b.pressed);
+  });
+  periState.padRaf=requestAnimationFrame(periPadLoop);
+}
+function cpuRows(){
+  const n=navigator, c=n.connection||null, x=periState.cpuExtra;
+  const un="UNAVAILABLE";
+  const rows=[
+    ["Logical CPU cores", n.hardwareConcurrency?String(n.hardwareConcurrency):un, "navigator.hardwareConcurrency"],
+    ["Device memory", n.deviceMemory?(n.deviceMemory+" GB (browser-rounded)"):un, "navigator.deviceMemory"],
+    ["Online", n.onLine?"online":"offline", "navigator.onLine"],
+    ["Connection type", c&&c.type?c.type:un, "navigator.connection.type"],
+    ["Effective connection", c&&c.effectiveType?c.effectiveType:un, "navigator.connection.effectiveType"],
+    ["Downlink estimate", c&&typeof c.downlink==="number"?(c.downlink+" Mbps"):un, "navigator.connection.downlink"],
+    ["RTT estimate", c&&typeof c.rtt==="number"?(c.rtt+" ms"):un, "navigator.connection.rtt"],
+    ["Data saver", c&&typeof c.saveData==="boolean"?(c.saveData?"on":"off"):un, "navigator.connection.saveData"],
+    ["Battery", x.battery||un, "navigator.getBattery()"],
+    ["Touch points", typeof n.maxTouchPoints==="number"?String(n.maxTouchPoints):un, "navigator.maxTouchPoints"],
+    ["Screen", (screen&&screen.width)?(screen.width+"×"+screen.height+" · depth "+(screen.colorDepth||un)):un, "screen"],
+    ["Viewport", innerWidth+"×"+innerHeight+" · DPR "+(window.devicePixelRatio||un), "innerWidth/innerHeight/devicePixelRatio"],
+    ["Platform", x.platform||n.platform||un, "navigator.userAgentData / navigator.platform"],
+    ["CPU architecture", x.architecture||un, "navigator.userAgentData.getHighEntropyValues"],
+    ["Device model", x.model||un, "navigator.userAgentData.getHighEntropyValues"],
+    ["Language", n.language||un, "navigator.language"],
+    ["Time zone", (Intl.DateTimeFormat().resolvedOptions().timeZone)||un, "Intl.DateTimeFormat"],
+    ["Local time", new Date().toLocaleString(), "Date (device clock)"],
+    ["Storage estimate", x.storage||un, "navigator.storage.estimate()"],
+    ["Secure context", window.isSecureContext?"yes (HTTPS/localhost)":"no", "window.isSecureContext"],
+  ];
+  return rows;
+}
+function renderCPU(){
+  const el=periEl("cpu-rows"); if(!el) return;
+  el.innerHTML=cpuRows().map(([k,v,src])=>
+    `<div class="row"><span>${esc(k)}<br><span class="cpu-src">${esc(src)}</span></span><b>${esc(v)}</b></div>`).join("");
+}
+function periCpuAsync(){
+  const x=periState.cpuExtra;
+  if(navigator.getBattery){
+    navigator.getBattery().then(b=>{
+      const show=()=>{ x.battery=Math.round(b.level*100)+"%"+(b.charging?" · charging":" · not charging"); renderCPU(); };
+      show();
+      if(!x._battWired){ x._battWired=true;
+        b.addEventListener("levelchange",show); b.addEventListener("chargingchange",show); }
+    }).catch(()=>{ x.battery="UNAVAILABLE"; renderCPU(); });
+  }
+  if(navigator.storage && navigator.storage.estimate){
+    navigator.storage.estimate().then(est=>{
+      const mb=v=>typeof v==="number"?(v/1048576).toFixed(1)+" MB":"UNAVAILABLE";
+      x.storage="usage "+mb(est.usage)+" / quota "+mb(est.quota); renderCPU();
+    }).catch(()=>{});
+  }
+  if(navigator.userAgentData && navigator.userAgentData.getHighEntropyValues){
+    navigator.userAgentData.getHighEntropyValues(["platform","architecture","model","bitness"])
+      .then(v=>{ x.platform=v.platform||x.platform;
+        x.architecture=v.architecture?(v.architecture+(v.bitness?" · "+v.bitness+"-bit":"")):x.architecture;
+        x.model=v.model||x.model; renderCPU(); }).catch(()=>{});
+  }
+}
+function initPeripherals(el){
+  renderPeriDetect(); renderPeriRemembered(); renderPeriDevices(); renderPeriLog(); renderCPU(); periCpuAsync();
+  el.querySelector("#peri-bt").addEventListener("click",()=>periConnectBluetooth(null));
+  el.querySelector("#peri-bt-disconnect").addEventListener("click",()=>{
+    if(periState.btDevice && periState.btDevice.gatt && periState.btDevice.gatt.connected){
+      periState.btDevice.gatt.disconnect();
+      periLog(periState.btInfo?periState.btInfo.name:"Bluetooth","disconnect","tapped Disconnect");
+    }
+    renderPeriDevices();
+  });
+  el.querySelector("#peri-hid").addEventListener("click",periConnectHID);
+  el.querySelector("#peri-refresh").addEventListener("click",()=>{
+    renderPeriDetect(); renderCPU(); periCpuAsync(); periMsg("Re-detected. Values above are live from this browser.");
+  });
+  el.querySelector("#peri-clear-log").addEventListener("click",()=>{ periState.log=[]; renderPeriLog(); });
+  el.querySelector("#peri-remembered").addEventListener("click",e=>{
+    const b=e.target.closest && e.target.closest("[data-reconnect]");
+    if(b) periReconnect(Number(b.dataset.reconnect));
+  });
+  if(!periState.wired){
+    periState.wired=true;
+    addEventListener("gamepadconnected",e=>{
+      periLog(e.gamepad.id||"gamepad","connected","index "+e.gamepad.index);
+      if(!periState.padRaf) periPadLoop();
+    });
+    addEventListener("gamepaddisconnected",e=>{
+      periLog(e.gamepad.id||"gamepad","disconnected","index "+e.gamepad.index);
+    });
+    addEventListener("online",()=>renderCPU());
+    addEventListener("offline",()=>renderCPU());
+    addEventListener("resize",()=>renderCPU());
+    if(navigator.connection && navigator.connection.addEventListener)
+      navigator.connection.addEventListener("change",()=>renderCPU());
+    if(navigator.hid && navigator.hid.getDevices){
+      navigator.hid.getDevices().then(devs=>{
+        devs.forEach(d=>{ periWireHID(d);
+          if(!periState.hidDevices.includes(d)) periState.hidDevices.push(d); });
+        renderPeriDevices();
+      }).catch(()=>{});
+    }
+    setInterval(()=>{
+      const w=wins["peripherals"];
+      if(w && w.classList.contains("open") && w.style.display!=="none"){
+        renderCPU();
+        if(!periState.padRaf) periPadLoop();
+      }
+    },2000);
+  }
+  if(!periState.padRaf) periPadLoop();
+}
 
 /* ── Menus ─────────────────────────────────── */
 let openMenu = null;
@@ -747,6 +1409,7 @@ document.querySelectorAll("[data-act]").forEach(b=>b.addEventListener("click",()
   if(act==="open") openApp(arg);
   if(act==="wall") setWall(arg||"");
   if(act==="search") showSearch();
+  if(act==="keyboard") toggleOSK();
   if(act==="closeall") closeAll();
   if(act==="closefront" && front) closeWin(front);
   if(act==="minfront" && front) minimize(front);
@@ -789,7 +1452,7 @@ searchEl.addEventListener("click",e=>{ if(e.target===searchEl) hideSearch(); });
 $("#searchbtn").addEventListener("click",showSearch);
 document.addEventListener("keydown",e=>{
   if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==="k"){ e.preventDefault(); showSearch(); }
-  if(e.key==="Escape"){ closeMenus(); hideSearch(); }
+  if(e.key==="Escape"){ closeMenus(); hideSearch(); hideOSK(); }
 });
 
 /* ── Real status: clock / net / battery ────── */
