@@ -169,6 +169,10 @@ iframe.frame{width:100%;height:calc(100% - 46px);border:0;border-radius:9px;back
 .g-book{background:linear-gradient(145deg,#3a0d2e,#0d0210);color:#ff4fd8!important}
 .g-ultra{background:linear-gradient(145deg,#35d0ff,#ff4fd8)}
 .g-set{background:linear-gradient(145deg,#8e8ea3,#3c3c46)}
+/* Essentials-only homescreen (default ON, Settings toggle): surface = emblem
+   background + menubar essentials + essential dock only. Extras stay reachable
+   inside About/Settings/Search — hidden, never deleted. */
+body.essentials #attrib,body.essentials .dicon,body.essentials #licenseChip{display:none!important}
 #attrib{position:fixed;right:10px;bottom:88px;z-index:5;font-size:10.5px;color:rgba(255,255,255,.62);
   text-shadow:0 1px 4px #000;text-align:right;pointer-events:none;max-width:70vw}
 
@@ -226,6 +230,8 @@ body.osk-open #licenseChip,body.osk-open #installApp{display:none!important}
 </style>
 </head>
 <body>
+<script>/* Essentials-only default ON; persisted choice wins. Set before desktop paints. */
+try{if(localStorage.getItem("glassos-essentials")!=="0")document.body.classList.add("essentials");}catch(_){document.body.classList.add("essentials");}</script>
 
 <header id="menubar" role="menubar" aria-label="Menu bar">
   <button class="brand" data-menu="m-brand" aria-haspopup="true" aria-expanded="false"><img src="assets/glass-os-logo.svg" alt="D3M13N Glass OS logo — inverted pentagram with red ring orbit" width="20" height="20"> D3M13N <span>Glass OS</span></button>
@@ -354,6 +360,12 @@ let zTop = 100, front = null;
 const statsBump=(k)=>{try{const s=JSON.parse(localStorage.getItem("glassos-stats")||"{}");s[k]=(s[k]||0)+1;s.last=new Date().toISOString();localStorage.setItem("glassos-stats",JSON.stringify(s));}catch(_){}};
 statsBump("launches");
 const wins = {};
+/* Essentials-only homescreen: default ON, persisted, reversible in Settings. */
+function essentialsOn(){ return document.body.classList.contains("essentials"); }
+function applyEssentials(on){
+  document.body.classList.toggle("essentials", !!on);
+  try{ localStorage.setItem("glassos-essentials", on?"1":"0"); }catch(_){}
+}
 
 /* ── Window bodies ─────────────────────────── */
 function bodyHTML(id){
@@ -371,6 +383,7 @@ function bodyHTML(id){
     dock, green zooms. Hover the dock — icons magnify. Press
     <b>Ctrl/⌘ K</b> to search. Desktop icons and the Files app open the real
     Portal Island pages inside the Browser window.</p>
+    <p><button class="btn" type="button" onclick="window.openLicense&&window.openLicense(this)">Trial FREE · Full UNSET — licensing</button></p>
     <p class="dim">by ERIK IVAN RIVERA AKA "S𖤐S" DBA "D3M13N 𖤐 CAPSULECRAFT"</p>`;
   if(id==="files") return `<p class="dim" style="margin-bottom:10px">Portal Island pages — open in the Browser window, or Ctrl-click for a new tab.</p>
     <div class="grid">${PAGES.map(p=>
@@ -415,6 +428,11 @@ function bodyHTML(id){
         .map(([v,bg,n])=>`<button class="swatch" data-wall="${v}" title="${n}" aria-label="Wallpaper ${n}"
           aria-pressed="${document.body.className===v}" style="background:${bg}"></button>`).join("")}
     </div>
+    <div class="row"><span>Essentials only homescreen</span>
+      <button class="toggle" id="tgl-essentials" aria-pressed="${essentialsOn()}" aria-label="Essentials only homescreen"></button></div>
+    <p class="dim">On: clean homescreen — emblem, menu bar, essential dock. Attribution, Trial chip, desktop icons and boot windows move inside About/Settings. Off restores them.</p>
+    <div class="row"><span>Trial / licensing</span>
+      <button class="btn" type="button" id="settings-trial">Trial FREE · Full UNSET</button></div>
     <div class="row"><span>Dock magnification</span>
       <button class="toggle" id="tgl-mag" aria-pressed="true" aria-label="Dock magnification"></button></div>
     <div class="row"><span>Reduce motion</span>
@@ -519,7 +537,7 @@ function initSupport(el){
   el.querySelector("#sup-export").addEventListener("click",()=>{
     let note=""; try{ note=localStorage.getItem("glassos-note")||""; }catch(_){}
     const state={app:"D3M13N Glass OS",serial:glassSerial(),exported_at:new Date().toISOString(),
-      wallpaper:document.body.className,note,
+      wallpaper:[...document.body.classList].find(c=>c.startsWith("wall-"))||"",note,
       attribution:'by ERIK IVAN RIVERA AKA "S𖤐S" DBA "D3M13N 𖤐 CAPSULECRAFT"'};
     const a=document.createElement("a");
     a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:"application/json"}));
@@ -531,7 +549,7 @@ function initSupport(el){
       if(state.app!=="D3M13N Glass OS"||!/^GLASS-[0-9A-F]{8}$/.test(state.serial||"")) throw new Error("not a Glass OS state file");
       localStorage.setItem("glassos-serial",state.serial);
       if(typeof state.note==="string") localStorage.setItem("glassos-note",state.note);
-      document.body.className=["","wall-portal","wall-abyss","wall-ocean","wall-ember"].includes(state.wallpaper)?state.wallpaper:"";
+      setWall(["","wall-portal","wall-abyss","wall-ocean","wall-ember"].includes(state.wallpaper)?state.wallpaper:"");
       el.querySelector("#sup-serial").textContent=state.serial;
       msg.textContent="Imported "+state.serial+" — wallpaper + note restored.";
     }catch(err){ msg.textContent="Import failed: "+err.message; }
@@ -862,7 +880,8 @@ function initTerm(el){
 /* ── Settings ──────────────────────────────── */
 let magnify = true;
 function setWall(v){
-  document.body.className = v;
+  const keep=[...document.body.classList].filter(c=>c==="essentials"||c==="osk-open");
+  document.body.className = [v,...keep].filter(Boolean).join(" ");
   document.querySelectorAll("[data-wall]").forEach(s=>
     s.setAttribute("aria-pressed", String(s.dataset.wall===v)));
 }
@@ -870,6 +889,12 @@ function initSettings(el){
   el.querySelectorAll("[data-wall]").forEach(s=>
     s.addEventListener("click",()=>setWall(s.dataset.wall)));
   const mag = el.querySelector("#tgl-mag"), mot = el.querySelector("#tgl-motion");
+  const ess = el.querySelector("#tgl-essentials");
+  if(ess){ ess.setAttribute("aria-pressed",String(essentialsOn()));
+    ess.addEventListener("click",()=>{ const on=!essentialsOn(); applyEssentials(on);
+      ess.setAttribute("aria-pressed",String(on)); }); }
+  const trial = el.querySelector("#settings-trial");
+  if(trial) trial.addEventListener("click",()=>{ if(window.openLicense) window.openLicense(trial); });
   mag.addEventListener("click",()=>{
     magnify = !magnify; mag.setAttribute("aria-pressed",String(magnify));
     if(!magnify) dockItems().forEach(i=>i.style.transform="");
@@ -1608,20 +1633,23 @@ if(navigator.getBattery){
   }).catch(()=>{});
 } /* else stays UNAVAILABLE — never faked */
 
-/* Boot: About + Files open, like a first-run desktop. */
-openApp("files"); openApp("about");
+/* Boot: essentials mode = clean homescreen, emblem unobstructed, no windows.
+   Essentials off restores first-run desktop (Files + About). */
+if(!essentialsOn()){ openApp("files"); openApp("about"); }
 /* Deep link: glassmac.html?app=web&q=… opens Browser on D3M13N Search */
 try{const bp=new URLSearchParams(location.search);
  if(bp.get("app")==="web"){openApp("web");
   const bq=bp.get("q"); loadPage(bq?("search.html?q="+encodeURIComponent(bq)):"search.html");}}catch(_){}
 </script>
 <button id="installApp" hidden style="position:fixed;right:14px;bottom:96px;z-index:9999;padding:10px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(22,26,38,.85);color:#f5f7ff;font:600 14px system-ui;cursor:pointer;backdrop-filter:blur(12px)">Install Glass OS</button>
+<button id="installDismiss" hidden aria-label="Dismiss install prompt" style="position:fixed;right:14px;bottom:146px;z-index:9999;width:44px;height:44px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(22,26,38,.85);color:#f5f7ff;font:600 16px system-ui;cursor:pointer;backdrop-filter:blur(12px)">✕</button>
 <script>
 if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("glass-os-sw.js").catch(()=>{}));}
 let deferredPrompt=null;
-addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;document.getElementById("installApp").hidden=false;});
-document.getElementById("installApp").addEventListener("click",async()=>{try{const s=JSON.parse(localStorage.getItem("glassos-stats")||"{}");s["downloads:install"]=(s["downloads:install"]||0)+1;localStorage.setItem("glassos-stats",JSON.stringify(s));}catch(_){} if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;document.getElementById("installApp").hidden=true;});
-addEventListener("appinstalled",()=>{try{const s=JSON.parse(localStorage.getItem("glassos-stats")||"{}");s["downloads:installed"]=(s["downloads:installed"]||0)+1;localStorage.setItem("glassos-stats",JSON.stringify(s));}catch(_){} document.getElementById("installApp").hidden=true;});
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;let dismissed=false;try{dismissed=localStorage.getItem("glassos-install-dismissed")==="1";}catch(_){} if(!dismissed){document.getElementById("installApp").hidden=false;document.getElementById("installDismiss").hidden=false;}});
+document.getElementById("installDismiss").addEventListener("click",()=>{try{localStorage.setItem("glassos-install-dismissed","1");}catch(_){} document.getElementById("installApp").hidden=true;document.getElementById("installDismiss").hidden=true;});
+document.getElementById("installApp").addEventListener("click",async()=>{try{const s=JSON.parse(localStorage.getItem("glassos-stats")||"{}");s["downloads:install"]=(s["downloads:install"]||0)+1;localStorage.setItem("glassos-stats",JSON.stringify(s));}catch(_){} if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;document.getElementById("installApp").hidden=true;document.getElementById("installDismiss").hidden=true;});
+addEventListener("appinstalled",()=>{try{const s=JSON.parse(localStorage.getItem("glassos-stats")||"{}");s["downloads:installed"]=(s["downloads:installed"]||0)+1;localStorage.setItem("glassos-stats",JSON.stringify(s));}catch(_){} document.getElementById("installApp").hidden=true;document.getElementById("installDismiss").hidden=true;});
 </script>
 <button id="licenseChip" style="position:fixed;left:14px;bottom:96px;z-index:9999;padding:10px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(22,26,38,.85);color:#f5f7ff;font:600 14px system-ui;cursor:pointer;backdrop-filter:blur(12px)">Trial FREE · Full UNSET</button>
 <div id="licenseModal" hidden role="dialog" aria-modal="true" aria-label="D3M13N Glass OS trial and licensing" style="position:fixed;inset:0;z-index:10000;background:rgba(4,6,14,.72);display:flex;align-items:center;justify-content:center;padding:18px">
@@ -1636,8 +1664,10 @@ addEventListener("appinstalled",()=>{try{const s=JSON.parse(localStorage.getItem
 </div>
 <script>
 const licenseModal=document.getElementById("licenseModal"),licenseChip=document.getElementById("licenseChip"),licenseClose=document.getElementById("licenseClose");
-function closeLicense(){licenseModal.hidden=true;licenseChip.focus();}
-licenseChip.addEventListener("click",()=>{licenseModal.hidden=false;licenseClose.focus();});
+let licenseOpener=null;
+window.openLicense=function(opener){licenseOpener=opener||licenseChip;licenseModal.hidden=false;licenseClose.focus();};
+function closeLicense(){licenseModal.hidden=true;const t=(licenseOpener&&licenseOpener.offsetParent)?licenseOpener:licenseChip;if(t&&t.offsetParent)t.focus();}
+licenseChip.addEventListener("click",()=>window.openLicense(licenseChip));
 licenseClose.addEventListener("click",closeLicense);
 licenseModal.addEventListener("click",e=>{if(e.target===licenseModal)closeLicense();});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!licenseModal.hidden)closeLicense();});
